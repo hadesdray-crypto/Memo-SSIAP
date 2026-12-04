@@ -1,3 +1,8 @@
+- Tests : la progression est gardée après chaque réponse, même si vous fermez l’appli
+- Accueil : « Reprendre mon test » en tête de « Aujourd’hui », pour repartir à la question exacte (quiz, examen blanc, jeu, mises en situation, battle)
+- Apprentissage : les mises en situation reprennent où vous vous êtes arrêté (« En cours : mise en situation 3 / 6 » dans la liste)
+- Battle : gardé tour après tour ; « Reprendre le battle » dans le jeu, le joueur dont c’est le tour repart de « Je suis prêt »
+- Compagnon : sur l’accueil, il propose de reprendre le test en cours
 - Compagnon : nouveau bouton « Poser une question », partout dans l’appli (touchez le robot)
 - Votre travail se met en pause tout seul : page, endroit dans la page, quiz ou mise en situation en cours, lecture à voix haute, chrono du battle
 - Parlez ou écrivez : le robot répond avec le contenu vérifié de l’appli (sigle, explication, à retenir, tout le détail, sources), sans connexion

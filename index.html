@@ -1645,7 +1645,7 @@ const MEMO_PWA = true;
 const D = {
   meta: {
     nom: "Mémo SSIAP",
-    version: "2.6.3",
+    version: "2.6.4",
     verifie: "5 novembre 2026",
     verifieCourt: "05/11/2026",
     /* Statut de l’appli : "soutien" (outil de révision non officiel). Si une reconnaissance officielle est obtenue un jour,
@@ -28579,7 +28579,7 @@ const CPN = (function () {
   /* ---------- Phrases et actions (fixes, uniquement des pages qui existent) ---------- */
   const CHERCHER = ["Chercher", () => X.go("recherche")];
   const BULLES = {
-    accueil: () => { const r = X.store.get("reprise", null); return ["Je suis là. Dis-moi ce que tu cherches.", [CHERCHER].concat(r && r.t ? [["Reprendre", () => X.go(r.t)]] : [])]; },
+    accueil: () => { const r = X.store.get("reprise", null), te = X.aide && X.aide.test ? X.aide.test() : null; return [te ? "Un test est en cours. On le reprend là où tu t’es arrêté ?" : "Je suis là. Dis-moi ce que tu cherches.", (te ? [["Reprendre mon test", () => X.aide.testGo(te)]] : []).concat([CHERCHER]).concat(!te && r && r.t ? [["Reprendre", () => X.go(r.t)]] : [])]; },
     rappel: () => ["Un cours à revoir ? Tout le cours est rangé ici.", [["Ouvrir le cours", () => X.go("livres")], CHERCHER]],
     urgence: () => ["Décris la situation, l’appli te montre quoi faire.", [["Décrire la situation", () => X.go("scene")]]],
     regles: () => ["Une règle à vérifier ? Cherche un mot ou un sigle.", [CHERCHER, ["Sigles et matériel", () => X.go("glossaire")]]],
@@ -29630,6 +29630,7 @@ const APP = (() => {
         <a class="jx-home" href="#jeu"><span class="e">🎯</span><span class="t"><b>Jeu : prépare ton diplôme</b><span>Parcours sur la carte, combats de 2 à 10 joueurs. Sans connexion.</span></span><span class="go">Jouer</span></a>
         ${veilleBanner()}
         ${(() => { const rep = store.get("reprise", null), js = store.get("quiz-jour", { d: "", n: 0 }), fait = js.d === new Date().toISOString().slice(0, 10); return `<section class="sec"><div class="sec-h"><h2 class="lbl">Aujourd’hui</h2></div><div class="cards">
+          ${testsEnCours().slice(0, 3).map((x) => `<button type="button" class="card" data-act="test-reprise" data-ty="${x.ty}" data-key="${esc(x.key)}"><span class="ico green">${icon("lecture")}</span><span class="t"><b>Reprendre mon test</b><span>${tx(x.titre)}</span></span>${icon("chevron")}</button>`).join("")}
           <button type="button" class="card" data-act="jour-go"><span class="ico green">${icon("quiz")}</span><span class="t"><b>Objectif du jour${js.n > 1 ? " · 🔥 " + js.n + " jours" : ""}</b><span>${fait ? "Fait pour aujourd’hui. Encore un tour ?" : "10 questions : des nouvelles et celles à revoir."}</span></span>${icon("chevron")}</button>
           ${rep && rep.t && rep.titre ? `<a class="card" href="#${esc(rep.t)}"><span class="ico blue">${icon("rappel")}</span><span class="t"><b>Reprendre où j’en étais</b><span>${tx(rep.titre)}</span></span>${icon("chevron")}</a>` : ""}
           <button type="button" class="card" data-act="nuit-tg"><span class="ico amber">${icon("lune")}</span><span class="t"><b>Ronde de nuit${nuit ? " : activée" : ""}</b><span>${nuit ? "Toucher pour revenir à l’affichage normal." : "Écran assombri et texte agrandi, d’un geste."}</span></span></button>
@@ -29706,7 +29707,10 @@ const APP = (() => {
   }
 
   /* ---------- Apprentissage (formation par module) ---------- */
-  const apS = {};
+  /* Mises en situation : la progression est gardée sur l'appareil (même après fermeture de l'appli) jusqu'à « Recommencer ». */
+  const apS = (() => { const o = store.get("appr-encours", {}); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; })();
+  const apSave = () => { const o = {}; Object.keys(apS).forEach((k) => { const x = apS[k]; if (x && (x.i > 0 || (x.p || []).some((v) => v != null))) o[k] = x; }); store.set("appr-encours", o); };
+  const apEnCours = (L) => { const x = apS[L.key], n = L.situations.length; return x && n && x.i < n && (x.i > 0 || x.p[0] != null) ? x : null; };
   const apLoad = () => store.get("appr", {});
   function apAuto(rid, f) {
     const ol = f.b.find((x) => x.t === "ol"), oks = f.b.filter((x) => x.t === "ok").map((x) => x.x), ws = f.b.filter((x) => x.t === "warn").map((x) => x.x);
@@ -29739,7 +29743,7 @@ const APP = (() => {
       <div class="page-h" style="flex-direction:row;align-items:center;gap:14px"><span class="ico ${r.co}" style="width:52px;height:52px">${icon("badge")}</span><div><h1>Apprentissage</h1><p>${tx(r.titre)}</p></div></div>
       <div class="clair"><p class="lbl">Comment ça marche</p><p>${tx(intro || "Chaque module t’apprend à comprendre, puis à faire : les gestes dans l’ordre, ce qu’il faut faire et ne pas faire, puis des mises en situation pour t’entraîner.")}</p></div>
       <p class="small muted" style="margin:0">${n} module${n > 1 ? "s" : ""} acquis sur ${ls.length}. Un module est acquis à 80 % de bonnes réponses. Ta progression reste sur cet appareil.</p>
-      <div class="cards">${ls.map((l) => { const r2 = d[l.key], ok = apOk(l, d); return `<a class="card" href="#appr-${rid}~${l.lid}"><span class="ico ${r.co}">${icon(ok ? "check" : "badge")}</span><span class="t"><b>${tx(l.titre)}</b><span>${ok ? "Acquis" : r2 && r2.total ? `Meilleur score : ${r2.best} / ${r2.total}` : l.situations.length ? `${l.situations.length} mise${l.situations.length > 1 ? "s" : ""} en situation` : "À lire"}</span></span>${icon("chevron")}</a>`; }).join("")}</div>`;
+      <div class="cards">${ls.map((l) => { const r2 = d[l.key], ok = apOk(l, d); return `<a class="card" href="#appr-${rid}~${l.lid}"><span class="ico ${r.co}">${icon(ok ? "check" : "badge")}</span><span class="t"><b>${tx(l.titre)}</b><span>${apEnCours(l) ? `En cours : mise en situation ${apEnCours(l).i + 1} / ${l.situations.length}` : ok ? "Acquis" : r2 && r2.total ? `Meilleur score : ${r2.best} / ${r2.total}` : l.situations.length ? `${l.situations.length} mise${l.situations.length > 1 ? "s" : ""} en situation` : "À lire"}</span></span>${icon("chevron")}</a>`; }).join("")}</div>`;
     return { html, title: "Apprentissage : " + r.titre, tab: r.tab, back: "r-" + rid };
   }
   const apQ = (q, i) => { const n = q.c.length, r = i % n, o = q.c.map((_, k) => (k + r) % n); return { ...q, c: o.map((x) => q.c[x]), a: o.indexOf(q.a) }; };
@@ -31143,6 +31147,15 @@ function jChar(o = {}) {
     r.dur = Math.max(0, Date.now() - (r.t0 || Date.now())); r.stars = stars; r.sc = sc; r.xp = stars ? 20 + 10 * stars : 0; r.done = true;
     jGain(r.xp);
   }
+  /* Battle en cours : gardé après chaque tour ; à la reprise, le joueur dont c'est le tour repart de « Prêt ? ». */
+  const jBattleSauve = () => { const s0 = store.get("jeu-battle", null); return s0 && s0.BT && Array.isArray(s0.BT.qs) && s0.BT.players ? s0 : null; };
+  function jBattleReprendre() {
+    const s0 = jBattleSauve(); if (!s0) return false;
+    Object.assign(B, s0.B || {}); BT = s0.BT;
+    if (BT.step === "q") { BT.step = "ready"; BT.deadline = 0; }
+    clearInterval(jTimer); J.view = "bplay"; return true;
+  }
+  const jBattleBtn = () => { const s0 = jBattleSauve(); if (!s0) return ""; const b0 = s0.BT; return `<button type="button" class="card" data-act="jx-bresume"><span class="ico green">${icon("lecture")}</span><span class="t"><b>Reprendre le battle</b><span>${tx(b0.players.map((x) => x.name).join(", "))} · tour ${Math.min(b0.t + 1, b0.qs.length)} / ${b0.qs.length}</span></span>${icon("chevron")}</button><p style="margin:0"><button type="button" class="btn-link" data-act="jx-bdrop">Abandonner ce battle</button></p>`; };
   const jHome = () => { clearInterval(jTimer); J.view = "hub"; J.run = null; BT = null; };
   /* Met de côté l'étape en cours (reprise possible depuis le menu du jeu) */
   /* Tests en cours : chaque étape commencée est gardée (même après fermeture de l'appli) jusqu'à la fin ou à « Arrêter cette étape » */
@@ -31226,7 +31239,7 @@ function jChar(o = {}) {
       const n = jPool(c.id, "examen").length + jPool(c.id, "culture").length, g = jGauge(c.id);
       return `<button type="button" class="jx-job-card" data-act="jx-cat" data-c="${c.id}"${n ? "" : " disabled"}><span class="e" aria-hidden="true">${jMe({ job: c.id, size: 56, mood: "ok" })}</span><small>Devenir</small><b>${tx(JTITRES[c.id] || c.t)}</b><span class="m">${jRing(g)}<span>${n ? n + " question" + (n > 1 ? "s" : "") : "Bientôt disponible"}</span></span></button>`;
     }).join("");
-    return `<div class="page-h"><h1>Jeu</h1><p>Prépare ton diplôme en jouant, seul ou à plusieurs.</p></div>${jHeader()}${jResumeBtn()}
+    return `<div class="page-h"><h1>Jeu</h1><p>Prépare ton diplôme en jouant, seul ou à plusieurs.</p></div>${jHeader()}${jResumeBtn()}${jBattleBtn()}
       <div class="jx-modes"><button type="button" class="jx-mode" data-act="jx-goto" data-t="jx-parcours"><span class="e">${icon("carte")}</span><b>Parcours</b><span>Seul, étape par étape sur la carte</span></button><button type="button" class="jx-mode b" data-act="jx-bsetup"><span class="e">${icon("personnes")}</span><b>Course et combat</b><span>De 2 à 10 joueurs, on se passe le téléphone</span></button></div>
       <section class="sec" id="jx-parcours"><h2 class="lbl a">Parcours : choisis ton métier</h2><div class="jx-jobs">${cards}</div>
         <button type="button" class="card" data-act="jx-grand"><span class="ico amber">${icon("carte")}</span><span class="t"><b>Voir la grande carte (aperçu)</b><span>Un seul chemin, du stagiaire au chef de service.</span></span>${icon("chevron")}</button></section>
@@ -31669,6 +31682,7 @@ function jChar(o = {}) {
     let body;
     if (curTok !== null && curTok !== "jeu" && !qpRetour && jP && (J.view === "play" || J.view === "bplay")) { jPark(); jHome(); }
     if (J.view === "play" && J.run) { if (J.run.done) jECdel(J.run); else jECput(J.run); }
+    if (J.view === "bplay" && BT) { if (BT.step === "end") store.set("jeu-battle", null); else store.set("jeu-battle", { BT, B: { ...B }, pid: jP && jP.id, ts: Date.now() }); }
     if (!jP) { if (J.view !== "creer") jCrOpen(null); body = jCreer(); }
     else if (J.view === "profil" || J.view === "creer") body = jCreer();
     else if (J.view === "equipe") body = jEquipe();
@@ -31762,6 +31776,8 @@ function jChar(o = {}) {
       }
       case "jx-next": r.seq = []; if (r.i + 1 < r.qs.length) r.i++; else jFinish(); jGo(); return true;
       case "jx-goto": { const el = document.getElementById(b.dataset.t); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return true; }
+      case "jx-bresume": if (jBattleReprendre()) jGo(); return true;
+      case "jx-bdrop": store.set("jeu-battle", null); rerender(); return true;
       case "jx-quit": jECdel(J.run); J.view = "cat"; J.run = null; jGo(); return true;
       case "jx-menu": jPark(); jHome(); jGo(); return true;
       case "jx-resume": { const s0 = jEC().find((x) => jECkey(x) === b.dataset.key); if (s0 && jP && s0.pid === jP.id) { J.run = s0; J.cat = s0.cat; J.mode = s0.mode; J.view = "play"; } jGo(); return true; }
@@ -34065,6 +34081,24 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
      La pause garde : la page, l'endroit dans la page, le quiz ou la mise en situation en cours, la lecture à voix haute
      (à la phrase près) et le chrono du battle. Elle reste enregistrée si l'appli est fermée. */
   let qpRetour = false;
+  /* ---------- Tests en cours (quiz, jeu, mises en situation, battle) : listés sur l'accueil, repris là où on s'est arrêté ---------- */
+  function testsEnCours() {
+    const L = [];
+    qEC().forEach((q) => { if (q && q.qs && !q.done) L.push({ ty: "q", key: qECkey(q), ts: q.ts || 0, titre: `${q.label} · question ${Math.min(q.i + 1, q.qs.length)} sur ${q.qs.length}` }); });
+    if (jP) jEC().filter((r) => r.pid === jP.id && JCAT[r.cat] && r.qs).forEach((r) => L.push({ ty: "j", key: jECkey(r), ts: r.ts || 0, titre: `Jeu : ${JCAT[r.cat].t} · étape ${r.k + 1} · question ${Math.min(r.i + 1, r.qs.length)} sur ${r.qs.length}` }));
+    Object.keys(apS).forEach((k) => { const Lc = apFind(k); const x = Lc && apEnCours(Lc); if (x) L.push({ ty: "a", key: k, ts: x.ts || 0, titre: `Apprentissage : ${Lc.titre} · mise en situation ${x.i + 1} sur ${Lc.situations.length}` }); });
+    { const b0 = jBattleSauve(); if (b0) L.push({ ty: "b", key: "battle", ts: b0.ts || 0, titre: `Battle : ${b0.BT.players.map((x) => x.name).join(", ")} · tour ${Math.min(b0.BT.t + 1, b0.BT.qs.length)} sur ${b0.BT.qs.length}` }); }
+    return L.sort((a, b) => b.ts - a.ts);
+  }
+  function testReprendre(ty, key) {
+    const aller = (t) => { qpRetour = true; try { go(t); } finally { qpRetour = false; } window.scrollTo(0, 0); };
+    if (ty === "q") { const q0 = qEC().find((x) => qECkey(x) === key); if (q0) { quiz = q0; aller("o-quiz"); return; } }
+    else if (ty === "j") { const r0 = jEC().find((x) => jECkey(x) === key); if (r0 && jP && r0.pid === jP.id) { J.run = r0; J.cat = r0.cat; J.mode = r0.mode; J.view = "play"; aller("jeu"); return; } }
+    else if (ty === "a") { const Lc = apFind(key); if (Lc) { aller(`appr-${Lc.rid}~${Lc.lid}`); const z = $("#app .quiz"); if (z) setTimeout(() => z.scrollIntoView({ block: "start" }), 60); return; } }
+    else if (ty === "b") { if (jBattleReprendre()) { aller("jeu"); return; } }
+    toast("Ce test n’est plus disponible."); rerender();
+  }
+
   const QP = (() => {
     const CLE = "qp-pause";
     let mem = { tts: null, bt: null }, ouvert = false, ecoute = null, hist = [];
@@ -34291,7 +34325,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     /* Changement de page pendant la question (lien dans une réponse, onglet…) : la fenêtre se range, la pause reste. */
     function rendu(t) { if (ouvert && !qpRetour) { const s = lire(); if (!s || t !== s.t) reduire(); } else bande(); }
     function retour() { if (ouvert) { reduire(); return true; } return false; }
-    return { ouvrir, reprendre, enPause, reduire, rendu, retour, bande, get ouvert() { return ouvert; } };
+    return { ouvrir, reprendre, enPause, reduire, rendu, retour, bande, test: () => testsEnCours()[0] || null, testGo: (x) => testReprendre(x.ty, x.key), get ouvert() { return ouvert; } };
   })();
 
   function render(keepScroll) {
@@ -34631,11 +34665,12 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
       case "bat-del": { const l = batSaved(); l.splice(+b.dataset.i, 1); store.set("batiments", l); batDraw(); break; }
       case "eff-deg": prefill.deg = b.dataset.n; go("o-degagements"); break;
       case "qz-niv": state.qniv = b.dataset.v; store.set("qniv", state.qniv); rerender(); break;
-      case "ap-pick": { const st = apS[b.dataset.key] || (apS[b.dataset.key] = { i: 0, p: [] }); if (st.p[st.i] == null) st.p[st.i] = +b.dataset.k; rerender(); break; }
-      case "ap-next": { const L = apFind(b.dataset.key), st = apS[b.dataset.key]; if (L && st) { st.i++; if (st.i >= L.situations.length) { const sc = L.situations.map(apQ).filter((q, k) => st.p[k] === q.a).length, d = apLoad(), o = d[L.key] || {}; d[L.key] = { ...o, best: Math.max(o.best || 0, sc), total: L.situations.length, d: Date.now() }; store.set("appr", d); } } rerender(); break; }
-      case "ap-redo": apS[b.dataset.key] = { i: 0, p: [] }; rerender(); break;
+      case "ap-pick": { const st = apS[b.dataset.key] || (apS[b.dataset.key] = { i: 0, p: [] }); if (st.p[st.i] == null) st.p[st.i] = +b.dataset.k; st.ts = Date.now(); apSave(); rerender(); break; }
+      case "ap-next": { const L = apFind(b.dataset.key), st = apS[b.dataset.key]; if (L && st) { st.i++; if (st.i >= L.situations.length) { const sc = L.situations.map(apQ).filter((q, k) => st.p[k] === q.a).length, d = apLoad(), o = d[L.key] || {}; d[L.key] = { ...o, best: Math.max(o.best || 0, sc), total: L.situations.length, d: Date.now() }; store.set("appr", d); } st.ts = Date.now(); apSave(); } rerender(); break; }
+      case "ap-redo": apS[b.dataset.key] = { i: 0, p: [] }; apSave(); rerender(); break;
       case "ap-mark": { const d = apLoad(), k = b.dataset.key; d[k] = { ...(d[k] || {}), manual: !(d[k] && d[k].manual) }; store.set("appr", d); rerender(); break; }
       case "qz-menu": quizRetour(); break;
+      case "test-reprise": testReprendre(b.dataset.ty, b.dataset.key); break;
       case "qz-resume": { const q0 = qEC().find((x) => qECkey(x) === b.dataset.key); if (q0) quiz = q0; render(); window.scrollTo(0, 0); break; }
       case "qz-start": startQuiz(b.dataset.m, b.dataset.th); render(); window.scrollTo(0, 0); break;
       case "qz-pick": {
