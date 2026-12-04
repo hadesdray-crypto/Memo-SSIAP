@@ -1053,6 +1053,36 @@ td:first-child { font-weight: 700; }
 .toast[hidden] { display: none; }
 .overlay { position: fixed; inset: 0; z-index: 60; background: rgba(10, 5, 6, .72); display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
 .overlay[hidden] { display: none; }
+/* Question au compagnon (travail en pause) */
+.qp { position: fixed; left: 0; right: 0; bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); z-index: 40; margin: 0 auto; max-width: var(--maxw); max-height: calc(100dvh - var(--tabs-h) - 150px); display: flex; flex-direction: column; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-bottom: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -10px 30px rgba(20, 5, 8, .28); }
+.qp[hidden] { display: none; }
+.qp-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 12px 12px 4px 16px; }
+.qp-h b { font: 700 1.1rem/1.2 var(--font-d); display: block; }
+.qp-p { display: block; font-size: .85rem; color: var(--ink-2, inherit); opacity: .85; margin-top: 2px; }
+.qp-x { width: 44px; height: 44px; flex: none; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: grid; place-items: center; }
+.qp-f { display: flex; flex-wrap: nowrap; gap: 8px; padding: 4px 16px; align-items: center; }
+.qp-f input { flex: 1 1 0; width: auto; min-width: 0; font: inherit; font-size: 1rem; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-2, var(--line)); background: var(--surface-2, var(--surface)); color: inherit; }
+.qp-f .mic, .qp-f .btn { flex: none; justify-content: center; min-height: 44px; padding-inline: 10px; }
+.qp-f .mic .mic-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.qp-f .mic.on { outline: 2px solid currentColor; }
+.qp-st { margin: 2px 16px 0; min-height: 1.2em; }
+.qp-r { flex: 1 1 auto; overflow: auto; overscroll-behavior: contain; padding: 6px 16px 10px; }
+.qp-rep { display: flex; flex-direction: column; gap: 12px; }
+.qp-rep .body { display: flex; flex-direction: column; gap: 10px; }
+.qp-ti { margin: 0; font: 700 1.15rem/1.25 var(--font-d); }
+.qp-st2 { margin: 4px 0 0; font-size: 1rem; }
+.qp-def { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-2, rgba(0, 0, 0, .04)); border: 1px solid var(--line); }
+.qp-aut .cards { gap: 8px; }
+.qp-b { display: flex; gap: 8px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--surface); border-radius: 0; }
+.qp-b .btn { flex: 1 1 0; justify-content: center; min-height: 44px; padding-block: 6px; white-space: nowrap; }
+.qp-bande { max-width: var(--maxw); margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 0 8px; }
+.qp-bande[hidden] { display: none; }
+.qp-bt { flex: 1 1 100%; display: flex; align-items: center; gap: 6px; font-size: .9rem; min-width: 0; }
+.qp-bt > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qp-bt .ic { width: 1.1rem; height: 1.1rem; flex: none; }
+.qp-bande .btn { flex: 1 1 0; justify-content: center; min-height: 40px; padding-block: 6px; }
+.qp-bande .btn.ghost { background: transparent; color: var(--top-ink); border: 1px solid currentColor; }
+.qp-bande .btn:not(.ghost) { background: #fff; color: var(--top); border: 0; }
 .overlay .box { background: var(--surface); border-radius: 18px; padding: 18px 12px 12px; width: min(100%, 960px); max-height: 100%; overflow: auto; position: relative; }
 .overlay .box .schema { max-width: none; }
 .overlay .close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: grid; place-items: center; z-index: 1; }
@@ -1615,7 +1645,7 @@ const MEMO_PWA = true;
 const D = {
   meta: {
     nom: "Mémo SSIAP",
-    version: "2.6.2",
+    version: "2.6.3",
     verifie: "5 novembre 2026",
     verifieCourt: "05/11/2026",
     /* Statut de l’appli : "soutien" (outil de révision non officiel). Si une reconnaissance officielle est obtenue un jour,
@@ -25717,6 +25747,15 @@ function VOIX(h) {
   }
   /* Lit un texte court, sans barre de lecture (questions, étapes guidées) */
   function speak(text, o = {}) { return play([{ t: text, el: o.el || null }], { label: o.label, bar: false, onEnd: o.onEnd }); }
+  /* Mise en pause par le compagnon : on garde la lecture en cours (phrase exacte), puis on la relance au même endroit. */
+  function garder() { if (!active || !Q.length) return null; const g = { Q: Q.slice(), qi, opt, label }; stop(); return g; }
+  function rejouer(g) {
+    if (!g || !g.Q || !g.Q.length || !ttsOk) return false;
+    stopMic(); cancelNow();
+    Q = g.Q; opt = g.opt || {}; label = g.label || ""; qi = Math.max(0, Math.min(g.qi || 0, Q.length - 1)); active = true; paused = false; errs = 0; rgL = reglage();
+    bar(); relance(); speakCur();
+    return true;
+  }
 
   /* ---------- Aide quand la voix manque ---------- */
   const inApp = /; wv\)|FBAN|FBAV|Instagram|Line\//.test(navigator.userAgent || "");
@@ -25893,7 +25932,7 @@ function VOIX(h) {
   const micHTML = (target, status, labelTxt = "Dicter", cls = "") => `<button type="button" class="mic${cls ? " " + cls : ""}" data-act="vx-mic" data-target="${esc(target)}" data-status="${esc(status)}" data-label="${esc(labelTxt)}" aria-pressed="false">${icon("micro")}<span class="mic-l">${esc(labelTxt)}</span></button>`;
 
   return {
-    ttsOk, sttOk, ABSENT, say, chunks, itemsFrom, play, readEl, speak, stop, toggle, next, prev, status, voiceLabel, genre, setVoice, choix, choixCourant, setChoix, setRate, stepRate, setQuiz,
+    ttsOk, sttOk, ABSENT, say, chunks, itemsFrom, play, readEl, speak, garder, rejouer, stop, toggle, next, prev, status, voiceLabel, genre, setVoice, choix, choixCourant, setChoix, setRate, stepRate, setQuiz,
     speedHTML, updSpeed, ratePop, popOpen, rateTxt, rateWord, probe, essai, installer, natif: NAT, isApp,
     get prefs() { return prefs; }, get active() { return active; }, get paused() { return paused; },
     listen, stopMic, toggleMic, micHTML, sttMsg,
@@ -28761,7 +28800,11 @@ const CPN = (function () {
   /* ---------- Bulle ---------- */
   function bulle() {
     clearTimeout(bullT); { const o = $("#cp-bul"); if (o) o.remove(); }
-    const f = BULLES[sec] || BULLES.accueil, r = f(), txt = r[0], acts = r[1] || [];
+    const f = BULLES[sec] || BULLES.accueil, r = f(), A = X.aide;
+    /* Question à tout moment : le travail en cours est mis en pause, puis on le reprend au même endroit. */
+    const enP = A && A.enPause();
+    const txt = enP ? "Ton travail est en pause. Une autre question, ou on reprend ?" : r[0];
+    const acts = (A ? [["Poser une question", () => A.ouvrir()]].concat(enP ? [["Reprendre", () => A.reprendre()]] : []) : []).concat(enP ? [] : r[1] || []);
     const d = document.createElement("div");
     d.className = "cp-bul"; d.id = "cp-bul"; d.setAttribute("role", "status");
     const p = document.createElement("p"); p.textContent = txt; d.appendChild(p);
@@ -28857,12 +28900,13 @@ const CPN = (function () {
   function bulleFerme() { clearTimeout(bullT); const d = $("#cp-bul"); if (d) d.remove(); if (force) { force = false; if (dehors && !enMouv) setTimeout(() => sur(replacer), 60); } }
 
   /* ---------- Voix (moteur de l'appli) ---------- */
-  function dire(t) {
+  function dire(t, apres, force) {
     const VX = X.VX;
-    if (!VX || !VX.ttsOk || VX.active) return;
+    if (!VX || !VX.ttsOk || (VX.active && !force)) { if (typeof apres === "function") apres(); return; }
+    if (force && VX.active) VX.stop();
     let ok = false;
-    try { ok = VX.speak(t, { label: "Compagnon" }) !== false; } catch (e) { ok = false; }
-    if (!ok) return;
+    try { ok = VX.speak(t, { label: "Compagnon", onEnd: typeof apres === "function" ? () => sur(apres) : undefined }) !== false; } catch (e) { ok = false; }
+    if (!ok) { if (typeof apres === "function") apres(); return; }
     const prev = emo; setEmo("parle");
     robots().forEach((s) => s.classList.add("cp-parle"));
     const t0 = Date.now(), max = 1500 + t.length * 90;
@@ -28955,6 +28999,10 @@ const CPN = (function () {
     init: (c) => sur(() => init(c)),
     page: (t, pg) => { if (on) sur(() => page(t, pg)); },
     detruire: () => sur(detruire),
+    /* Utilisés par « Poser une question » : le robot parle (bouche animée) et change d'expression. Sans robot, la voix de l'appli parle seule. */
+    parler: (t, apres) => { if (on) sur(() => dire(t, apres, true)); else { const V = X && X.VX; if (V && V.ttsOk) { if (V.active) V.stop(); if (V.speak(t, { label: "Compagnon", onEnd: apres }) === false && apres) apres(); } else if (apres) apres(); } },
+    humeur: (e, ms) => { if (on) sur(() => setEmo(e, ms)); },
+    
     get on() { return on; },
   };
 })();
@@ -30682,7 +30730,7 @@ const APP = (() => {
     quiz.score = quiz.qs.filter((q, i) => q.ch[quiz.picked[i]] && q.ch[quiz.picked[i]].ok).length;
     if (quiz.mode === "exam") quiz.qs.forEach((q, i) => record(q, !!(q.ch[quiz.picked[i]] && q.ch[quiz.picked[i]].ok)));
     if (quiz.mode === "jour") { const today = new Date().toISOString().slice(0, 10), js = store.get("quiz-jour", { d: "", n: 0 }); if (js.d !== today) store.set("quiz-jour", { d: today, n: js.d === new Date(Date.now() - 864e5).toISOString().slice(0, 10) ? (js.n || 0) + 1 : 1 }); }
-    qst.s.unshift({ d: Date.now(), l: quiz.label, m: quiz.mode, sc: quiz.score, n: quiz.qs.length });
+    qst.s.unshift({ d: Date.now(), l: quiz.label, m: quiz.mode, sc: quiz.score, n: quiz.qs.length, ...(quiz.aide ? { a: 1 } : {}) });
     qst.s = qst.s.slice(0, 20);
     qsave();
   }
@@ -30706,7 +30754,7 @@ const APP = (() => {
       }).join("")}</div></section>
       <section class="sec"><h2 class="lbl a">Mes progrès</h2>
         <p class="muted" style="margin:0">${seen ? tx(`${seen} questions déjà vues sur ${QZ.length + LOTSQ.length}, dont ${good} réussies à la dernière tentative.`) : "Vos résultats apparaîtront ici après votre premier quiz."}</p>
-        ${qst.s.length ? `<div class="cards">${qst.s.slice(0, 5).map((x) => `<div class="card"><span class="t"><b>${tx(x.l)} : ${x.sc} / ${x.n}${x.m === "exam" ? ` (${note20(x.sc, x.n)} sur 20)` : ""}</b><span>${new Date(x.d).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span></span></div>`).join("")}</div>` : ""}
+        ${qst.s.length ? `<div class="cards">${qst.s.slice(0, 5).map((x) => `<div class="card"><span class="t"><b>${tx(x.l)} : ${x.sc} / ${x.n}${x.m === "exam" ? ` (${note20(x.sc, x.n)} sur 20)${x.a ? ", aide utilisée" : ""}` : ""}</b><span>${new Date(x.d).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span></span></div>`).join("")}</div>` : ""}
         ${seen ? (state.qreset ? `<div class="confirm"><button class="yes" data-act="qz-reset-yes">Effacer mes résultats</button><button data-act="qz-reset-no">Annuler</button></div>` : `<p style="margin:0"><button class="btn-link" data-act="qz-reset">Effacer mes résultats</button></p>`) : ""}
       </section>
       ${disc("Chaque question renvoie à la fiche qui donne la réponse, avec ses sources. Les résultats restent sur cet appareil.")}`;
@@ -30717,7 +30765,7 @@ const APP = (() => {
     const sc = quiz.qs.slice(0, quiz.i + (answered ? 1 : 0)).filter((x, i) => x.ch[quiz.picked[i]] && x.ch[quiz.picked[i]].ok).length;
     const cls = (c, k) => (exam || !answered ? "" : c.ok ? "good" : k === p ? "bad" : "");
     return `<nav class="crumb"><button type="button" class="btn-link" data-act="qz-menu">Menu des quiz</button></nav><div class="quiz">
-      <div class="qmeta"><span>${tx(quiz.label)} · question ${quiz.i + 1} / ${n}</span>${exam ? "" : `<span>Score : ${sc}</span>`}</div>
+      <div class="qmeta"><span>${tx(quiz.label)} · question ${quiz.i + 1} / ${n}</span>${exam ? (quiz.aide ? "<span>Aide utilisée</span>" : "") : `<span>Score : ${sc}</span>`}</div>
       <div class="qbar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${quiz.i}"><i style="width:${(quiz.i / n) * 100}%"></i></div>
       <div class="qq-row"><p class="qq">${tx(q.q)}</p>${VX.ttsOk ? `<button type="button" class="say" data-act="qz-say" aria-label="Écouter la question et les réponses">${icon("hautparleur")}</button>` : ""}</div>
       <div class="qc">${q.ch.map((c, k) => `<button type="button" data-act="qz-pick" data-k="${k}"${!exam && answered ? " disabled" : ""}${exam ? ` aria-pressed="${k === p}"` : ""} class="${cls(c, k)}"><span class="qn" aria-hidden="true">${k + 1}</span><span>${tx(c.t)}</span>${!exam && answered && (c.ok || k === p) ? icon(c.ok ? "ok" : "fermer") : ""}</button>`).join("")}</div>
@@ -30735,7 +30783,7 @@ const APP = (() => {
     const pass = exam && (sc / n) * 20 >= 12;
     const msg = exam ? (pass ? "Réussi : vous avez au moins 12 sur 20." : "Pas encore : il faut au moins 12 sur 20. Revoyez les thèmes ci-dessous.") : sc === n ? "Parfait !" : sc >= n * 0.8 ? "Très bien." : sc >= n / 2 ? "Pas mal : revoyez les corrections ci-dessous." : "À retravailler : les corrections et les fiches vont vous aider.";
     const list = exam ? rows : wrong;
-    return `<div class="result score ${exam ? (pass ? "ok" : "alert") : ""}"><b>${sc} / ${n}</b>${exam ? `<p class="big" style="margin:0">${note20(sc, n)} sur 20</p>` : ""}<p>${tx(msg)}</p>
+    return `<div class="result score ${exam ? (pass ? "ok" : "alert") : ""}"><b>${sc} / ${n}</b>${exam ? `<p class="big" style="margin:0">${note20(sc, n)} sur 20</p>` : ""}<p>${tx(msg)}</p>${exam && quiz.aide ? `<p class="small" style="margin:0"><b>Aide utilisée :</b> une question a été posée au compagnon pendant l’examen.</p>` : ""}
         <div class="chips" style="justify-content:center"><button class="btn" data-act="qz-again">${icon("recommencer")}Recommencer</button><button class="btn ghost" data-act="qz-home">Autre entraînement</button></div></div>
       ${Object.keys(byTh).length ? `<section class="sec"><h2 class="lbl a">Thèmes à retravailler</h2><div class="cards">${Object.entries(byTh).sort((a, b) => b[1] - a[1]).map(([t, k]) => card("r-" + t, RU[t].ic, RU[t].co, RU[t].titre, `${k} erreur${k > 1 ? "s" : ""} dans ce quiz`)).join("")}</div></section>` : ""}
       ${list.length ? `<section class="sec"><h2 class="lbl">${exam ? "Correction" : "Vos erreurs"}</h2><div class="cards">${list.map((x) => `<div class="corr ${x.mine && x.mine.ok ? "ok" : "ko"}"><p class="qq" style="font-size:1rem">${tx(x.q.q)}</p><p style="margin:0">${x.mine ? `Votre réponse : ${tx(x.mine.t)}` : "Pas de réponse"}${x.mine && x.mine.ok ? " ✓" : ""}</p>${x.mine && x.mine.ok ? "" : `<p style="margin:0"><strong>${tx("Bonne réponse : " + x.good.t)}</strong></p>`}${x.q.x ? `<p class="small muted" style="margin:0">${tx(x.q.x)}</p>` : ""}${x.q.f ? `<a class="small" href="#${tok(x.q.f)}">${tx("Fiche : " + titleOf(x.q.f))}</a>` : x.q.src && x.q.src.titre ? `<span class="small muted">${tx("Source : " + x.q.src.titre + (x.q.src.reference ? " — " + x.q.src.reference : ""))}</span>` : ""}</div>`).join("")}</div></section>` : ""}`;
@@ -30748,7 +30796,7 @@ const APP = (() => {
   /* Retour : question ou résultat -> menu des quiz (le quiz en cours reste gardé) ; false sur le menu */
   function quizRetour() { if (!quiz) return false; if (!quiz.done) qECput(quiz); quiz = null; render(); window.scrollTo(0, 0); return true; }
   function toolQuiz() {
-    if (curTok !== null && curTok !== "o-quiz" && quiz) { if (!quiz.done) qECput(quiz); quiz = null; }
+    if (curTok !== null && curTok !== "o-quiz" && quiz && !qpRetour) { if (!quiz.done) qECput(quiz); quiz = null; }
     if (quiz) { if (quiz.done) qECdel(quiz); else qECput(quiz); }
     const body = !quiz ? quizHub() : quiz.done ? quizResult() : quizQuestion();
     return { html: `${toolHead("o-quiz")}${body}`, title: TL["o-quiz"].t, tab: "outils", back: "outils", retour: quizRetour, after: quizAutoSay };
@@ -31619,7 +31667,7 @@ function jChar(o = {}) {
   }
   function pageJeu() {
     let body;
-    if (curTok !== null && curTok !== "jeu" && jP && (J.view === "play" || J.view === "bplay")) { jPark(); jHome(); }
+    if (curTok !== null && curTok !== "jeu" && !qpRetour && jP && (J.view === "play" || J.view === "bplay")) { jPark(); jHome(); }
     if (J.view === "play" && J.run) { if (J.run.done) jECdel(J.run); else jECput(J.run); }
     if (!jP) { if (J.view !== "creer") jCrOpen(null); body = jCreer(); }
     else if (J.view === "profil" || J.view === "creer") body = jCreer();
@@ -34012,6 +34060,240 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     if (FI[t]) return pageFiche(t);
     return null;
   }
+  /* ---------- Question au compagnon : mise en pause du travail en cours, réponse, reprise au même endroit ----------
+     Les réponses viennent uniquement du contenu vérifié de l'appli (fiches, sigles, conduites à tenir, outils), sans connexion.
+     La pause garde : la page, l'endroit dans la page, le quiz ou la mise en situation en cours, la lecture à voix haute
+     (à la phrase près) et le chrono du battle. Elle reste enregistrée si l'appli est fermée. */
+  let qpRetour = false;
+  const QP = (() => {
+    const CLE = "qp-pause";
+    let mem = { tts: null, bt: null }, ouvert = false, ecoute = null, hist = [];
+    const GEN = new Set("systeme systemes ca cela celui celle ceci ci ce cet cette ces truc chose machin quoi explique expliquer explication explications info infos information informations detail details precision precisions donne donner dis dire moi plus sur tout toutes tous question reponse mot terme ici veut signifie signifier comment marche fonctionne fonctionnement sert servir c est qu quoi rapport parle parler encore".split(" ").map(stem));
+    /* Le robot parle (bouche animée) ; s'il a été retiré dans Réglages, la voix de l'appli répond seule. */
+    const dit = (t, apres) => { if (CPN.on) { CPN.parler(t, apres); return; } if (VX.ttsOk) { if (VX.active) VX.stop(); if (VX.speak(t, { label: "Compagnon", onEnd: apres || undefined }) !== false) return; } if (apres) apres(); };
+    const lire = () => { const s = store.get(CLE, null); return s && s.t ? s : null; };
+    const enPause = () => !!lire();
+    const lessonOf = (t) => { if (!t.startsWith("appr-") || !t.includes("~")) return null; const [rid, lid] = t.slice(5).split("~"); const L = apLessons(rid).find((l) => l.lid === lid); return L || null; };
+
+    /* ----- Ce qui est en cours (pour le titre de la pause et pour comprendre « ce système ») ----- */
+    function enCours(t) {
+      if (t === "o-quiz" && quiz && !quiz.done) return { titre: `${quiz.label} · question ${quiz.i + 1} sur ${quiz.qs.length}`, f: quiz.qs[quiz.i] && quiz.qs[quiz.i].f, texte: quiz.qs[quiz.i] ? quiz.qs[quiz.i].q + " " + quiz.qs[quiz.i].c.join(" ") : "" };
+      const L = lessonOf(t);
+      if (L) { const st = apS[L.key], n = L.situations.length, i = st ? st.i : 0; return { titre: `Apprentissage : ${L.titre}${n && i < n ? ` · mise en situation ${i + 1} sur ${n}` : ""}`, f: L.fiches[0], texte: ($("#app .qq") || {}).textContent || "" }; }
+      if (t === "jeu" && J.view === "play" && J.run && !J.run.done) return { titre: "Jeu : test en cours", f: null, texte: ($("#app .qq") || $("#app .jx-q") || {}).textContent || "" };
+      if (t === "jeu" && J.view === "bplay" && BT) return { titre: "Jeu : battle en cours", f: null, texte: ($("#app .qq") || $("#app .jx-q") || {}).textContent || "" };
+      if (t.startsWith("f-") && FI[t.slice(2)]) return { titre: FI[t.slice(2)].titre, f: t.slice(2), texte: "" };
+      if (FI[t]) return { titre: FI[t].titre, f: t, texte: "" };
+      if (PR[t]) return { titre: PR[t].titre, f: null, p: t, texte: "" };
+      return { titre: (cur && cur.title) || PAGE_T[t] || "Page en cours", f: null, texte: ($("#app .qq") || $("#app h1") || {}).textContent || "" };
+    }
+
+    /* ----- Pause ----- */
+    function pauser() {
+      if (enPause()) return; /* une seule pause : les questions suivantes gardent le point de départ */
+      const t = curTok || current(), e = enCours(t);
+      const s = { t, y: Math.round(window.scrollY), titre: e.titre, d: Date.now() };
+      if (t === "o-quiz" && quiz && !quiz.done) { if (quiz.mode === "exam") quiz.aide = true; s.qk = qECkey(quiz); qECput(quiz); }
+      const L = lessonOf(t); if (L && apS[L.key]) s.ap = { k: L.key, i: apS[L.key].i, p: (apS[L.key].p || []).slice() };
+      if (t === "jeu" && J.view === "play" && J.run && !J.run.done) { s.jk = jECkey(J.run); jECput(J.run); }
+      mem = { tts: null, bt: null };
+      if (t === "jeu" && J.view === "bplay" && BT) { mem.bt = { BT, reste: BT.step === "q" && BT.deadline ? Math.max(0, BT.deadline - Date.now()) : null }; clearInterval(jTimer); }
+      if (VX.active) { mem.tts = VX.garder(); s.lu = 1; }
+      VX.stopMic();
+      store.set(CLE, s);
+      bande();
+    }
+    function reprendre() {
+      const s = lire(); if (!s) { reduire(); return; }
+      fermer();
+      store.set(CLE, null);
+      bande();
+      /* Restaurer ce qui était en cours, puis revenir à la page et à l'endroit exact. */
+      if (s.qk && (!quiz || qECkey(quiz) !== s.qk)) { const q0 = qEC().find((x) => qECkey(x) === s.qk); if (q0) quiz = q0; }
+      if (s.ap && (!apS[s.ap.k])) apS[s.ap.k] = { i: s.ap.i, p: s.ap.p };
+      if (s.jk && !(J.run && jECkey(J.run) === s.jk)) { const r0 = jEC().find((x) => jECkey(x) === s.jk); if (r0 && jP && r0.pid === jP.id) { J.run = r0; J.cat = r0.cat; J.mode = r0.mode; J.view = "play"; } }
+      const bt = mem.bt; if (bt && bt.BT) { BT = bt.BT; J.view = "bplay"; if (bt.reste != null) BT.deadline = Date.now() + bt.reste; }
+      const tts = mem.tts; mem = { tts: null, bt: null };
+      if (current() !== s.t || curTok !== s.t) { qpRetour = true; try { navTo(s.t); } finally { qpRetour = false; } }
+      else if (s.qk && quiz) render(true); /* « Aide utilisée » s'affiche tout de suite en examen blanc */
+      else if (bt && bt.BT && BT && BT.step === "q") jTimerStart();
+      requestAnimationFrame(() => window.scrollTo(0, s.y || 0));
+      CPN.humeur("content", 2500);
+      dit("On reprend : " + s.titre + ".", tts ? () => VX.rejouer(tts) : null);
+    }
+
+    /* ----- Fenêtre de question ----- */
+    function construire() {
+      if ($("#qp")) return;
+      const d = document.createElement("div");
+      d.id = "qp"; d.className = "qp"; d.setAttribute("role", "dialog"); d.setAttribute("aria-labelledby", "qp-t"); d.hidden = true;
+      d.innerHTML = `<div class="qp-h"><div><b id="qp-t">Ta question</b><span class="qp-p" id="qp-p"></span></div><button type="button" class="qp-x" data-qp="reduire" aria-label="Réduire : le travail reste en pause">${icon("fermer")}</button></div>
+        <form class="qp-f" id="qp-f"><input id="qp-q" type="search" enterkeyhint="search" placeholder="Ex. : c’est quoi un DAS ?" aria-label="Ta question" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="button" class="mic" data-qp="mic" aria-pressed="false" aria-label="Parler">${icon("micro")}<span class="mic-l">Parler</span></button><button type="submit" class="btn" aria-label="Demander">${icon("recherche")}</button></form>
+        <p class="small muted qp-st" id="qp-st" role="status" aria-live="polite"></p>
+        <div class="qp-r" id="qp-r"></div>
+        <div class="qp-b"><button type="button" class="btn" data-qp="reprendre">${icon("lecture")}Reprendre</button><button type="button" class="btn ghost" data-qp="reduire">${icon("pause")}Plus tard</button></div>`;
+      document.body.appendChild(d);
+      d.addEventListener("submit", (e) => { e.preventDefault(); e.stopPropagation(); const i = $("#qp-q"); if (i) { i.blur(); demander(i.value); } });
+      d.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-qp]"); if (!b) return;
+        e.preventDefault(); e.stopPropagation();
+        const a = b.dataset.qp;
+        if (a === "reduire") reduire();
+        else if (a === "reprendre") reprendre();
+        else if (a === "mic") micro();
+        else if (a === "voir") montrer(b.dataset.h, true);
+        else if (a === "avant") { const h = hist.pop(); if (h) montrer(h, false); }
+        else if (a === "ouvrir") { const h = b.dataset.h; reduire(); if (h.startsWith("tel:")) location.href = h; else go(h); }
+        else if (a === "ecouter") { const r = $("#qp-r .qp-rep"); if (VX.active) VX.stop(); else if (r) VX.readEl(r, "Réponse"); }
+      });
+    }
+    function ouvrir() {
+      pauser();
+      construire();
+      const d = $("#qp"); if (!d) return;
+      const s = lire(); $("#qp-p").textContent = s ? "En pause : " + s.titre : "";
+      d.hidden = false; ouvert = true;
+      taille();
+      bande();
+      const i = $("#qp-q"); i.value = "";
+      CPN.humeur("ecoute");
+      if (VX.sttOk && PRIV.microOk()) micro(); else { $("#qp-st").textContent = "Écris ta question, puis touche « Demander »."; setTimeout(() => i.focus(), 60); }
+    }
+    /* La fenêtre s'arrête sous le robot quand il est sorti : il reste visible pendant qu'il répond et ne cache aucun texte. */
+    function taille() {
+      const d = $("#qp"), w = $("#cp-gr-w"); if (!d) return;
+      d.style.maxHeight = "";
+      if (!w) return;
+      const r = w.getBoundingClientRect(), bas = d.getBoundingClientRect().bottom, place = bas - r.bottom - 6;
+      if (r.height && place >= window.innerHeight * 0.45) d.style.maxHeight = Math.round(place) + "px";
+    }
+    window.addEventListener("resize", () => { if (ouvert) taille(); });
+    function fermer() { const d = $("#qp"); if (ecoute) { try { ecoute.stop(); } catch (e) { /* rien */ } ecoute = null; } VX.stopMic(); if (d) d.hidden = true; ouvert = false; }
+    function reduire() { fermer(); bande(); CPN.humeur("calme"); }
+    function micro() {
+      const b = $("#qp [data-qp='mic']"), i = $("#qp-q"), st = $("#qp-st");
+      if (ecoute) { try { ecoute.stop(); } catch (e) { /* rien */ } return; }
+      if (!VX.sttOk) { st.textContent = VX.sttMsg("unsupported"); i.focus(); return; }
+      const ui = (on) => { b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("on", !!on); b.querySelector(".mic-l").textContent = on ? "Arrêter" : "Parler"; if (on) { st.textContent = "Je t’écoute… Pose ta question."; CPN.humeur("ecoute"); } };
+      ecoute = VX.listen({
+        single: true,
+        onState: ui,
+        onText: (fin, inter) => { i.value = [fin, inter].filter(Boolean).join(" "); },
+        onDone: (fin, err) => { ecoute = null; ui(false); if (fin) { i.value = fin; demander(fin); } else { st.textContent = err ? VX.sttMsg(err) : "Je n’ai rien entendu. Touche « Parler » ou écris ta question."; CPN.humeur("calme"); } },
+      });
+      if (!ecoute) ui(false);
+    }
+
+    /* ----- Comprendre la question et trouver la réponse ----- */
+    const motsUtiles = (q) => norm(q).split(" ").filter((w) => w && !STOP.has(w) && !GEN.has(stem(w)));
+    function demander(q) {
+      q = String(q || "").trim(); const st = $("#qp-st");
+      if (!q) { st.textContent = "Écris ou dis ta question."; return; }
+      if (/^(on )?(reprend|reprends|reprendre|continue|continuer|continuons)\b|^reprise\b|^c est reparti/.test(norm(q))) { reprendre(); return; }
+      CPN.humeur("reflechit");
+      const s = lire(), e = s ? enCours(s.t) : enCours(curTok || current());
+      const utiles = motsUtiles(q);
+      let hrefs = [], note = "";
+      if (!utiles.length) {
+        /* « C'est quoi ce système ? » : on répond sur ce qui est en cours (question du quiz, fiche, mise en situation). */
+        if (e.f && FI[e.f]) hrefs = ["f-" + e.f];
+        else if (e.p) hrefs = [e.p];
+        else if (e.texte) hrefs = trouver(motsUtiles(e.texte).join(" "));
+        note = hrefs.length ? "Sur ce que tu étais en train de faire :" : "";
+        if (!hrefs.length) { afficher("", `<p class="empty">Dis-moi le nom du système ou du matériel (par exemple : DAS, BAES, SSI, extincteur).</p>`, ""); st.textContent = ""; CPN.humeur("curieux", 3000); dit("Dis-moi le nom du système ou du matériel."); return; }
+      } else hrefs = trouver(utiles.join(" "));
+      if (!hrefs.length) {
+        const dym = didYouMean(q);
+        afficher("", `<p class="empty">Je n’ai rien trouvé dans l’appli pour «${NB}${tx(q)}${NB}».${dym ? ` Tu cherchais peut-être : <button type="button" class="linklike" data-qp="voir" data-h="?${esc(dym)}"><b>${tx(dym)}</b></button>` : " Essaie un autre mot ou un sigle."}</p>`, "");
+        st.textContent = ""; CPN.humeur("desole", 3000); dit("Je n’ai rien trouvé. Essaie un autre mot."); return;
+      }
+      hist = [];
+      st.textContent = note;
+      montrer(hrefs[0], false, hrefs.slice(1, 5), q);
+    }
+    /* Résultats de la recherche de l'appli (tolérante aux fautes et aux à-peu-près), sans doublons. */
+    function trouver(q) {
+      if (!q) return [];
+      const r = search(q).res.map((x) => x.d), out = [];
+      /* Un sigle demandé tel quel passe en premier (sa définition s'affiche avec la fiche). */
+      const nq = " " + norm(q) + " ";
+      const sig = r.find((d) => d.kind === "Sigle ou matériel" && nq.includes(" " + norm(d.mc) + " "));
+      if (sig) out.push("g:" + sig.mc);
+      r.forEach((d) => { const h = d.href; if (!out.includes(h) && !(sig && h === "f-" + gloss(sig.mc).f)) out.push(h); });
+      return out.slice(0, 8);
+    }
+    const gloss = (s) => D.glossaire.find((g) => norm(g.s) === norm(s));
+    let autres = [], derQ = "";
+    function montrer(h, depuisReponse, aut, q) {
+      if (aut) { autres = aut; derQ = q || ""; }
+      if (h && h.startsWith("?")) { const q2 = h.slice(1); $("#qp-q").value = q2; demander(q2); return; }
+      if (depuisReponse) { const cu = $("#qp-r .qp-rep"); if (cu && cu.dataset.h) hist.push(cu.dataset.h); }
+      const R = contenu(h); if (!R) return;
+      const lst = autres.filter((x) => x !== h && !(R.f && x === "f-" + R.f));
+      afficher(h, R.html + `<div class="chips qp-act">${R.ouvrir ? `<button type="button" class="btn ghost" data-qp="ouvrir" data-h="${esc(R.ouvrir)}">${icon("externe")}${R.ouvrir.startsWith("tel:") ? "Appeler" : "Ouvrir la page"}</button>` : ""}<button type="button" class="btn ghost" data-qp="ecouter">${icon("hautparleur")}Tout écouter</button>${hist.length ? `<button type="button" class="btn ghost" data-qp="avant">${icon("retour")}Réponse précédente</button>` : ""}</div>`
+        + (lst.length ? `<section class="qp-aut"><p class="lbl">Autres réponses possibles</p><div class="cards">${lst.map((x) => { const c = contenu(x, true); return c ? `<button type="button" class="card" data-qp="voir" data-h="${esc(x)}"><span class="t"><b>${tx(c.titre)}</b><span>${tx(c.kind)}</span></span>${icon("chevron")}</button>` : ""; }).join("")}</div></section>` : ""), R.dit);
+      dit(R.dit, () => CPN.humeur("calme"));
+    }
+    /* Contenu d'une réponse : sigle, fiche (tout le détail et les sources), conduite à tenir, outil, numéro. */
+    function contenu(h, court) {
+      if (!h) return null;
+      if (h.startsWith("g:")) {
+        const g = gloss(h.slice(2)); if (!g) return null;
+        if (court) return { titre: g.s + " : " + g.n, kind: "Sigle ou matériel" };
+        const F = FI[g.f] ? contenu("f-" + g.f) : null;
+        const def = `<p class="qp-def"><b>${tx(g.s)}</b> : ${tx(g.n)}. ${md(g.d)}</p>`;
+        return { titre: g.s, kind: "Sigle ou matériel", f: g.f, html: def + (F ? F.html : ""), dit: plain(g.s + " : " + g.n + ". " + g.d) + (F ? " " + F.dit : ""), ouvrir: F ? F.ouvrir : "glossaire" };
+      }
+      if (h.startsWith("f-") && FI[h.slice(2)]) {
+        const f = FI[h.slice(2)]; if (court) return { titre: f.titre, kind: RU[f.r] ? RU[f.r].titre : "Fiche" };
+        const L = apForFiche(f.id);
+        const html = `<h3 class="qp-ti">${tx(f.titre)}</h3><div class="clair"><p class="lbl">En clair</p><p>${md(f.clair)}</p></div>
+          ${f.retenir ? `<aside class="retenir"><p class="lbl">À retenir</p><ul>${f.retenir.map((x) => `<li>${icon("check")}<span>${md(x)}</span></li>`).join("")}</ul></aside>` : ""}
+          <h4 class="qp-st2">Tout le détail</h4><div class="body">${f.b.map(block).join("")}</div>
+          ${L ? `<p style="margin:0"><button type="button" class="btn-link" data-qp="ouvrir" data-h="appr-${esc(L.rid)}~${esc(L.lid)}">Apprendre à le faire</button></p>` : ""}
+          <section class="sec" data-tts="skip"><p class="lbl g">Sources</p><div class="srcs">${f.src.map(srcItem).join("")}</div></section>`;
+        return { titre: f.titre, kind: RU[f.r] ? RU[f.r].titre : "Fiche", f: f.id, html, dit: plain(f.titre + ". " + f.clair + (f.retenir ? " À retenir : " + f.retenir.join(". ") : "")), ouvrir: h };
+      }
+      if (PR[h]) {
+        const p = PR[h]; if (court) return { titre: p.titre, kind: "Conduite à tenir" };
+        const html = `<h3 class="qp-ti">${tx(p.titre)}</h3><div class="clair"><p class="lbl">Conduite à tenir</p><p>${md(p.clair)}</p></div>
+          <ol class="steps">${p.etapes.map((x) => `<li>${md(x)}</li>`).join("")}</ol>
+          ${p.jamais && p.jamais.length ? `<div class="call call-warn" role="note">${icon("attention")}<div><p class="lbl">Jamais</p><ul class="list">${p.jamais.map((x) => `<li>${md(x)}</li>`).join("")}</ul></div></div>` : ""}
+          ${p.src.length ? `<section class="sec" data-tts="skip"><p class="lbl g">Sources</p><div class="srcs">${p.src.map(srcItem).join("")}</div></section>` : ""}`;
+        return { titre: p.titre, kind: "Conduite à tenir", html, dit: plain(p.titre + ". " + p.clair), ouvrir: h };
+      }
+      if (!INDEX) INDEX = buildIndex();
+      const d = INDEX.find((x) => x.href === h); if (!d) return null;
+      if (court) return { titre: d.title, kind: d.kind };
+      return { titre: d.title, kind: d.kind, html: `<h3 class="qp-ti">${tx(d.title)}</h3><p class="small muted" style="margin:0">${tx(d.kind)}</p><p>${tx(d.body)}</p>`, dit: plain(d.title + ". " + d.body), ouvrir: h };
+    }
+    function afficher(h, html, dit) {
+      const r = $("#qp-r"); if (!r) return;
+      r.innerHTML = `<div class="qp-rep" data-h="${esc(h || "")}">${html}</div>`;
+      r.scrollTop = 0; const d = $("#qp"); if (d) d.scrollTop = 0;
+    }
+
+    /* ----- Bandeau « En pause » sous le haut de l'écran (visible partout tant que la pause dure) ----- */
+    function bande() {
+      const top = $(".top"); if (!top) return;
+      let b = $("#qp-bande");
+      const s = lire();
+      if (!s || ouvert) { if (b) b.hidden = true; return; }
+      if (!b) {
+        b = document.createElement("div"); b.id = "qp-bande"; b.className = "qp-bande";
+        b.addEventListener("click", (e) => { const x = e.target.closest("[data-qpb]"); if (!x) return; e.preventDefault(); if (x.dataset.qpb === "r") reprendre(); else ouvrir(); });
+        top.appendChild(b);
+      }
+      b.innerHTML = `<span class="qp-bt">${icon("pause")}<span><b>En pause :</b> ${tx(s.titre)}</span></span><button type="button" class="btn ghost" data-qpb="q">${icon("micro")}Question</button><button type="button" class="btn" data-qpb="r">${icon("lecture")}Reprendre</button>`;
+      b.hidden = false;
+    }
+    /* Changement de page pendant la question (lien dans une réponse, onglet…) : la fenêtre se range, la pause reste. */
+    function rendu(t) { if (ouvert && !qpRetour) { const s = lire(); if (!s || t !== s.t) reduire(); } else bande(); }
+    function retour() { if (ouvert) { reduire(); return true; } return false; }
+    return { ouvrir, reprendre, enPause, reduire, rendu, retour, bande, get ouvert() { return ouvert; } };
+  })();
+
   function render(keepScroll) {
     const t = current();
     if (t !== curTok) { if (VX) { VX.stop(); VX.stopMic(); } if (guide) guideClose(); }
@@ -34032,6 +34314,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     if (page.after) page.after();
     if (page.update) page.update();
     try { CPN.page(t, page); } catch (e) { /* le compagnon ne bloque jamais l’appli */ }
+    try { QP.rendu(t); } catch (e) { /* rien */ }
     const y = keepScroll ? window.scrollY : navForward || !(t in scrolls) ? 0 : scrolls[t];
     window.scrollTo(0, y);
     if (pendingMark && (t.startsWith("f-") || t.startsWith("p-"))) applyMarks(pendingMark);
@@ -34058,6 +34341,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
   const go = (t) => navTo(t);
   /* Une étape en arrière (bouton Retour du téléphone ou flèche en haut à gauche). false : déjà à l'accueil, rien à fermer. */
   function appBack() {
+    if (QP.retour()) return true;
     if (guide) { guideClose(); return true; }
     if (voixFermer()) return true;
     if (!$("#zoom").hidden) { closeZoom(); return true; }
@@ -34265,7 +34549,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
       }
       case "theme": theme = theme === "sombre" ? "clair" : theme === "clair" ? "auto" : "sombre"; store.set("theme", theme); applyTheme(); toast(`Thème ${THEME_L[theme]}.`); break;
       case "nuit-tg": nuitToggle(); break;
-      case "cp-tg": { const v = !store.get("compagnon", 1); store.set("compagnon", v ? 1 : 0); try { if (v) CPN.init({ store, VX, go, toast, tok: current(), page: cur }); else CPN.detruire(); } catch (e) { /* rien */ } rerender(); toast(v ? "Compagnon activé : touchez l’écusson en haut à droite." : "Compagnon désactivé."); break; }
+      case "cp-tg": { const v = !store.get("compagnon", 1); store.set("compagnon", v ? 1 : 0); try { if (v) CPN.init({ store, VX, go, toast, tok: current(), page: cur, aide: QP }); else CPN.detruire(); } catch (e) { /* rien */ } rerender(); toast(v ? "Compagnon activé : touchez l’écusson en haut à droite." : "Compagnon désactivé."); break; }
       case "xl-tg": xlToggle(); break;
       case "ssi-quiz": startQuiz("ssi"); navTo("o-quiz"); window.scrollTo(0, 0); break;
       case "ssi-sim": simAct(b.dataset.v); break;
@@ -35001,7 +35285,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     { const t0 = current(); stack.length = 0; if (TOPS.has(t0)) { stack.push("accueil"); if (t0 !== "accueil") stack.push(t0); } else stack.push(t0); }
     render();
     navArm();
-    try { CPN.init({ store, VX, go, toast, tok: current(), page: cur }); } catch (e) { /* rien */ }
+    try { CPN.init({ store, VX, go, toast, tok: current(), page: cur, aide: QP }); } catch (e) { /* rien */ }
     if (store.get("avis-accepte", 0) !== D.meta.avisVersion) avisOuvrir(); else if (PRIV.get().reseau === null) privQuestion("reseau");
     privDemarrer();
     setTimeout(() => veilleFetch(6 * 3600e3), 1500);

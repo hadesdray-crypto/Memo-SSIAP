@@ -1,3 +1,10 @@
+- Compagnon : nouveau bouton « Poser une question », partout dans l’appli (touchez le robot)
+- Votre travail se met en pause tout seul : page, endroit dans la page, quiz ou mise en situation en cours, lecture à voix haute, chrono du battle
+- Parlez ou écrivez : le robot répond avec le contenu vérifié de l’appli (sigle, explication, à retenir, tout le détail, sources), sans connexion
+- « C’est quoi ce système ? » pendant une question : il répond sur la question en cours
+- « Reprendre » (ou dites « on reprend ») : retour exact à l’endroit où vous étiez, même après avoir fermé l’appli
+- Bandeau « En pause » en haut de l’écran tant que la pause dure
+- Examen blanc : une question au compagnon reste permise, le résultat indique « aide utilisée »
 - Vérification sur les textes officiels en vigueur (règlement ERP, arrêté IGH, arrêté du 2 mai 2005, Code du travail, Code de la sécurité intérieure) : mentions « à vérifier » levées quand le texte confirme, rien n’a été retiré
 - SSIAP 3 : pas de certificat médical à l’entrée en formation (seulement SSIAP 1 et 2 : articles 4, 5 et 6) ; examens détaillés (annexe IX) : durées des QCM, notice de 2 h 30, oral de 15 minutes, épreuves gardées un an
 - Habilitation électrique : réexamen au moins une fois par an prévu par la norme NF C 18-510, à laquelle renvoie le Code du travail ; recyclage conseillé tous les 3 ans (fiche et quiz mis d’accord)
