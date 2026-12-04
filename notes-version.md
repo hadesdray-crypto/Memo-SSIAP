@@ -1,3 +1,7 @@
+- Toutes les questions vérifiées une par une en 3 points (2 771 : quiz, jeu, mises en situation) : réponse exacte, question claire avec une seule bonne réponse, question utile et dans la bonne catégorie
+- 392 questions non validées remplacées par de nouvelles questions, elles aussi validées en 3 points
+- 141 questions sans remplacement sûr retirées
+- Jeu : chaque catégorie ne garde que les questions utiles à ce poste (la sûreté, l’électricité, les atmosphères explosives et l’administratif sortent du SSIAP 1)
 - Mon bâtiment : le compagnon connaît le bâtiment ouvert. Demandez « c’est quoi ce bâtiment ? » : adresse, type, catégorie, effectif, niveaux, système de sécurité incendie, extincteurs, dégagements, visite de la commission, risques autour, avec les articles
 - Questions précises sur le bâtiment (« combien d’extincteurs ? », « il faut des colonnes sèches ? », « et pour un SSIAP 2 ? ») : réponses tirées de la fiche et de ses calculs
 - Propositions du compagnon : ce qui manque à la fiche, ce qui est proche d’un seuil, les données qui ne concordent pas
