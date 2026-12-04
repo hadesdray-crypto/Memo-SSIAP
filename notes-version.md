@@ -1,3 +1,5 @@
+- Jeu, examen blanc : le chrono « Temps écoulé » ne compte plus que le temps passé sur le test (il s’arrête quand l’appli est fermée, sur un autre écran ou pendant une question au compagnon)
+- Jeu : le test et son chrono sont enregistrés quand on quitte l’écran ou que l’appli passe en arrière-plan
 - Tests : la progression est gardée après chaque réponse, même si vous fermez l’appli
 - Accueil : « Reprendre mon test » en tête de « Aujourd’hui », pour repartir à la question exacte (quiz, examen blanc, jeu, mises en situation, battle)
 - Apprentissage : les mises en situation reprennent où vous vous êtes arrêté (« En cours : mise en situation 3 / 6 » dans la liste)

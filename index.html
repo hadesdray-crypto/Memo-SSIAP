@@ -1645,7 +1645,7 @@ const MEMO_PWA = true;
 const D = {
   meta: {
     nom: "Mémo SSIAP",
-    version: "2.6.4",
+    version: "2.6.5",
     verifie: "5 novembre 2026",
     verifieCourt: "05/11/2026",
     /* Statut de l’appli : "soutien" (outil de révision non officiel). Si une reconnaissance officielle est obtenue un jour,
@@ -31126,7 +31126,7 @@ function jChar(o = {}) {
     if (!st) return;
     const enc = jEC().find((x) => x.pid === (jP && jP.id) && x.cat === cat && x.mode === mode && x.k === k);
     if (enc) { J.run = enc; J.view = "play"; return; }
-    J.run = { pid: jP && jP.id, t0: Date.now(), cat, mode, k, qs: shuffle(st.slice()).map(jPrep), i: 0, picked: [], res: [], seq: [], done: false };
+    J.run = { pid: jP && jP.id, t0: Date.now(), acc: 0, vu: Date.now(), cat, mode, k, qs: shuffle(st.slice()).map(jPrep), i: 0, picked: [], res: [], seq: [], done: false };
     J.view = "play";
   }
   function jAnswer(ok) {
@@ -31144,7 +31144,7 @@ function jChar(o = {}) {
     if (stars > (s.s[r.k] || 0)) s.s[r.k] = stars;
     if (stars && !r.wasDone) J.hop = r.k;
     jSfx(stars === 3 ? "win" : stars ? "ok" : "ko");
-    r.dur = Math.max(0, Date.now() - (r.t0 || Date.now())); r.stars = stars; r.sc = sc; r.xp = stars ? 20 + 10 * stars : 0; r.done = true;
+    jChrMaj(r); r.dur = Math.max(0, r.acc != null ? r.acc : Date.now() - (r.t0 || Date.now())); r.stars = stars; r.sc = sc; r.xp = stars ? 20 + 10 * stars : 0; r.done = true;
     jGain(r.xp);
   }
   /* Battle en cours : gardé après chaque tour ; à la reprise, le joueur dont c'est le tour repart de « Prêt ? ». */
@@ -31524,7 +31524,15 @@ function jChar(o = {}) {
   const JSAY = { ok: ["Exact !", "Bien vu.", "C’est ça !", "Parfait."], ko: ["Pas tout à fait…", "Relis la correction.", "Attention à ce point."] };
   const jPick = (a, n) => a[(n || 0) % a.length];
   const jMMSS = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
-  const jChrTxt = (r) => (r ? jMMSS(r.dur != null ? r.dur : Date.now() - (r.t0 || Date.now())) : "00:00");
+  /* Chrono de l'examen : seul le temps passé sur le test compte (pas l'appli fermée, pas un autre écran, pas la pause du compagnon). */
+  const jChrMaj = (r) => {
+    if (!r || r.dur != null) return;
+    const n = Date.now();
+    if (r.acc == null) r.acc = r.t0 ? Math.max(0, n - r.t0) : 0; /* test commencé avant ce changement : il garde le temps affiché */
+    if (r.vu && n - r.vu < 5000 && document.visibilityState !== "hidden" && !(typeof QP !== "undefined" && QP.enPause())) r.acc += n - r.vu;
+    r.vu = n;
+  };
+  const jChrTxt = (r) => (r ? jMMSS(r.dur != null ? r.dur : r.acc != null ? r.acc : Date.now() - (r.t0 || Date.now())) : "00:00");
   /* La salle : tableau, vraie horloge murale (l'heure réelle), chronomètre de l'examen, issue de secours, extincteur */
   function jRoom(o) {
     const r = J.run, fin = o && (o.t === "win" || o.t === "fail" || o.t === "rage"), d = new Date();
@@ -34330,7 +34338,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
 
   function render(keepScroll) {
     const t = current();
-    if (t !== curTok) { if (VX) { VX.stop(); VX.stopMic(); } if (guide) guideClose(); }
+    if (t !== curTok) { if (VX) { VX.stop(); VX.stopMic(); } if (guide) guideClose(); if (curTok === "jeu") { jChrMaj(J.run); jPark(); } }
     if (curTok !== null) scrolls[curTok] = window.scrollY;
     if (!stack.length) stack.push(t);
     if (RD) RD.quitte(t);
@@ -35293,12 +35301,18 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
         });
       };
       document.addEventListener("pointermove", look, { passive: true });
+      let jChrN = 0;
+      /* Test du jeu gardé avec son chrono exact quand l'appli passe en arrière-plan ou se ferme. */
+      const jGarde = () => { try { if (J.run && J.run.dur == null) { jChrMaj(J.run); jPark(); } } catch (e) { /* rien */ } };
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") jGarde(); });
+      window.addEventListener("pagehide", jGarde);
       setInterval(() => {
         const ks = document.querySelectorAll(".jx-clkw"); if (!ks.length) return;
         const d = new Date(), q = (e, s, a) => { const n = e.querySelector(s); if (n) n.setAttribute("transform", `rotate(${a} 20 20)`); };
         ks.forEach((e) => { q(e, ".jx-hh", (d.getHours() % 12) * 30 + d.getMinutes() / 2); q(e, ".jx-hm", d.getMinutes() * 6 + d.getSeconds() / 10); q(e, ".jx-hs", d.getSeconds() * 6);
           const g = e.querySelector(".jx-dg"); if (g) g.textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); });
-        document.querySelectorAll(".jx-chr").forEach((e) => { const r = J.run; if (r && r.dur == null) e.textContent = jChrTxt(r); });
+        const cr = document.querySelectorAll(".jx-chr");
+        if (cr.length && J.run && J.run.dur == null) { jChrMaj(J.run); cr.forEach((e) => { e.textContent = jChrTxt(J.run); }); if (++jChrN % 10 === 0) jPark(); }
       }, 1000);
     })();
     document.addEventListener("input", onInput);
