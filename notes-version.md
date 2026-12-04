@@ -1,3 +1,8 @@
+- Mon bâtiment : le compagnon connaît le bâtiment ouvert. Demandez « c’est quoi ce bâtiment ? » : adresse, type, catégorie, effectif, niveaux, système de sécurité incendie, extincteurs, dégagements, visite de la commission, risques autour, avec les articles
+- Questions précises sur le bâtiment (« combien d’extincteurs ? », « il faut des colonnes sèches ? », « et pour un SSIAP 2 ? ») : réponses tirées de la fiche et de ses calculs
+- Propositions du compagnon : ce qui manque à la fiche, ce qui est proche d’un seuil, les données qui ne concordent pas
+- « Et si… » : 400 personnes, un étage de plus, des chambres, le sous-sol ouvert au public, un autre type… Tableau avant / après, puis « Appliquer à la fiche » (avec « Défaire »), « Garder comme projet » ou « Annuler »
+- Projets de modification rangés dans Mon bâtiment, à revoir avec le compagnon
 - Jeu, examen blanc : le chrono « Temps écoulé » ne compte plus que le temps passé sur le test (il s’arrête quand l’appli est fermée, sur un autre écran ou pendant une question au compagnon)
 - Jeu : le test et son chrono sont enregistrés quand on quitte l’écran ou que l’appli passe en arrière-plan
 - Tests : la progression est gardée après chaque réponse, même si vous fermez l’appli
