@@ -1,3 +1,7 @@
+- Quatre nouveaux tours complets de vérification en 3 points sur toutes les questions (quiz, jeu, mises en situation)
+- 118 questions encore jugées floues ou mal appuyées remplacées par des questions validées en 3 points
+- 52 questions sans remplacement sûr retirées (surtout des démarches administratives sans utilité au poste)
+- Catégories du jeu encore resserrées : chaque question va dans le niveau où elle sert vraiment
 - Toutes les questions vérifiées une par une en 3 points (2 771 : quiz, jeu, mises en situation) : réponse exacte, question claire avec une seule bonne réponse, question utile et dans la bonne catégorie
 - 392 questions non validées remplacées par de nouvelles questions, elles aussi validées en 3 points
 - 141 questions sans remplacement sûr retirées
