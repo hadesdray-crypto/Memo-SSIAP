@@ -1649,7 +1649,7 @@ const MEMO_PWA = true;
 const D = {
   meta: {
     nom: "Mémo SSIAP",
-    version: "2.7.3",
+    version: "2.7.4",
     verifie: "5 novembre 2026",
     verifieCourt: "05/11/2026",
     /* Statut de l’appli : "soutien" (outil de révision non officiel). Si une reconnaissance officielle est obtenue un jour,
@@ -25962,7 +25962,7 @@ function VOIX(h) {
       },
     });
   }
-  const micHTML = (target, status, labelTxt = "Dicter", cls = "") => `<button type="button" class="mic${cls ? " " + cls : ""}" data-act="vx-mic" data-target="${esc(target)}" data-status="${esc(status)}" data-label="${esc(labelTxt)}" aria-pressed="false">${icon("micro")}<span class="mic-l">${esc(labelTxt)}</span></button>`;
+  const micHTML = (target, status, labelTxt = "Dicter", cls = "", then = false) => `<button type="button" class="mic${cls ? " " + cls : ""}" data-act="vx-mic" data-target="${esc(target)}" data-status="${esc(status)}" data-label="${esc(labelTxt)}"${then ? ' data-then="1"' : ""} aria-pressed="false">${icon("micro")}<span class="mic-l">${esc(labelTxt)}</span></button>`;
 
   return {
     ttsOk, sttOk, ABSENT, say, chunks, itemsFrom, play, readEl, speak, garder, rejouer, stop, toggle, next, prev, status, voiceLabel, genre, setVoice, choix, choixCourant, setChoix, setRate, stepRate, setQuiz,
@@ -30006,7 +30006,7 @@ const APP = (() => {
     } else {
       corps = `<form class="form" data-act="sc-go" novalidate>
           <label class="field"><span>Ce qui se passe, avec vos mots</span><textarea id="sc-t" rows="3" maxlength="600" placeholder="Exemple : un homme est tombé, il ne répond pas" autocomplete="off" autocapitalize="sentences" enterkeyhint="search">${esc(sc.t)}</textarea></label>
-          <div class="dict">${VX.micHTML("#sc-t", "#sc-st", "Parler", "big")}<p id="sc-st" class="small muted" aria-live="polite">${sc.err ? esc(sc.err) : VX.sttOk ? "Touchez « Parler », décrivez, puis touchez « Arrêter »." : esc(VX.sttMsg("unsupported"))}</p></div>
+          <div class="dict">${VX.micHTML("#sc-t", "#sc-st", "Parler", "big", true)}<p id="sc-st" class="small muted" aria-live="polite">${sc.err ? esc(sc.err) : VX.sttOk ? "Touchez « Parler », décrivez, puis touchez « Arrêter »." : esc(VX.sttMsg("unsupported"))}</p></div>
           <button class="btn sc-ok" type="submit">${icon("recherche")}Trouver quoi faire</button>
         </form>
         ${r ? scResultat(r) : `<p class="small muted" style="margin:0">Fonctionne sans connexion. Si l’appli a un doute, elle pose une question. Si la situation n’est pas prévue, elle le dit.</p>`}`;
@@ -32879,6 +32879,27 @@ function jChar(o = {}) {
     ["sprink", "Le feu grandit : sprinkleur", "A"],
     ["derang", "Panne : fil d’un détecteur coupé", "A"],
     ["secteur", "Coupure du courant normal", "T"],
+    ["dm-erreur", "Déclencheur manuel actionné sans feu (erreur ou malveillance)", "*"],
+    ["tempo-fin", "Levée de doute trop longue : la temporisation se termine", "TP"],
+    ["ronde-feu", "L’agent découvre un feu pendant sa ronde", "*"],
+    ["appel-feu", "Un occupant appelle le poste : « il y a de la fumée »", "*"],
+    ["odeur", "Odeur de brûlé, aucune alarme", "*"],
+    ["hs-travaux", "Travaux : une zone de détection mise hors service", "A"],
+    ["aes-defaut", "Défaut des batteries de secours (AES)", "T"],
+    ["clapet", "Un clapet coupe-feu ne se ferme pas", "A"],
+    ["desenf", "Fumée dans le couloir : désenfumage commandé à la main", "S"],
+    ["feu-coupure", "Feu pendant une coupure de courant", "T"],
+    ["nuit", "La nuit, établissement fermé : feu en veille restreinte", "A"],
+    ["report", "Le report d’alarme sonne pendant une ronde", "T"],
+    ["pmr", "Évacuation : une personne en fauteuil roulant à l’étage", "*"],
+    ["accueil", "Arrivée et guidage des sapeurs-pompiers", "*"],
+    ["remise", "Après le feu : remise en veille du SSI", "T"],
+    ["essai", "Vérification hebdomadaire de l’installation", "*"],
+    ["alerte", "Alerter les sapeurs-pompiers : le message", "*"],
+    ["exercice", "Exercice d’évacuation", "*"],
+    ["issue", "Ronde : une issue de secours encombrée ou fermée à clé", "*"],
+    ["derang-dm", "Panne : un déclencheur manuel arraché", "T"],
+    ["porte-dm", "Une porte coupe-feu calée (alarme par déclencheur manuel)", "SN"],
   ];
   const SIMEL = {
     fire: [270, 150, "Le feu", "Un feu dans le bureau de la zone 3, au 1er étage."],
@@ -32965,7 +32986,7 @@ function jChar(o = {}) {
     return c;
   }
   const simTab = (c) => ["1", "2a", "2b"].includes(c.al);
-  const simEvOk = (e, c) => e[2] === "*" || (e[2] === "A" && c.ssi === "A") || (e[2] === "T" && simTab(c));
+  const simEvOk = (e, c) => e[2] === "*" || (e[2] === "A" && c.ssi === "A") || (e[2] === "T" && simTab(c)) || (e[2] === "TP" && simTab(c) && !c.noT) || (e[2] === "S" && !!c.ssi) || (e[2] === "SN" && !!c.ssi && c.ssi !== "A");
   function ssiReqOut() {
     const f = SSF, r = ssiReq(f.type, f.cat, f.som);
     let c = simCfg();
@@ -33009,7 +33030,7 @@ function jChar(o = {}) {
   /* Scénario affiché : celui que la personne a choisi (SIM.want) dès que le bâtiment le permet, sinon le premier de la liste. */
   function simEvFix() { const c = simCfg(), evs = SIMEV.filter((e) => simEvOk(e, c)).map((e) => e[0]); if (SIM.want && evs.includes(SIM.want)) SIM.ev = SIM.want; else if (!evs.includes(SIM.ev)) SIM.ev = evs[0]; return evs; }
   const simEvNom = (ev) => (SIMEV.find((e) => e[0] === ev) || ["", ""])[1];
-  const SIM0 = () => ({ fire: 0, smoke: 0, det: 0, dm: 0, ecs: "veille", bip: 0, tempo: 0, ag: 0, door: "open", clapet: "open", vent: "on", volet: "closed", exu: "closed", issue: "lock", power: "on", spk: "closed", cloche: 0, agent: "poste", pomp: 0, us: "attente", evac: 0, cale: 0 });
+  const SIM0 = () => ({ fire: 0, smoke: 0, det: 0, dm: 0, ecs: "veille", bip: 0, tempo: 0, ag: 0, door: "open", clapet: "open", vent: "on", volet: "closed", exu: "closed", issue: "lock", power: "on", spk: "closed", cloche: 0, agent: "poste", pomp: 0, us: "attente", evac: 0, cale: 0, batt: 0 });
   function simSteps(c, ev) {
     const al = c.al, cat = c.ssi, temp = simTab(c) && c.noT !== "all", tempDet = temp && c.noT !== "det";
     const dasMode = cat === "A" || cat === "B" ? "cmsi" : cat === "C" ? "dcs" : cat === "D" || cat === "E" ? "de" : "none";
@@ -33020,7 +33041,8 @@ function jChar(o = {}) {
     const qFeu = { p: "Devant le bureau, l’agent voit de la fumée et des flammes. Que fait-il ?", c: ["Alarme générale tout de suite et alerte des pompiers", "Il attend que la temporisation se termine", "Il ouvre la porte coupe-feu pour faire sortir la fumée"], x: "Feu confirmé : alarme générale immédiatement (MS 61 c) et alerte des sapeurs-pompiers sans retard (MS 70 § 1)." };
     const qEsc = { p: "Le désenfumage de l’escalier s’ouvre-t-il tout seul avec la détection ?", c: ["Non : sa commande est uniquement manuelle", "Oui : en catégorie A tout est automatique", "Oui : dès l’alarme restreinte"], x: "MS 60 § 1 : le désenfumage des cages d’escaliers se commande uniquement à la main." };
     const tp = (src) => (src === "det" ? tempDet : temp);
-    const restreinte = (src) => st({ [src]: 1, ecs: "feu", bip: 1, tempo: tp(src) ? 1 : 0 }, [src, "ecs"], src === "det" ? (ev === "fausse" ? "Le détecteur réagit à la poussière, comme si c’était de la fumée. Le tableau reçoit l’information tout de suite." : "Le détecteur sent la fumée. Le tableau reçoit l’information tout de suite.") : "Le déclencheur envoie l’information au poste tout de suite.", "Voyant FEU rouge, « zone 3 », bip : c’est l’alarme restreinte (MS 66 § 2)." + (tp(src) ? " La temporisation démarre : 5 minutes au plus avant l’alarme générale automatique (MS 66 § 3)." : (c.sansT ? " Pas de temporisation sur ce site (réglage choisi par l’exploitant, MS 66 § 5) : l’alarme générale part tout de suite." : " Pas de temporisation pour ce bâtiment (" + (c.ref || "exemple sans bâtiment choisi") + ") : l’alarme générale part tout de suite.")), "Il entend le bip et lit la zone.", "MS 61 b, MS 66 § 2 et § 3",
+    const restTab = (src) => "Voyant FEU rouge, « zone 3 », bip : c’est l’alarme restreinte (MS 66 § 2)." + (tp(src) ? " La temporisation démarre : 5 minutes au plus avant l’alarme générale automatique (MS 66 § 3)." : (c.sansT ? " Pas de temporisation sur ce site (réglage choisi par l’exploitant, MS 66 § 5) : l’alarme générale part tout de suite." : " Pas de temporisation pour ce bâtiment (" + (c.ref || "exemple sans bâtiment choisi") + ") : l’alarme générale part tout de suite."));
+    const restreinte = (src) => st({ [src]: 1, ecs: "feu", bip: 1, tempo: tp(src) ? 1 : 0 }, [src, "ecs"], src === "det" ? (ev === "fausse" ? "Le détecteur réagit à la poussière, comme si c’était de la fumée. Le tableau reçoit l’information tout de suite." : "Le détecteur sent la fumée. Le tableau reçoit l’information tout de suite.") : "Le déclencheur envoie l’information au poste tout de suite.", restTab(src), "Il entend le bip et lit la zone.", "MS 61 b, MS 66 § 2 et § 3",
       cat === "A" && src === "det" && !tp(src) ? { p: "Pour ce bâtiment, la temporisation n’est pas permise. Que se passe-t-il dès la détection ?", c: ["La mise en sécurité démarre et l’alarme générale part tout de suite", "L’alarme générale attend 5 minutes", "Rien tant que l’agent n’a pas vérifié"], x: "En catégorie A, la détection commande les DAS sans temporisation (MS 60 § 1), et ici " + (c.sansT ? "le site est réglé sans temporisation de l’alarme (choix de l’exploitant, MS 66 § 5)." : "le règlement interdit aussi la temporisation de l’alarme (" + c.ref + ").") } : cat === "A" && src === "det" ? { p: "SSI de catégorie A. Que se passe-t-il tout de suite, sans attendre l’agent ?", c: ["La mise en sécurité de la zone démarre : portes, clapets, issues, sans temporisation", "Rien tant que l’agent n’a pas vérifié", "L’alarme générale sonne dans tout le bâtiment"], x: "En catégorie A, la détection déclenche les DAS sans temporisation (MS 60 § 1). Avec une alarme de type 1, les issues se déverrouillent dès la détection (MS 60 § 2). L’alarme générale attend la levée de doute ou la fin de la temporisation." } : null);
     const miseSecA = () => st({ door: "closed", clapet: "closed", vent: "off", issue: "unlock", us: "securite" }, ["door", "clapet", "vent", "issue", "cmsi"], "Le CMSI met la zone en sécurité : la porte coupe-feu se ferme, le clapet se ferme, la ventilation s’arrête, les issues de secours se déverrouillent.", "US : voyants rouges fixes, les DAS sont en position de sécurité. Le volet de désenfumage du couloir ne s’ouvre automatiquement que si le règlement du type d’établissement l’impose.", "Il voit les voyants changer.", "MS 60 § 1 et § 2");
     const leveeDoute = () => st({ bip: 0, agent: "zone" }, ["agent", "ecs"], "L’agent arrête le bip (le voyant reste allumé) et monte vérifier la zone 3, en restant joignable comme le prévoient les consignes.", "Le voyant FEU reste allumé tant que le tableau n’est pas réarmé.", "Il part en levée de doute.", "MS 61 c", qDoute);
@@ -33028,39 +33050,46 @@ function jChar(o = {}) {
     const EVAC = c.ags ? " Le personnel désigné, seul à reconnaître ce signal, organise l’évacuation des occupants (U 45 § 2, J 37 § 2)." : " Le public évacue.";
     const ISSUES = () => S.some((x) => x.s.issue === "unlock") ? " Les issues de secours sont déjà déverrouillées depuis la détection (MS 60 § 2)." : cat === "" ? " Les issues de secours s’ouvrent à la main, de l’intérieur. Si le site a des issues verrouillées par ventouse (accord de la commission de sécurité), elles doivent se déverrouiller dès l’alarme générale (CO 46 § 2, MS 60 § 2)." : " Les issues de secours se déverrouillent.";
     const ISU0 = cat === "" ? " Les issues de secours s’ouvrent à la main, de l’intérieur. Si le site a des issues verrouillées par ventouse (accord de la commission de sécurité), elles doivent se déverrouiller dès l’alarme générale (CO 46 § 2, MS 60 § 2)." : "";
-    const generale = (mode, auto, q) => {
+    const generale = (mode, auto, q, o) => {
+      o = o || {};
       const das = mode === "cmsi" ? { door: "closed", clapet: "closed", vent: "off", us: "securite" } : mode === "dcs" ? { door: "closed", clapet: "closed", vent: "off" } : mode === "de" ? { door: "closed" } : {};
       const hl = ["diff", "issue"].concat(mode === "cmsi" ? ["door", "clapet", "cmsi"] : mode === "dcs" ? ["door", "clapet", "cmsi"] : mode === "de" ? ["door"] : []);
       const t1 = mode === "cmsi" ? " Le CMSI met les DAS en sécurité : portes fermées, clapets fermés, ventilation arrêtée." : mode === "dcs" ? " En catégorie C, le DCS reçoit l’ordre de l’équipement d’alarme et met les DAS en sécurité (non vérifié : la norme NF S 61-931, payante, dit si cette commande est automatique ou faite à la main au DCS ; voyez le dossier du SSI de votre site)." : mode === "de" ? " En catégories D et E, l’alarme ne peut commander que les portes à fermeture automatique et le déverrouillage des issues (MS 60 § 3) : les autres DAS se commandent à la main." : "";
       const isu = ISSUES();
       st(Object.assign({ ag: 1, tempo: 0, evac: 1 }, cat === "" ? {} : { issue: "unlock" }, das), cat === "" ? hl.filter((k) => k !== "issue") : hl, "Alarme générale : les diffuseurs sonnent" + (al === "2b" ? " (ici des blocs autonomes d’alarme sonore : un bloc principal Pr et des blocs satellites Sa)" : "") + " et les flashs clignotent." + isu + EVAC + AGS + t1,
-        (auto ? "Alarme générale lancée automatiquement, sans temporisation." : "Alarme générale en cours, lancée à la main au tableau (MS 66 § 4).") + (mode === "cmsi" || mode === "dcs" ? " Sur votre site, le moment exact où chaque DAS bascule est écrit dans le dossier du SSI." : ""), auto ? "Il part vérifier et alerte les pompiers." : "Il déclenche l’alarme générale et alerte les pompiers.", "MS 60 § 2, MS 61 c, MS 64 § 3" + (auto ? ", " + c.ref : ", MS 66 § 4"), q === undefined ? qFeu : q);
+        (o.tab || (auto ? "Alarme générale lancée automatiquement, sans temporisation." : "Alarme générale en cours, lancée à la main au tableau (MS 66 § 4).")) + (mode === "cmsi" || mode === "dcs" ? " Sur votre site, le moment exact où chaque DAS bascule est écrit dans le dossier du SSI." : ""), o.agent || (auto ? "Il part vérifier et alerte les pompiers." : "Il déclenche l’alarme générale et alerte les pompiers."), o.ref || ("MS 60 § 2, MS 61 c, MS 64 § 3" + (auto ? ", " + c.ref : ", MS 66 § 4")), q === undefined ? qFeu : q);
     };
     const agImm = () => st({ ag: 1, tempo: 0, evac: 1, issue: "unlock" }, ["diff", "issue"], "Pas de temporisation pour ce bâtiment : l’alarme générale part tout de suite. Les diffuseurs sonnent, les flashs clignotent, les issues de secours " + (S.some((x) => x.s.issue === "unlock") ? "sont déjà déverrouillées depuis la détection (MS 60 § 2)." : "se déverrouillent.") + EVAC + AGS, "Alarme générale lancée automatiquement, sans temporisation.", "Il part vérifier sur place et prévient sa hiérarchie.", c.ref);
     const pompiers = () => st({ pomp: 1 }, ["pomp", "agent"], "Les sapeurs-pompiers sont appelés (18 ou 112).", "Pas de changement au tableau.", "Selon les consignes du site : attaque du feu avec un extincteur si c’est sans danger, aide à l’évacuation, accueil et guidage des secours.", "MS 70 § 1");
     const escalier = () => st({ exu: "open" }, ["exu"], "Si c’est nécessaire, le désenfumage de l’escalier est commandé à la main.", "Commande manuelle de désenfumage.", "Il agit selon les consignes du site.", "MS 60 § 1", qEsc);
     if (c.v) st({}, [], "Votre bâtiment : " + reqLab(c.v) + (c.v.ssi === "CDE" && !c.inst ? " (ici : catégorie " + cat + ")" : "") + "." + (c.inst ? " Sur ce site, le SSI installé va plus loin : " + SIMCAT[c.inst].l.replace(" (exemple)", "") + "." : "") + (c.sansT ? " Ce site est réglé sans temporisation : l’alarme générale part tout de suite." : ""), "", "Il connaît le SSI de son site et son fonctionnement.", c.ref, { p: "Pour ce bâtiment, que demande le règlement ?", c: [reqLab(c.v)].concat(shuffle(["SSI de catégorie A · alarme de type 1", "SSI de catégorie B · alarme de type 2a", "SSI de catégorie C, D ou E · alarme de type 2b", "Pas de catégorie de SSI imposée · alarme de type 3", "Pas de catégorie de SSI imposée · alarme de type 4"].filter((x) => x !== reqLab(c.v) && x !== reqLab(c.v).replace(" avec alarme générale sélective", ""))).slice(0, 2)), x: "Règle du type d’établissement : " + c.ref + "." });
-    if (ev === "feu-auto") {
-      debutFeu(); restreinte("det");
+    /* Suite commune quand un détecteur sent le feu (catégorie A), et quand quelqu'un appuie sur un déclencheur manuel. */
+    const suiteAuto = () => {
+      restreinte("det");
       if (!tempDet) { generale("cmsi", true, null); st({ bip: 0, agent: "zone" }, ["agent", "ecs"], "L’agent arrête le bip et monte voir la zone 3.", "Le voyant FEU reste allumé.", "Il confirme le feu et guide les secours.", "MS 61 c"); }
       else { miseSecA(); leveeDoute(); generale("none"); }
+    };
+    const suiteDM = () => {
+        if (simTab(c) && !temp) { restreinte("dm"); generale(dasMode, true, null); st({ bip: 0, agent: "zone" }, ["agent", "ecs"], "L’agent arrête le bip et monte voir la zone 3.", "Le voyant FEU reste allumé.", "Il confirme le feu.", "MS 61 c"); }
+        else if (temp) {
+          restreinte("dm");
+          if (c.dmDas && cat === "A") { st({ door: "closed", clapet: "closed", vent: "off", issue: "unlock", us: "securite" }, ["door", "clapet", "vent", "issue", "cmsi"], "Le déclencheur manuel lance tout de suite la mise en sécurité, sauf le désenfumage.", "US : DAS en sécurité.", "Il voit les voyants changer.", "J 37 § 3"); leveeDoute(); generale("none"); }
+          else { leveeDoute(); generale(dasMode); }
+        } else {
+          st(Object.assign({ dm: 1, ag: 1, evac: 1 }, cat === "" ? {} : { issue: "unlock" }, dasMode === "de" ? { door: "closed" } : {}), ["dm", "diff"].concat(cat === "" ? [] : ["issue"], dasMode === "de" ? ["door"] : []), al === "3" ? "Elle appuie : les blocs autonomes d’alarme sonnent tout de suite dans le bâtiment. C’est l’alarme générale : tout le monde sort." + ISU0 : "Elle appuie : le dispositif sonore autonome sonne tout de suite. C’est l’alarme générale : tout le monde sort." + ISU0,
+            "Pas de tableau ni de temporisation avec ce type d’alarme (MS 62 § 2)." + (dasMode === "de" ? " En catégories D et E, l’alarme peut seulement fermer les portes à fermeture automatique et déverrouiller les issues (MS 60 § 3)." : " Le règlement n’impose ici qu’un équipement d’alarme : ce qu’il commande en plus dépend de l’installation du site.") + (c.libre ? " Ici l’exploitant choisit son alarme (PE 27 § 2) : exemple d’un type 4." : ""), "L’agent entend l’alarme et part voir d’où elle vient.", "MS 60 § 3, MS 62 § 2",
+            { p: "Alarme de type " + al + " : que se passe-t-il quand on appuie sur le déclencheur ?", c: ["L’alarme générale sonne tout de suite, sans temporisation", "L’alarme restreinte sonne au poste pendant 5 minutes", "Rien, il faut appeler le poste"], x: "Seuls les équipements d’alarme de types 1, 2a et 2b ont une temporisation (MS 62 § 2)." });
+          if (dasMode === "de") st({ agent: "zone", clapet: "closed" }, ["agent", "clapet"], "L’agent arrive sur place et confirme le feu. Les autres DAS (clapets, désenfumage) se commandent à la main avec le " + (cat === "D" ? "DCMR" : "DCM") + ".", "Commandes à la main.", "Il alerte les pompiers et suit les consignes.", "MS 60 § 3");
+          else st({ agent: "zone" }, ["agent"], "L’agent arrive sur place et confirme le feu.", "Pas de tableau avec ce type d’alarme.", "Il alerte les pompiers et suit les consignes du site.", "MS 70 § 1");
+        }
+    };
+    const courtDM = () => st({ agent: "poste" }, ["dm"], "Une personne voit le feu et court vers le déclencheur manuel, près de l’escalier.", "Rien encore.", "Au poste.", "MS 65 § 1");
+    if (ev === "feu-auto") {
+      debutFeu(); suiteAuto();
       pompiers(); escalier();
     }
     else if (ev === "feu-dm") {
-      debutFeu();
-      st({ agent: "poste" }, ["dm"], "Une personne voit le feu et court vers le déclencheur manuel, près de l’escalier.", "Rien encore.", "Au poste.", "MS 65 § 1");
-      if (simTab(c) && !temp) { restreinte("dm"); generale(dasMode, true, null); st({ bip: 0, agent: "zone" }, ["agent", "ecs"], "L’agent arrête le bip et monte voir la zone 3.", "Le voyant FEU reste allumé.", "Il confirme le feu.", "MS 61 c"); }
-      else if (temp) {
-        restreinte("dm");
-        if (c.dmDas && cat === "A") { st({ door: "closed", clapet: "closed", vent: "off", issue: "unlock", us: "securite" }, ["door", "clapet", "vent", "issue", "cmsi"], "Le déclencheur manuel lance tout de suite la mise en sécurité, sauf le désenfumage.", "US : DAS en sécurité.", "Il voit les voyants changer.", "J 37 § 3"); leveeDoute(); generale("none"); }
-        else { leveeDoute(); generale(dasMode); }
-      } else {
-        st(Object.assign({ dm: 1, ag: 1, evac: 1 }, cat === "" ? {} : { issue: "unlock" }, dasMode === "de" ? { door: "closed" } : {}), ["dm", "diff"].concat(cat === "" ? [] : ["issue"], dasMode === "de" ? ["door"] : []), al === "3" ? "Elle appuie : les blocs autonomes d’alarme sonnent tout de suite dans le bâtiment. C’est l’alarme générale : tout le monde sort." + ISU0 : "Elle appuie : le dispositif sonore autonome sonne tout de suite. C’est l’alarme générale : tout le monde sort." + ISU0,
-          "Pas de tableau ni de temporisation avec ce type d’alarme (MS 62 § 2)." + (dasMode === "de" ? " En catégories D et E, l’alarme peut seulement fermer les portes à fermeture automatique et déverrouiller les issues (MS 60 § 3)." : " Le règlement n’impose ici qu’un équipement d’alarme : ce qu’il commande en plus dépend de l’installation du site.") + (c.libre ? " Ici l’exploitant choisit son alarme (PE 27 § 2) : exemple d’un type 4." : ""), "L’agent entend l’alarme et part voir d’où elle vient.", "MS 60 § 3, MS 62 § 2",
-          { p: "Alarme de type " + al + " : que se passe-t-il quand on appuie sur le déclencheur ?", c: ["L’alarme générale sonne tout de suite, sans temporisation", "L’alarme restreinte sonne au poste pendant 5 minutes", "Rien, il faut appeler le poste"], x: "Seuls les équipements d’alarme de types 1, 2a et 2b ont une temporisation (MS 62 § 2)." });
-        if (dasMode === "de") st({ agent: "zone", clapet: "closed" }, ["agent", "clapet"], "L’agent arrive sur place et confirme le feu. Les autres DAS (clapets, désenfumage) se commandent à la main avec le " + (cat === "D" ? "DCMR" : "DCM") + ".", "Commandes à la main.", "Il alerte les pompiers et suit les consignes.", "MS 60 § 3");
-        else st({ agent: "zone" }, ["agent"], "L’agent arrive sur place et confirme le feu.", "Pas de tableau avec ce type d’alarme.", "Il alerte les pompiers et suit les consignes du site.", "MS 70 § 1");
-      }
+      debutFeu(); courtDM(); suiteDM();
       pompiers();
     } else if (ev === "fausse") {
       st({ smoke: 1 }, ["det"], "Des ouvriers poncent un mur dans le bureau : la poussière monte au plafond. Il n’y a pas de feu.", "Veille.", "Au poste.", "");
@@ -33098,6 +33127,169 @@ function jChar(o = {}) {
       st({ bip: 0 }, ["aes", "agent"], "Le SSI continue de surveiller sur ses batteries.", "Le voyant de défaut reste allumé.", "Il note l’heure, prévient le chef d’équipe et le mainteneur : il ne faut pas attendre que les batteries se vident.", "MS 69");
       st({ power: "on", ecs: "veille" }, ["aes", "ecs"], "Le courant revient. Les batteries se rechargent.", "Le défaut disparaît.", "Il note le retour du courant en main courante.", "");
     }
+    /* ---------- Scénarios ajoutés le 09/12/2026 (règles : MS 47, MS 57, MS 60, MS 61, MS 66 à MS 70 lus dans le texte consolidé ; fiches de l’appli) ---------- */
+    const tabS = simTab(c), hasC = cat === "A" || cat === "B";
+    const DASSEC = dasMode === "cmsi" ? { door: "closed", clapet: "closed", vent: "off", us: "securite" } : dasMode === "dcs" ? { door: "closed", clapet: "closed", vent: "off" } : dasMode === "de" ? { door: "closed" } : {};
+    const DASATT = Object.assign({ door: "open", clapet: "open", vent: "on", volet: "closed", exu: "closed" }, hasC ? { us: "attente" } : {}, cat ? { issue: "lock" } : {});
+    const enCours = () => Object.assign({ fire: 1, smoke: 1, ag: 1, evac: 1 }, tabS ? { ecs: "feu" } : {}, cat ? { issue: "unlock" } : {}, DASSEC);
+    const NOCMD = cat === "D" ? "DCMR" : cat === "E" ? "DCM" : cat === "C" ? "DCS" : "UCMC du CMSI";
+    if (ev === "dm-erreur") {
+      st({}, ["dm"], "Dans le couloir, quelqu’un appuie sur le déclencheur manuel par erreur, ou par malveillance. Il n’y a pas de feu.", "Veille.", "Au poste.", "");
+      if (tabS) {
+        restreinte("dm");
+        if (!temp) generale(dasMode, true, null, { agent: "Il part vérifier d’où vient l’alarme." });
+        else if (c.dmDas && cat === "A") st({ door: "closed", clapet: "closed", vent: "off", issue: "unlock", us: "securite" }, ["door", "clapet", "vent", "issue", "cmsi"], "Sur ce site, le déclencheur manuel lance tout de suite la mise en sécurité, sauf le désenfumage.", "US : DAS en sécurité.", "Il voit les voyants changer.", "J 37 § 3");
+        st({ bip: 0, agent: "zone" }, ["agent", "dm"], "L’agent arrête le bip et va au déclencheur de la zone 3 : la vitre ou la membrane est enfoncée, mais il n’y a ni fumée ni feu.", "Le voyant FEU reste allumé.", "Il regarde autour, vérifie qu’aucun feu n’est en cours.", "MS 61 c",
+          { p: "Pas de feu : le déclencheur a été actionné par erreur. Que fait l’agent ?", c: ["Il prévient le chef d’équipe ; avec son accord, le déclencheur est réarmé (clé ou vitre neuve), puis le tableau ; il note tout en main courante", "Il laisse sonner jusqu’à l’arrivée des pompiers", "Il met la zone hors service et repart"], x: "C’est un déclenchement intempestif (MS 61 c). On ne réarme qu’après la levée de doute et sur décision du responsable. Le déclencheur se remet en veille avec sa clé de réarmement ; l’exploitant garde des vitres de rechange pour les déclencheurs à bris de glace (MS 69)." });
+        if (!temp) st({ ag: 0, evac: 0 }, ["diff"], "Avec l’accord du chef d’équipe, l’alarme générale est arrêtée au tableau ; les occupants reviennent selon les consignes du site.", "Alarme générale arrêtée, le voyant FEU reste allumé.", "Il arrête l’alarme selon son niveau d’accès.", "MS 61 c");
+      } else {
+        st(Object.assign({ dm: 1, ag: 1, evac: 1 }, cat ? { issue: "unlock" } : {}, dasMode === "de" ? { door: "closed" } : {}), ["dm", "diff"], "Avec ce type d’alarme, il n’y a pas de tableau : l’alarme générale sonne tout de suite et tout le monde sort." + ISU0, "Pas de tableau ni de temporisation avec ce type d’alarme (MS 62 § 2).", "L’agent entend l’alarme et part voir d’où elle vient.", "MS 62 § 2");
+        st({ agent: "zone" }, ["agent", "dm"], "L’agent trouve le déclencheur actionné, sans fumée ni feu.", "Pas de tableau.", "Il prévient le chef d’équipe.", "MS 61 c",
+          { p: "Alarme de type " + al + " déclenchée par erreur. Comment l’arrêter ?", c: ["Selon les consignes du site, avec l’accord du responsable : le déclencheur est réarmé avec sa clé (ou sa vitre remplacée)", "On attend que la batterie se vide", "On débranche les blocs d’alarme"], x: "Le déclencheur se remet en veille avec sa clé de réarmement (fiche « Le déclencheur manuel ») ; l’exploitant garde des vitres de rechange (MS 69)." });
+        st({ ag: 0, evac: 0 }, ["diff"], "L’alarme est arrêtée selon les consignes du site ; les occupants reviennent quand le responsable le décide.", "Pas de tableau.", "Il suit les consignes du site.", "");
+      }
+      st({ dm: 0 }, ["dm"], "Le déclencheur est remis en veille avec sa clé de réarmement, ou sa vitre est remplacée.", "", "Il le fait selon son niveau d’accès, ou fait venir le chef d’équipe.", "MS 69");
+      if (tabS) st({ ecs: "veille", tempo: 0, agent: "poste" }, ["ecs"], "Le tableau est réarmé : le voyant FEU s’éteint.", "Retour en veille.", "Il réarme selon son niveau d’accès.", "MS 61 c");
+      if ((!temp || (tabS && c.dmDas && cat === "A")) && dasMode !== "none") st(DASATT, (hasC ? ["cmsi"] : []).concat(["door"]), "Les DAS sont remis en position d’attente. Certains se remettent à la main sur place, comme la porte coupe-feu reposée sur sa ventouse.", hasC ? "US : voyants verts, DAS en attente." : "", "Il vérifie que tout est revenu en attente.", "");
+      st({}, ["agent"], "L’agent note l’heure, le déclencheur concerné et les personnes prévenues en main courante. En cas de malveillance, il suit les consignes du site.", "", "Main courante remplie.", "");
+    } else if (ev === "tempo-fin") {
+      debutFeu();
+      if (cat === "A") { restreinte("det"); miseSecA(); }
+      else { courtDM(); restreinte("dm"); }
+      leveeDoute();
+      st({}, ["agent"], "L’agent est retardé (long trajet, porte fermée à clé, personne à aider) : il n’est pas encore arrivé dans la zone 3.", "La temporisation continue de compter.", "Il continue d’avancer vers la zone.", "MS 66 § 3");
+      generale(cat === "A" ? "none" : dasMode, true, { p: "La temporisation est finie et personne n’a rien fait au tableau. Que se passe-t-il ?", c: ["L’alarme générale part toute seule", "Rien : il faut toujours une action de l’agent", "Le tableau se réarme tout seul"], x: "Au bout de la temporisation, réglée pour le site et de 5 minutes au plus, l’alarme générale se déclenche automatiquement (MS 66 § 3)." },
+        { tab: "Fin de la temporisation : l’alarme générale part automatiquement (MS 66 § 3).", agent: "Il arrive sur place, confirme le feu et fait alerter les pompiers.", ref: "MS 66 § 3, MS 60 § 2" });
+      pompiers();
+    } else if (ev === "ronde-feu") {
+      st({ fire: 1, smoke: 1, agent: "zone" }, ["fire", "agent"], "Pendant sa ronde, l’agent voit de la fumée sortir du bureau de la zone 3 : un début de feu.", "Rien encore : aucun signal n’est arrivé au tableau.", "Il ne s’expose pas à la fumée.", "",
+        { p: "L’agent découvre lui-même le feu. Que fait-il d’abord ?", c: ["Il donne l’alarme : déclencheur manuel le plus proche, ou appel au poste", "Il essaie d’éteindre seul sans prévenir personne", "Il retourne au poste regarder le tableau"], x: "Conduite à tenir « Je découvre un feu » : d’abord donner l’alarme (déclencheur manuel le plus proche ou appel au poste), puis faire alerter les sapeurs-pompiers (18 ou 112)." });
+      if (tabS) {
+        st({ dm: 1, ecs: "feu", bip: 1, tempo: temp ? 1 : 0 }, ["dm", "ecs", "agent"], "L’agent appuie sur le déclencheur manuel le plus proche et prévient le poste par radio : « Feu confirmé, bureau zone 3 ».", restTab("dm"), "Le collègue du poste lit la zone.", "MS 66 § 2, MS 50 § 3");
+        generale(dasMode, !temp, temp ? { p: "Le feu est déjà confirmé par l’agent. Faut-il attendre la fin de la temporisation ?", c: ["Non : alarme générale tout de suite, à la main au tableau", "Oui, il faut toujours attendre 5 minutes", "Non, il faut réarmer le tableau"], x: "Exploiter l’alarme restreinte : si c’est un sinistre, déclencher immédiatement l’alarme générale (MS 61 c), avec la commande manuelle du tableau (MS 66 § 4)." } : null,
+          temp ? { agent: "Le collègue du poste déclenche l’alarme générale au tableau sans attendre et fait alerter les pompiers." } : { agent: "Le collègue du poste fait alerter les pompiers." });
+      } else {
+        st(Object.assign({ dm: 1, ag: 1, evac: 1 }, cat ? { issue: "unlock" } : {}, dasMode === "de" ? { door: "closed" } : {}), ["dm", "diff", "agent"], "L’agent appuie sur le déclencheur manuel le plus proche : l’alarme générale sonne tout de suite, tout le monde sort." + ISU0, "Pas de tableau ni de temporisation avec ce type d’alarme (MS 62 § 2).", "Il prévient le poste par radio.", "MS 62 § 2");
+      }
+      pompiers();
+      st({}, ["fire", "agent"], "Si le feu est petit et sans danger pour lui, l’agent l’attaque avec l’extincteur adapté, une sortie derrière lui. Si le feu ne recule pas, il sort et ferme la porte du local.", "", "Il ne prend aucun risque inutile.", "",
+        { p: "Le feu ne recule pas malgré l’extincteur. Que fait l’agent ?", c: ["Il sort, ferme la porte du local et n’insiste pas", "Il va chercher un deuxième extincteur et reste dans la fumée", "Il ouvre les fenêtres pour faire sortir la fumée"], x: "Conduite à tenir « Je découvre un feu » : si le feu ne recule pas, sortir, fermer la porte du local, ne pas insister." });
+    } else if (ev === "appel-feu") {
+      st({ fire: 1, smoke: 1 }, ["fire", "agent"], "Un employé voit de la fumée dans le bureau de la zone 3. Au lieu d’utiliser le déclencheur manuel, il appelle le poste de sécurité.", tabS ? "Rien encore au tableau." : "Pas de tableau avec ce type d’alarme.", "Il note l’endroit exact et le nom de la personne, et lui demande de s’éloigner de la fumée.", "",
+        { p: "Un appel signale de la fumée, mais rien n’apparaît au tableau. Que fait l’agent ?", c: ["Il fait vérifier tout de suite sur place (levée de doute) et se tient prêt à donner l’alarme", "Il attend qu’un détecteur réagisse", "Il demande à l’employé de rappeler plus tard"], x: "Un signalement par téléphone se traite comme une alarme : on vérifie tout de suite, et si c’est un feu, alarme générale immédiate (MS 61 c) et alerte des sapeurs-pompiers sans retard (MS 70 § 1)." });
+      st({ agent: "zone" }, ["agent"], "L’agent va voir sur place, en restant joignable : il y a bien de la fumée et des flammes.", tabS ? "Rien au tableau." : "", "Il confirme le feu.", "MS 61 c");
+      if (tabS) generale(dasMode, false, null, { agent: "Il fait lancer l’alarme générale au tableau et alerter les pompiers." });
+      else st(Object.assign({ dm: 1, ag: 1, evac: 1 }, cat ? { issue: "unlock" } : {}, dasMode === "de" ? { door: "closed" } : {}), ["dm", "diff"], "L’agent appuie sur le déclencheur manuel le plus proche : l’alarme générale sonne, tout le monde sort." + ISU0, "Pas de tableau ni de temporisation avec ce type d’alarme (MS 62 § 2).", "Il fait alerter les pompiers.", "MS 62 § 2");
+      pompiers();
+    } else if (ev === "odeur") {
+      st({}, ["agent"], "Un occupant signale au poste une odeur de brûlé au 1er étage. Aucun voyant ne s’est allumé.", tabS ? "Veille : aucun signal." : "", "Il note l’heure et l’endroit.", "");
+      st({ agent: "zone" }, ["agent"], "L’agent va chercher la cause : local technique, appareil qui chauffe, poubelle… Avant d’ouvrir une porte, il la touche du dos de la main : si elle est chaude, il ne l’ouvre pas et donne l’alarme.", "", "Il reste joignable.", "",
+        { p: "Il trouve un appareil électrique qui chauffe et sent le brûlé, sans flamme ni fumée. Que fait-il ?", c: ["Selon les consignes du site : il le met hors tension si c’est sans risque, prévient le chef d’équipe et note tout en main courante", "Il fait évacuer tout le bâtiment", "Rien, puisqu’aucune alarme n’a sonné"], x: "Sans feu, pas d’alarme générale : on supprime le danger si c’est sans risque, on prévient le responsable et on garde une trace. S’il y a des flammes ou de la fumée : alarme, puis alerte des sapeurs-pompiers sans retard (MS 70 § 1)." });
+      st({ agent: "poste" }, ["agent"], "L’agent note en main courante l’heure, l’endroit, la cause trouvée et les personnes prévenues. Il repasse dans la zone pendant sa prochaine ronde.", "", "Main courante remplie.", "");
+    } else if (ev === "hs-travaux") {
+      st({}, ["det"], "Des travaux qui font de la poussière ou de la chaleur (meulage, soudure) sont prévus dans le bureau de la zone 3 : ils pourraient déclencher les détecteurs.", "Veille.", "Il vérifie que les travaux sont autorisés (permis de feu pour un travail par point chaud, délivré par le chef d’équipe).", "MS 57");
+      st({ ecs: "hs" }, ["ecs", "det"], "Selon la procédure du site et avec l’accord du responsable, la zone 3 est mise hors service pour la durée des travaux.", "Voyant jaune « hors service », zone 3 : le tableau ne surveille plus cette zone.", "Il le note en main courante, avec l’heure.", "MS 57",
+        { p: "La zone 3 est hors service pendant les travaux. Que doit faire l’agent ?", c: ["Renforcer la surveillance de la zone et la remettre en service dès la fin des travaux", "Rien, puisque la zone est en travaux", "Mettre tout le tableau hors service pour être tranquille"], x: "Une mise hors service partielle se fait seulement selon la procédure du site, avec une surveillance renforcée et une trace écrite (fiche « Détecteurs »). Ne jamais mettre une zone hors service pour faire taire une alarme." });
+      st({ agent: "zone" }, ["agent"], "Pendant les travaux, l’agent passe souvent dans la zone. Après le point chaud, il revient vérifier qu’aucun feu couvant ne s’est déclaré, comme le demande le permis de feu.", "Le voyant jaune reste allumé.", "Surveillance renforcée.", "");
+      st({ ecs: "veille", agent: "poste" }, ["ecs", "det"], "Travaux finis, poussière retombée : la zone 3 est remise en service.", "Le voyant jaune s’éteint, retour en veille.", "Il note l’heure de remise en service en main courante.", "MS 57");
+    } else if (ev === "aes-defaut") {
+      st({ ecs: "batt", bip: 1, batt: 1 }, ["aes", "ecs"], "Le tableau signale que les batteries de l’alimentation de sécurité ne sont plus en bon état. Le courant normal, lui, est présent.", "Voyant jaune de défaut de l’alimentation de sécurité, bip. Le nom exact du voyant dépend du fabricant.", "Il entend le bip et lit le défaut.", "",
+        { p: "Défaut des batteries, courant normal présent. Que faut-il retenir ?", c: ["Le SSI marche pour l’instant, mais en cas de coupure de courant il risque de s’arrêter : on fait réparer vite", "Il faut évacuer le bâtiment", "Ce n’est pas grave, on attend la prochaine visite annuelle"], x: "L’exploitant s’assure chaque semaine que les alimentations de sécurité sont aptes à fonctionner, et fait remettre en état le plus rapidement possible (MS 69)." });
+      st({ bip: 0 }, ["agent"], "L’agent arrête le bip, prévient le chef d’équipe et le mainteneur.", "Le voyant reste allumé jusqu’à la réparation.", "Il note l’heure en main courante.", "MS 68, MS 69");
+      st({ ecs: "veille", batt: 0 }, ["aes", "ecs"], "Le mainteneur remplace les batteries. Le défaut disparaît.", "Retour en veille.", "Il note l’intervention selon les consignes du site.", "MS 68");
+    } else if (ev === "clapet") {
+      debutFeu(); restreinte("det"); if (!tempDet) agImm();
+      st({ door: "closed", vent: "off", issue: "unlock", us: "clign", clapet: "stuck" }, ["clapet", "cmsi"], "L’ordre de mise en sécurité est donné : la porte coupe-feu se ferme, la ventilation s’arrête, mais le clapet coupe-feu reste bloqué ouvert. La fumée peut passer par le conduit d’air.", "US : voyant rouge clignotant pour cette fonction.", "Il voit le voyant clignoter.", "MS 60 § 1",
+        { p: "Le voyant du clapet clignote en rouge. Que fait l’agent ?", c: ["Il prévient le chef d’équipe, le signale aux pompiers à leur arrivée et le fait réparer", "Il réarme le CMSI pour éteindre le voyant", "Rien : la porte est fermée, ça suffit"], x: "Rouge clignotant : un DAS n’a pas pris sa position de sécurité alors que l’ordre est donné (signalisation de l’US, norme NF S 61-935, apprise en formation SSIAP 1). Les éléments défaillants doivent être réparés rapidement (MS 68, MS 69)." });
+      if (tempDet) { leveeDoute(); generale("none"); }
+      pompiers();
+      st({}, ["clapet", "agent"], "À l’arrivée des sapeurs-pompiers, l’agent leur signale le clapet resté ouvert. Après l’intervention, il note le défaut pour le mainteneur.", "US : le défaut reste affiché.", "Il note le défaut en main courante.", "MS 47, MS 68");
+    } else if (ev === "desenf") {
+      st(enCours(), ["fire", "diff"], "Feu dans le bureau de la zone 3. L’alarme générale a été donnée, le public évacue, mais la fumée envahit le couloir.", tabS ? "Alarme générale en cours." : "Alarme générale en cours (pas de tableau).", "Les pompiers ont été appelés.", "MS 70 § 1");
+      st({ volet: "open" }, ["volet", "cmsi"], "Sur ce site, le désenfumage du couloir n’est pas commandé par la détection : l’agent l’ouvre à la main depuis le poste (" + NOCMD + "), ou avec la commande manuelle prévue près de la zone.", "Commande manuelle de désenfumage.", "Il agit selon les consignes du site.", "MS 60 § 1",
+        { p: "Qui commande le désenfumage du couloir ?", c: ["La détection, seulement si le règlement du type d’établissement l’impose ; sinon une commande à la main", "Le sprinkleur, quand il s’ouvre", "Personne : il s’ouvre tout seul à la chaleur"], x: "Les dispositifs de désenfumage sont commandés par la détection automatique seulement quand les dispositions particulières l’imposent (MS 60 § 1). Il doit être commandé avant l’extinction automatique à eau (DF 3 § 2)." });
+      escalier();
+    } else if (ev === "feu-coupure") {
+      st({ power: "off", ecs: "secteur", bip: 1 }, ["aes", "ecs"], "Le courant normal est coupé dans le bâtiment. Le SSI passe sur ses batteries.", "Voyant jaune de défaut d’alimentation, bip.", "Il prévient le chef d’équipe et le mainteneur.", "EL 3",
+        { p: "Le courant est coupé. Si un feu démarre, sera-t-il signalé ?", c: ["Oui : le SSI marche sur son alimentation de sécurité", "Non, rien ne marche sans courant", "Seulement si l’agent le voit"], x: "L’alimentation de sécurité fait marcher les installations de sécurité, dont le SSI, même sans courant normal (EL 3)." });
+      debutFeu();
+      if (cat === "A") suiteAuto(); else { courtDM(); suiteDM(); }
+      pompiers();
+    } else if (ev === "nuit") {
+      st({}, ["ecs"], "La nuit, il n’y a plus de public ni de personnel. Quand le site a de quoi exploiter l’alarme restreinte, l’équipement d’alarme peut être mis en veille restreinte : seule l’alarme restreinte fonctionne.", "Veille restreinte.", "L’agent de nuit est au poste.", "MS 67 § 1");
+      st({ fire: 1, smoke: 1 }, ["fire"], "Un feu démarre dans le bureau de la zone 3. La fumée monte au plafond.", "Veille restreinte.", "Au poste.", "");
+      st({ det: 1, ecs: "feu", bip: 1 }, ["det", "ecs"], "Le détecteur sent la fumée : l’alarme restreinte sonne au poste. En veille restreinte, aucune alarme générale automatique n’est diffusée.", "Voyant FEU rouge, « zone 3 », bip. Ce que fait la mise en sécurité dans cet état est écrit dans le dossier du SSI du site.", "Il entend le bip et lit la zone.", "MS 66 § 2, MS 67 § 1",
+        { p: "La nuit, en veille restreinte, le détecteur signale un feu. Que fait l’agent ?", c: ["Il lève le doute et, si le feu est confirmé, fait alerter tout de suite les sapeurs-pompiers", "Il attend le matin", "Il réarme pour arrêter le bip"], x: "Exploiter l’alarme restreinte : vérifier s’il y a un feu (MS 61 c). Les sapeurs-pompiers doivent être alertés sans retard (MS 70 § 1)." });
+      st({ bip: 0, agent: "zone" }, ["agent", "ecs"], "L’agent arrête le bip et va vérifier la zone 3 en restant joignable : le feu est confirmé.", "Le voyant FEU reste allumé.", "Il confirme le feu.", "MS 61 c");
+      pompiers();
+      st({}, ["ecs"], "Pendant la présence du public, l’équipement d’alarme doit être en veille générale : le matin, il est remis en veille générale avant l’ouverture.", "Veille générale avant l’arrivée du public.", "Il le vérifie à sa prise de poste.", "MS 67 § 1");
+    } else if (ev === "report") {
+      st({ agent: "zone" }, ["agent"], "L’agent est en ronde. Son site a un report de l’alarme restreinte : un récepteur qu’il porte sur lui.", "Veille.", "Il est en ronde, joignable.", "MS 66 § 1");
+      st({ fire: 1, smoke: 1 }, ["fire"], "Un feu démarre dans le bureau de la zone 3.", "Veille.", "En ronde.", "");
+      const src = cat === "A" ? "det" : "dm";
+      if (src === "dm") courtDM();
+      st({ [src]: 1, ecs: "feu", bip: 1, tempo: tp(src) ? 1 : 0 }, [src, "ecs", "agent"], (src === "det" ? "Le détecteur sent la fumée." : "Le déclencheur envoie l’information.") + " Le tableau donne l’alarme restreinte, et le récepteur de l’agent sonne aussi.", restTab(src), "Son récepteur sonne et indique la zone.", "MS 66 § 1 et § 2",
+        { p: "Le report d’alarme sonne pendant la ronde. Que fait l’agent ?", c: ["Il rejoint rapidement le tableau (ou la zone, selon les consignes) pour exploiter l’alarme", "Il finit sa ronde d’abord", "Il attend qu’un collègue s’en occupe"], x: "Le report est limité à une distance qui permet au personnel de rejoindre rapidement le tableau de signalisation pour exploiter l’alarme restreinte (MS 66 § 1)." });
+      if (src === "det" && tp(src)) miseSecA();
+      if (tp(src)) { leveeDoute(); generale(src === "det" ? "none" : dasMode); }
+      else generale(src === "det" ? "cmsi" : dasMode, true, null);
+      pompiers();
+    } else if (ev === "pmr") {
+      st(enCours(), ["diff", "agent"], "L’alarme générale sonne pour le feu de la zone 3. Au 1er étage, une personne en fauteuil roulant ne peut pas prendre l’escalier.", tabS ? "Alarme générale en cours." : "Alarme générale en cours (pas de tableau).", "Un agent ou une personne désignée va l’aider.", "MS 47",
+        { p: "Que fait-on pour cette personne ?", c: ["On l’accompagne à l’horizontale vers un espace d’attente sécurisé ou un autre compartiment, et on signale sa position aux sapeurs-pompiers", "On attend que l’alarme s’arrête pour s’en occuper", "On la laisse dans son bureau, porte fermée à clé"], x: "Les consignes doivent prévoir l’évacuation des personnes en situation de handicap, ou leur évacuation différée (MS 47). La personne se déplace à l’horizontale vers un autre compartiment ou un espace d’attente sécurisé ; on signale sa position aux secours (fiche « Évacuation »)." });
+      st({ agent: "zone" }, ["agent", "door"], "L’agent l’accompagne jusqu’à l’espace d’attente sécurisé de l’étage et referme la porte derrière eux. Il note l’endroit exact.", "", "Il reste joignable.", "MS 47");
+      pompiers();
+      st({}, ["pomp", "agent"], "À l’arrivée des sapeurs-pompiers, on leur indique tout de suite l’étage et l’endroit où attend la personne.", "", "Il informe les secours des personnes restées dans le bâtiment.", "MS 47");
+    } else if (ev === "accueil") {
+      st(Object.assign(enCours(), { pomp: 1 }), ["pomp"], "Le feu de la zone 3 est confirmé, l’alarme générale a été donnée et les sapeurs-pompiers ont été appelés. Ils arrivent.", tabS ? "FEU zone 3, alarme générale en cours." : "Alarme générale en cours.", "Il se prépare à les accueillir.", "MS 47");
+      st({ agent: "poste" }, ["agent", "pomp"], "Un agent attend les secours à l’entrée prévue et les guide jusqu’à la zone 3 par le chemin le plus sûr.", "", "Accueil et guidage des sapeurs-pompiers.", "MS 47",
+        { p: "Que donne l’agent aux sapeurs-pompiers en arrivant ?", c: ["L’endroit exact du feu, les personnes manquantes ou bloquées, l’état des DAS, les plans et les clés", "Rien : ils se débrouillent", "Son avis sur la cause du feu"], x: "Les consignes prévoient l’accueil et le guidage des sapeurs-pompiers (MS 47). À leur demande, l’exploitant fournit aux sapeurs-pompiers les plans et documents nécessaires (MS 42 § 2). On les informe des personnes manquantes (fiche « Évacuation »)." });
+      st({}, ["pomp", "agent"], "Ensuite, l’agent reste à la disposition du chef des secours et applique ses demandes.", "", "Il suit les ordres des secours.", "MS 47");
+    } else if (ev === "remise") {
+      st(Object.assign(enCours(), { fire: 0, smoke: 0, pomp: 1, dm: 1 }), ["ecs"], "Le feu est éteint et les sapeurs-pompiers ont fini leur intervention. Le SSI est toujours en alarme, les DAS en position de sécurité.", "Voyant FEU allumé, alarme générale en cours.", "Il attend l’autorisation.", "",
+        { p: "Quand peut-on réarmer le SSI ?", c: ["Quand le responsable l’autorise, une fois l’intervention terminée et la cause traitée", "Dès que l’alarme générale a sonné", "Quand les occupants le demandent"], x: "Réarmer, c’est remettre l’installation en veille, une fois la cause traitée et avec autorisation (fiche « Lire le tableau »)." });
+      st({ ag: 0, evac: 0 }, ["diff"], "Avec l’accord du responsable, l’alarme générale est arrêtée.", "Alarme générale arrêtée, le voyant FEU reste allumé.", "Il l’arrête selon son niveau d’accès.", "");
+      st({ ecs: "veille", bip: 0, tempo: 0, dm: 0, det: 0 }, ["ecs", "dm"], "Le déclencheur manuel est remis en veille avec sa clé, puis le tableau est réarmé : le voyant FEU s’éteint. Un détecteur abîmé par le feu est signalé pour être changé.", "Retour en veille.", "Il réarme selon son niveau d’accès.", "MS 68");
+      if (dasMode !== "none") st(DASATT, (hasC ? ["cmsi"] : []).concat(["door", "clapet"]), "Les DAS sont remis en position d’attente. Certains se remettent depuis le poste, d’autres à la main sur place (porte sur sa ventouse, volet, exutoire).", hasC ? "US : voyants verts, DAS en attente." : "", "Il vérifie que chaque DAS est revenu en attente.", "");
+      st({ agent: "poste", pomp: 0 }, ["agent"], "L’agent note tout en main courante. Le matériel utilisé ou abîmé (extincteur vidé, détecteur, porte) est signalé pour être remplacé ou réparé le plus vite possible.", "Veille.", "Main courante remplie.", "MS 69");
+    } else if (ev === "essai") {
+      st({}, tabS ? ["ecs", "aes"] : ["diff"], "C’est le jour de la vérification : au moins une fois par semaine, l’exploitant ou la personne qu’il désigne s’assure que l’installation marche et que les alimentations de sécurité sont en bon état.", tabS ? "Veille." : "", "Il suit la fiche d’essai du site.", "MS 69",
+        { p: "Au minimum, tous les combien l’exploitant vérifie-t-il le bon fonctionnement du système d’alarme ?", c: ["Une fois par semaine", "Une fois par an", "Seulement après une panne"], x: "L’exploitant ou son représentant s’assure, une fois par semaine au moins, du bon fonctionnement de l’installation et de l’aptitude des alimentations de sécurité (MS 69)." });
+      st({}, tabS ? ["ecs"] : ["dm"], "La façon exacte de faire l’essai (voyants, déclencheur d’essai, alarme…) est écrite dans les consignes du site et le dossier du SSI. Si l’essai fait sonner, on prévient avant selon les consignes.", "", "Il fait l’essai prévu.", "");
+      st({}, ["agent"], "Tout fonctionne : l’essai est noté avec la date et le résultat. Si quelque chose ne marche pas, l’exploitant le fait réparer le plus vite possible.", "", "Il note l’essai selon les consignes du site.", "MS 69");
+    }
+    else if (ev === "alerte") {
+      st({ fire: 1, smoke: 1, agent: "zone" }, ["fire", "agent"], "Feu confirmé dans le bureau de la zone 3 : il ne peut pas être maîtrisé avec les moyens du site.", "", "Il doit faire alerter les sapeurs-pompiers tout de suite.", "MS 70 § 1");
+      st({ pomp: 1 }, ["pomp", "agent"], "L’agent (ou son collègue du poste) appelle le 18 ou le 112, avec la liaison prévue par le site ou un téléphone.", "", "Il donne un message clair, sans raccrocher le premier.", "MS 70 § 1 et § 2",
+        { p: "Que doit contenir le message d’alerte ?", c: ["Qui appelle et son numéro, l’adresse et l’endroit précis, ce qui se passe, le nombre de victimes et leur état, ce qui a déjà été fait", "Seulement « il y a le feu » puis raccrocher", "Le nom du chef d’établissement et l’heure d’ouverture"], x: "Un bon message dit qui appelle, où, quoi, combien de victimes, dans quel état et ce qui a été fait ; on répond aux questions et on ne raccroche jamais le premier (fiche « Le message d’alerte »). L’alerte est donnée immédiatement (MS 70 § 1)." });
+      st({}, ["agent"], "Après l’appel, un membre du service de sécurité va au point d’accueil prévu pour recevoir et guider les secours, avec les plans et les clés.", "", "Accueil et guidage des sapeurs-pompiers.", "MS 47");
+    } else if (ev === "exercice") {
+      st({}, ["agent"], "Un exercice d’évacuation est prévu. Il sert à apprendre au personnel le signal d’alarme générale et le chemin des sorties.", "", "Il prépare l’exercice selon les consignes de la direction.", "MS 67 § 3",
+        { p: "Sur un lieu de travail, à quel rythme minimum ont lieu les exercices d’évacuation ?", c: ["Au moins tous les 6 mois", "Tous les 5 ans", "Une seule fois, à l’ouverture"], x: "Code du travail, article R4227-39 : essais, visites du matériel et exercices au moins tous les 6 mois, notés sur un registre. Dans un ERP, le personnel est informé du signal d’alarme générale, avec des exercices périodiques d’évacuation (MS 67 § 3)." });
+      st(Object.assign({ ag: 1, evac: 1 }, cat ? { issue: "unlock" } : {}), ["diff"], "À l’heure prévue, l’alarme générale est lancée. Les occupants évacuent par les sorties, sans prendre l’ascenseur, jusqu’au point de rassemblement.", "Alarme générale d’exercice.", "Il observe le déroulement et le temps mis.", "MS 67 § 3");
+      st({ ag: 0, evac: 0 }, ["agent"], "Au point de rassemblement, on compte les personnes et on recense les absents. Puis l’alarme est arrêtée et chacun revient.", "Retour en veille selon la procédure du site.", "Il note les problèmes vus (porte bloquée, personne qui n’a pas entendu…).", "");
+      st(cat ? { issue: "lock" } : {}, ["agent"], "L’exercice est noté avec la date et les observations, sur le registre prévu.", "", "Les défauts constatés sont signalés pour être corrigés.", "R4227-39");
+    } else if (ev === "issue") {
+      st({ agent: "zone" }, ["agent", "issue"], "Pendant sa ronde, l’agent trouve une porte de sortie de secours bloquée par des cartons, et une autre fermée avec un cadenas.", "", "Il ne laisse pas la situation en l’état.", "",
+        { p: "Une issue de secours est encombrée ou fermée à clé. Que fait l’agent ?", c: ["Il la fait dégager et ouvrir tout de suite, prévient le chef d’équipe et note en main courante", "Il le note pour la prochaine visite de la commission", "Rien, tant qu’il n’y a pas de feu"], x: "Des portes de sortie verrouillées ou obstruées font partie des causes d’une évacuation qui tourne mal (fiche « Dégagements »). En ronde, l’agent vérifie que les dégagements et issues sont libres." });
+      st({}, ["issue"], "Les cartons sont enlevés et le cadenas retiré par le responsable du local : les deux issues s’ouvrent à nouveau de l’intérieur, sans clé.", "", "Il vérifie que chaque porte s’ouvre bien.", "");
+      st({ agent: "poste" }, ["agent"], "L’agent note l’heure, l’endroit et ce qui a été fait en main courante, et prévient le chef d’équipe pour que ça ne se reproduise pas.", "", "Main courante remplie.", "");
+    } else if (ev === "derang-dm") {
+      st({}, ["dm"], "Un chariot heurte un déclencheur manuel du couloir : le boîtier est arraché et sa ligne est coupée.", "Veille.", "Au poste.", "");
+      st({ ecs: "derang", bip: 1 }, ["ecs", "dm"], "Le tableau voit qu’il ne peut plus surveiller ce déclencheur.", "Voyant jaune « dérangement », zone 3, bip.", "Il entend le bip.", "",
+        { p: "Voyant jaune « dérangement » sur la zone des déclencheurs. C’est…", c: ["Une panne : on va voir, on prévient le mainteneur et on surveille la zone", "Un feu : on évacue", "Rien d’important : on ignore"], x: "Jaune = problème technique ou partie arrêtée ; rouge = feu (fiche « Lire le tableau »)." });
+      st({ bip: 0, agent: "zone" }, ["agent", "dm"], "L’agent arrête le bip, va voir et trouve le déclencheur arraché. Il prévient le chef d’équipe et le mainteneur. En attendant, les occupants de la zone utilisent le déclencheur suivant ou appellent le poste.", "Le voyant jaune reste allumé jusqu’à la réparation.", "Il renforce la surveillance de la zone et note tout en main courante.", "MS 69");
+      st({ ecs: "veille", agent: "poste" }, ["ecs", "dm"], "Le mainteneur remplace le déclencheur. Le dérangement disparaît.", "Retour en veille.", "Il note la réparation en main courante.", "MS 68, MS 69");
+    } else if (ev === "porte-dm") {
+      st({ fire: 1, smoke: 1, cale: 1 }, ["fire", "door"], "Quelqu’un a glissé une cale sous la porte coupe-feu. Un feu démarre dans le bureau.", tabS ? "Veille." : "", "Au poste.", "CO 47 § 2");
+      courtDM(); const i0 = S.length; suiteDM();
+      /* La cale empêche la porte de se fermer : quand l'ordre de fermeture arrive, elle reste ouverte (et l'US le montre en catégorie B). */
+      S.slice(i0).forEach((x) => { if (x.s.door === "closed") { x.s.door = "stuck"; if (hasC) x.s.us = "clign"; x.quoi += " Mais la porte coupe-feu calée reste ouverte."; } });
+      st({ agent: "zone" }, ["door", "agent"].concat(hasC ? ["cmsi"] : []), "Sur place, l’agent voit que la porte coupe-feu n’est pas fermée : la cale la bloque et la fumée peut passer dans le couloir.", hasC ? "US : voyant rouge clignotant pour le compartimentage." : "Sans CMSI, aucun voyant ne le montre : c’est sur place qu’on le voit.", "Il le voit " + (hasC ? "au voyant, puis sur place." : "en arrivant sur place."), "",
+        { p: "La porte coupe-feu calée ne s’est pas fermée. Que fait l’agent sur place ?", c: ["Il enlève la cale pour que la porte se ferme, s’il peut le faire sans danger", "Il la laisse ouverte pour aérer", "Il attend que les pompiers la ferment"], x: "Une porte coupe-feu ne doit jamais être calée : sinon elle ne joue plus son rôle (CO 47 § 2, fiche « Compartimentage »)." });
+      st(Object.assign({ door: "closed", cale: 0 }, hasC ? { us: "securite" } : {}), ["door", "agent"], "L’agent enlève la cale : la porte se ferme.", hasC ? "US : voyant rouge fixe, DAS en sécurité." : "", "Il notera ensuite le défaut en main courante.", "CO 47 § 2");
+      pompiers();
+    }
     st({}, [], "Fin du scénario.", "", "", "");
     return S;
   }
@@ -33116,7 +33308,7 @@ function jChar(o = {}) {
     /* conduit, ventilation, clapet */
     o += `<rect x="74" y="38" width="196" height="12" fill="var(--sv-panel)" stroke="var(--sv-ink-2)"/>`;
     o += tap("vent", `<circle cx="96" cy="44" r="9" fill="${s.vent === "on" ? "var(--sv-green)" : "var(--sv-metal)"}" stroke="var(--sv-ink)"/>` + T(96, 47, s.vent === "on" ? "≈" : "0", "stb", "middle"));
-    o += tap("clapet", `<circle cx="190" cy="44" r="8" fill="#fff" stroke="var(--sv-ink)"/>` + (s.clapet === "open" ? `<path d="M184 44 H196" stroke="var(--sv-ink)" stroke-width="2.4"/>` : `<path d="M190 37 V51" stroke="var(--sv-red)" stroke-width="3"/>`));
+    o += tap("clapet", `<circle cx="190" cy="44" r="8" fill="#fff" stroke="var(--sv-ink)"/>` + (s.clapet === "open" || s.clapet === "stuck" ? `<path d="M184 44 H196" stroke="${s.clapet === "stuck" ? "var(--sv-yellow)" : "var(--sv-ink)"}" stroke-width="2.4"/>` : `<path d="M190 37 V51" stroke="var(--sv-red)" stroke-width="3"/>`));
     /* diffuseur + flash */
     o += tap("diff", `<path d="M122 14 h6 l8 -6 v20 l-8 -6 h-6 Z" fill="var(--sv-ink)"/>` + (s.ag ? `<path d="M140 10 q6 6 0 12 M145 6 q10 10 0 20" fill="none" stroke="var(--sv-red)" stroke-width="2"/><circle cx="160" cy="18" r="7" fill="var(--sv-yellow)" stroke="var(--sv-ink)"/>` : `<circle cx="160" cy="18" r="6" fill="#fff" stroke="var(--sv-ink)"/>`));
     /* volet */
@@ -33136,11 +33328,11 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     /* rez-de-chaussée */
     o += R(4, 176, 352, 150, "var(--surface)", "var(--sv-ink-2)", 8);
     if (!tab) o += tap("diff", R(14, 190, 176, 64, "var(--surface)", "var(--sv-line)") + T(102, 210, "Pas de tableau au poste", "stb", "middle") + T(102, 228, c.al === "3" ? "Alarme de type 3 : blocs autonomes" : "Alarme de type 4 : dispositif sonore", "sts", "middle") + T(102, 242, c.al === "3" ? "déclenchés par le déclencheur manuel" : "autonome (cloche, bloc…)", "sts", "middle"));
-    if (tab) o += tap("ecs", R(14, 190, 84, 64, "var(--sv-panel)") + T(56, 204, "TABLEAU", "stb", "middle") + `<circle cx="28" cy="218" r="5" fill="${s.power === "on" ? "var(--sv-green)" : "var(--sv-metal)"}"/><circle cx="44" cy="218" r="5" fill="${s.ecs === "feu" ? "var(--sv-red)" : "var(--sv-metal)"}"/><circle cx="60" cy="218" r="5" fill="${s.ecs === "derang" || s.ecs === "secteur" ? "var(--sv-yellow)" : "var(--sv-metal)"}"/>` + T(56, 240, s.ecs === "feu" ? "FEU ZONE 3" : s.ecs === "derang" ? "DÉRANG. Z3" : s.ecs === "secteur" ? "DÉFAUT ALIM." : "VEILLE", "sts", "middle") + (s.bip ? T(56, 250, "bip bip", "sts", "middle") : ""));
+    if (tab) o += tap("ecs", R(14, 190, 84, 64, "var(--sv-panel)") + T(56, 204, "TABLEAU", "stb", "middle") + `<circle cx="28" cy="218" r="5" fill="${s.power === "on" ? "var(--sv-green)" : "var(--sv-metal)"}"/><circle cx="44" cy="218" r="5" fill="${s.ecs === "feu" ? "var(--sv-red)" : "var(--sv-metal)"}"/><circle cx="60" cy="218" r="5" fill="${["derang", "secteur", "hs", "batt"].includes(s.ecs) ? "var(--sv-yellow)" : "var(--sv-metal)"}"/>` + T(56, 240, s.ecs === "feu" ? "FEU ZONE 3" : s.ecs === "derang" ? "DÉRANG. Z3" : s.ecs === "secteur" ? "DÉFAUT ALIM." : s.ecs === "hs" ? "HORS SERV. Z3" : s.ecs === "batt" ? "DÉF. BATTERIE" : "VEILLE", "sts", "middle") + (s.bip ? T(56, 250, "bip bip", "sts", "middle") : ""));
     const hasC = c.ssi === "A" || c.ssi === "B";
     if (tab) o += tap("cmsi", R(104, 190, 86, 64, hasC ? "var(--sv-panel)" : "var(--surface)", hasC ? "var(--sv-ink)" : "var(--sv-line)") + T(147, 204, hasC ? "CMSI" : c.ssi === "C" ? "DCS" : c.ssi === "D" ? "DCMR" : c.ssi === "E" ? "DCM" : "ALARME", "stb", "middle")
       + (hasC ? `<circle cx="122" cy="220" r="5" fill="${s.us === "attente" ? "var(--sv-green)" : "var(--sv-red)"}"${s.us === "clign" ? ' class="ssim-blink"' : ""}/>` + T(132, 224, s.us === "attente" ? "attente" : s.us === "clign" ? "défaut position" : "sécurité", "sts") + T(147, 244, s.ag ? "UGA : alarme" : s.tempo ? "UGA : tempo ≤ 5 min" : "UGA : veille", "sts", "middle") : (c.ssi ? T(147, 228, "commandes", "sts", "middle") + T(147, 242, "à la main", "sts", "middle") : T(147, 228, "type " + c.al, "sts", "middle") + T(147, 242, "sans centralisateur", "sts", "middle"))));
-    if (tab) o += tap("aes", R(14, 268, 84, 36, s.power === "on" ? "var(--green-tint)" : "var(--amber-tint)") + T(56, 283, "AES", "stb", "middle") + T(56, 297, s.power === "on" ? "en charge" : "sur batteries", "sts", "middle"));
+    if (tab) o += tap("aes", R(14, 268, 84, 36, s.power === "on" ? "var(--green-tint)" : "var(--amber-tint)") + T(56, 283, "AES", "stb", "middle") + T(56, 297, s.power !== "on" ? "sur batteries" : s.batt ? "défaut batterie" : "en charge", "sts", "middle"));
     if (tab) o += `<path d="M98 286 H130" stroke="${s.power === "on" ? "var(--sv-green)" : "var(--sv-red)"}" stroke-width="3"${s.power === "on" ? "" : ' stroke-dasharray="4 4"'}/>` + T(134, 290, s.power === "on" ? "courant normal" : "courant coupé", "sts");
     if (spk) o += tap("pc", R(210, 190, 80, 52, "var(--surface)") + T(250, 204, "Poste de", "sts", "middle") + T(250, 216, "contrôle sprink.", "sts", "middle") + `<circle cx="250" cy="230" r="7" fill="${s.cloche ? "var(--sv-red)" : "#fff"}" stroke="var(--sv-ink)"/>`);
     o += tap("issue", R(318, 250, 30, 60, "var(--sv-wall)") + T(333, 244, "Issue", "sts", "middle") + (s.issue === "lock" ? `<rect x="327" y="276" width="12" height="9" fill="var(--sv-ink)"/><path d="M329 276 v-4 a4 4 0 0 1 8 0 v4" fill="none" stroke="var(--sv-ink)" stroke-width="1.6"/>` : `<path d="M326 280 h18" stroke="var(--sv-green)" stroke-width="3"/><path d="M340 274 l6 6 l-6 6" fill="none" stroke="var(--sv-green)" stroke-width="3"/>`));
@@ -33333,7 +33525,30 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
   /* Les étapes des exercices redites en mots simples (le terme du métier reste entre parenthèses). On reconnaît l'étape au début de sa phrase : le sens et les règles de simSteps ne changent pas. */
   const TWS_ETAPES = [
     [/^Votre bâtiment : (.*)$/, (m) => "Voici ce que la règle demande pour ce bâtiment : " + m[1] + " « SSI » veut dire système de sécurité incendie : tout ce qui repère le feu et protège les gens."],
+    [/^Un feu démarre dans le bureau.*Une personne le voit/, "Un feu commence dans un bureau. Quelqu’un le voit tout de suite."],
     [/^Un feu démarre dans le bureau/, "Un feu commence dans un bureau. La fumée monte au plafond."],
+    [/^Dans le couloir, quelqu’un appuie sur le déclencheur manuel par erreur/, "Quelqu’un appuie sur le bouton rouge d’alarme (déclencheur manuel) par erreur, ou pour faire une bêtise. Il n’y a pas de feu."],
+    [/^L’agent arrête le bip et va au déclencheur/, "L’agent arrête le bip et va voir le bouton rouge : il a bien été enfoncé, mais il n’y a pas de feu."],
+    [/^Le déclencheur est remis en veille avec sa clé/, "On remet le bouton rouge comme avant, avec sa petite clé (ou on change sa vitre)."],
+    [/^L’agent est retardé/, "L’agent met du temps à arriver : il n’est pas encore sur place."],
+    [/^Pendant sa ronde, l’agent voit de la fumée/, "Pendant son tour de surveillance (ronde), l’agent voit de la fumée sortir d’un bureau."],
+    [/^L’agent appuie sur le déclencheur manuel le plus proche/, "L’agent appuie sur le bouton rouge le plus proche (déclencheur manuel) et prévient son collègue par radio."],
+    [/^Si le feu est petit et sans danger/, "Si le feu est tout petit et sans danger, l’agent l’éteint avec l’extincteur, en gardant une sortie derrière lui. Sinon, il sort et ferme la porte."],
+    [/^Un employé voit de la fumée/, "Quelqu’un voit de la fumée et téléphone au poste de sécurité."],
+    [/^Un occupant signale au poste une odeur de brûlé/, "Quelqu’un dit au poste de sécurité que ça sent le brûlé. Aucune alarme n’a sonné."],
+    [/^Des travaux qui font de la poussière/, "Des ouvriers vont faire des travaux qui font de la poussière ou des étincelles : ça pourrait tromper les détecteurs de fumée."],
+    [/^Selon la procédure du site et avec l’accord du responsable, la zone 3 est mise hors service/, "Avec l’accord du chef, on arrête pour un moment les détecteurs de cet endroit (zone hors service). L’agent surveille donc lui-même."],
+    [/^Travaux finis, poussière retombée/, "Les travaux sont finis : on remet les détecteurs en marche."],
+    [/^Le tableau signale que les batteries/, "Le tableau dit que la batterie de secours (alimentation électrique de sécurité, AES) est en panne. Le courant normal marche encore."],
+    [/^Le mainteneur remplace les batteries/, "Le réparateur (mainteneur) change la batterie de secours. Tout redevient normal."],
+    [/^L’ordre de mise en sécurité est donné : la porte coupe-feu se ferme, la ventilation s’arrête, mais le clapet/, "Le tableau ferme la porte coupe-feu et arrête la ventilation, mais la trappe du tuyau d’air (clapet coupe-feu) reste coincée ouverte : la fumée peut passer."],
+    [/^Sur ce site, le désenfumage du couloir n’est pas commandé/, "Ici, les trappes à fumée du couloir ne s’ouvrent pas toutes seules : l’agent les ouvre avec un bouton, depuis le poste."],
+    [/^La nuit, il n’y a plus de public/, "La nuit, il n’y a personne dans le bâtiment. Le tableau prévient seulement le poste de sécurité, pas tout le bâtiment (veille restreinte)."],
+    [/^Le détecteur sent la fumée : l’alarme restreinte sonne au poste. En veille restreinte/, "Le détecteur de fumée prévient le poste de sécurité. La nuit, la sirène du bâtiment ne sonne pas toute seule."],
+    [/^L’alarme générale sonne pour le feu de la zone 3. Au 1er étage, une personne en fauteuil/, "La sirène sonne. À l’étage, une personne en fauteuil roulant ne peut pas descendre l’escalier."],
+    [/^L’agent l’accompagne jusqu’à l’espace d’attente sécurisé/, "L’agent l’emmène dans une pièce protégée prévue pour attendre les pompiers (espace d’attente sécurisé) et ferme la porte."],
+    [/^Un agent attend les secours à l’entrée/, "Un agent attend les pompiers à l’entrée et leur montre le chemin jusqu’au feu."],
+    [/^C’est le jour de la vérification/, "Chaque semaine, on vérifie que le système de sécurité incendie et sa batterie de secours marchent bien."],
     [/^Le détecteur sent la fumée/, "Le détecteur de fumée (détecteur automatique) sent la fumée. Il prévient tout de suite le tableau du poste de sécurité."],
     [/^Le détecteur réagit à la poussière/, "Le détecteur de fumée (détecteur automatique) prend la poussière pour de la fumée. Il prévient tout de suite le tableau du poste de sécurité."],
     [/^Le déclencheur envoie/, "Le bouton rouge (déclencheur manuel) prévient tout de suite le tableau du poste de sécurité."],
@@ -33383,14 +33598,14 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     /* ce que fait chaque module à cette étape (rien quand tout est calme) : en mots simples, ou avec les termes du métier */
     const PL = !run ? {} : VT ? {
       "s-det": s.det ? ["en alarme feu", RED] : null, "s-dm": s.dm ? ["actionné", RED] : null,
-      "s-tab": tab ? (s.ecs === "feu" ? [s.ag ? "ALARME GÉNÉRALE" : s.tempo ? "ALARME RESTREINTE · TEMPO ≤ 5 MIN" : "ALARME RESTREINTE", RED] : s.ecs === "derang" ? ["DÉRANGEMENT", YEL] : s.ecs === "secteur" ? ["DÉFAUT D’ALIMENTATION", YEL] : s.ag ? ["ALARME GÉNÉRALE", RED] : null) : null,
-      "s-agent": s.agent === "zone" ? ["sur place, zone 3", YEL] : null, "s-pomp": s.pomp ? ["alertés", RED] : null, "s-aes": s.power === "off" && tab ? ["sur batteries", YEL] : null,
+      "s-tab": tab ? (s.ecs === "feu" ? [s.ag ? "ALARME GÉNÉRALE" : s.tempo ? "ALARME RESTREINTE · TEMPO ≤ 5 MIN" : "ALARME RESTREINTE", RED] : s.ecs === "derang" ? ["DÉRANGEMENT", YEL] : s.ecs === "secteur" ? ["DÉFAUT D’ALIMENTATION", YEL] : s.ecs === "hs" ? ["ZONE 3 HORS SERVICE", YEL] : s.ecs === "batt" ? ["DÉFAUT DE L’ALIMENTATION DE SÉCURITÉ", YEL] : s.ag ? ["ALARME GÉNÉRALE", RED] : null) : null,
+      "s-agent": s.agent === "zone" ? ["sur place, zone 3", YEL] : null, "s-pomp": s.pomp ? ["alertés", RED] : null, "s-aes": s.power === "off" && tab ? ["sur batteries", YEL] : s.batt && tab ? ["défaut des batteries", YEL] : null,
       "s-sir": s.ag ? ["alarme générale", RED] : null, "s-door": s.door === "closed" ? ["fermée", RED] : s.door === "stuck" ? ["bloquée par une cale", YEL] : null,
       "s-trap": s.volet === "open" || s.exu === "open" ? ["ouvert", RED] : null, "s-issue": s.issue === "unlock" ? ["déverrouillée", RED] : null,
     } : {
       "s-det": s.det ? [s.fire || !s.smoke ? "il a senti la fumée" : "il a réagi à la poussière", RED] : null, "s-dm": s.dm ? ["quelqu’un a appuyé", RED] : null,
-      "s-tab": tab ? (s.ecs === "feu" ? [s.ag ? (c.ags ? "ALARME : LE PERSONNEL FAIT SORTIR LES GENS" : "ALARME : TOUT LE MONDE SORT") : s.tempo ? "FEU SIGNALÉ · 5 MIN POUR VÉRIFIER" : "FEU SIGNALÉ", RED] : s.ecs === "derang" ? ["PANNE : VOYANT JAUNE", YEL] : s.ecs === "secteur" ? ["PLUS DE COURANT : VOYANT JAUNE", YEL] : s.ag ? ["ALARME : TOUT LE MONDE SORT", RED] : null) : null,
-      "s-agent": s.agent === "zone" ? ["parti voir sur place", YEL] : null, "s-pomp": s.pomp ? ["appelés", RED] : null, "s-aes": s.power === "off" && tab ? ["elle prend le relais", YEL] : null,
+      "s-tab": tab ? (s.ecs === "feu" ? [s.ag ? (c.ags ? "ALARME : LE PERSONNEL FAIT SORTIR LES GENS" : "ALARME : TOUT LE MONDE SORT") : s.tempo ? "FEU SIGNALÉ · 5 MIN POUR VÉRIFIER" : "FEU SIGNALÉ", RED] : s.ecs === "derang" ? ["PANNE : VOYANT JAUNE", YEL] : s.ecs === "secteur" ? ["PLUS DE COURANT : VOYANT JAUNE", YEL] : s.ecs === "hs" ? ["ZONE ARRÊTÉE POUR TRAVAUX : VOYANT JAUNE", YEL] : s.ecs === "batt" ? ["BATTERIE DE SECOURS EN PANNE : VOYANT JAUNE", YEL] : s.ag ? ["ALARME : TOUT LE MONDE SORT", RED] : null) : null,
+      "s-agent": s.agent === "zone" ? ["parti voir sur place", YEL] : null, "s-pomp": s.pomp ? ["appelés", RED] : null, "s-aes": s.power === "off" && tab ? ["elle prend le relais", YEL] : s.batt && tab ? ["elle est en panne", YEL] : null,
       "s-sir": s.ag ? ["ça sonne !", RED] : null, "s-door": s.door === "closed" ? ["fermées", RED] : s.door === "stuck" ? ["bloquée par une cale", YEL] : null,
       "s-trap": s.volet === "open" || s.exu === "open" ? ["ouvertes", RED] : null, "s-issue": s.issue === "unlock" ? ["déverrouillées", RED] : null,
     };
@@ -33471,7 +33686,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     /* trait du pictogramme : 6 unités de près, et jamais moins d’environ 0,65 px à l'écran de loin (--twz = 1 / zoom, posé par twApply) */
     const pic = (id, x, y, k) => `<g class="tw-p" style="stroke-width:max(6px, calc(var(--twz, 0) * ${(65 / k).toFixed(1)}px))" transform="translate(${x} ${y}) scale(${k / 100})">${TWP[id]}</g>`;
     /* États affichés pendant un scénario */
-    const ecsSt = s.ecs === "feu" ? ["FEU ZONE 3", RED] : s.ecs === "derang" ? ["DÉRANGEMENT", YEL] : s.ecs === "secteur" ? ["DÉFAUT ALIM.", YEL] : ["veille", GRN];
+    const ecsSt = s.ecs === "feu" ? ["FEU ZONE 3", RED] : s.ecs === "derang" ? ["DÉRANGEMENT", YEL] : s.ecs === "secteur" ? ["DÉFAUT ALIM.", YEL] : s.ecs === "hs" ? ["HORS SERVICE ZONE 3", YEL] : s.ecs === "batt" ? ["DÉFAUT BATTERIE", YEL] : ["veille", GRN];
     const ST = {
       det: s.det ? ["ACTIVÉ", RED] : ["veille", GRN], dm: s.dm ? ["APPUYÉ", RED] : ["veille", GRN],
       spk: s.spk === "open" ? ["ARROSE", BLU] : ["fermée", GRN], pc: s.cloche ? ["EAU COULE", RED] : ["veille", GRN],
@@ -33479,11 +33694,11 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
       us: s.us === "attente" ? ["attente", GRN] : s.us === "clign" ? ["DÉFAUT DE POSITION", YEL] : ["SÉCURITÉ", RED],
       ea: tab ? (s.ag ? ["ALARME GÉNÉRALE", RED] : ecsSt) : s.ag ? ["SONNE", RED] : ["veille", GRN],
       door: s.door === "closed" ? ["FERMÉE", RED] : s.door === "stuck" ? ["BLOQUÉE PAR UNE CALE", YEL] : ["ouverte", GRN],
-      clapet: s.clapet === "closed" ? ["FERMÉ", RED] : ["ouvert", GRN], vent: s.vent === "off" ? ["ARRÊTÉE", RED] : ["marche", GRN],
+      clapet: s.clapet === "closed" ? ["FERMÉ", RED] : s.clapet === "stuck" ? ["BLOQUÉ OUVERT", YEL] : ["ouvert", GRN], vent: s.vent === "off" ? ["ARRÊTÉE", RED] : ["marche", GRN],
       volet: s.volet === "open" ? ["OUVERT", RED] : ["fermé", GRN], exu: s.exu === "open" ? ["OUVERT", RED] : ["fermé", GRN],
       issue: s.issue === "unlock" ? ["DÉVERROUILLÉES", RED] : ["verrouillées", GRN],
       diff: s.ag ? ["SONNENT", RED] : ["silence", GRN], baas: s.ag ? ["SONNENT", RED] : ["silence", GRN], flash: s.ag ? ["CLIGNOTENT", RED] : ["éteints", GRN],
-      secteur: s.power === "on" ? ["présent", GRN] : ["COUPÉ", RED], aes: s.power === "on" ? ["en charge", GRN] : ["SUR BATTERIES", YEL],
+      secteur: s.power === "on" ? ["présent", GRN] : ["COUPÉ", RED], aes: s.power !== "on" ? ["SUR BATTERIES", YEL] : s.batt ? ["DÉFAUT BATTERIE", YEL] : ["en charge", GRN],
       agent: s.agent === "zone" ? ["sur place, zone 3", YEL] : ["au poste", GRN], pomp: s.pomp ? ["ALERTÉS", RED] : null,
     };
     if (twSp()) return twsSvg({ s, c, has, H, M, src, run, tab, A, T, pic });
@@ -33831,7 +34046,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     const band = step ? `<div class="tw-band"><span class="tw-b2 tw-b0">${tx("Scénario")} : ${tx(simEvNom(SIM.ev))}</span><strong>${tx("Étape")} ${SIM.i + 1} / ${SIM.steps.length}</strong> · ${waiting ? tx("À vous : répondez à la question plus bas.") : tx(simQuoi(step)) + (SIM.mots === "termes" && toile && twsEtape(step.quoi) !== step.quoi ? `<span class="tw-b2"><strong>${tx("En mots simples")} :</strong> ${tx(twsEtape(step.quoi))}</span>` : "")}</div>` : "";
     return `<div class="form ssim-f">
         <p class="small"><strong>${tx("Simulé")} :</strong> ${tx(c.ssi ? "SSI de catégorie " + c.ssi : "pas de catégorie de SSI imposée")}, ${tx(c.libre ? "alarme au choix (exemple : type 4)" : "alarme de type " + c.al)}${c.ags ? tx(", alarme générale sélective") : ""}${c.ex ? tx(" (exemple)") : ""}</p>
-        <label class="field"><span>${tx("Événement")}</span><select id="ssim-ev">${evs.map((e) => `<option value="${e[0]}"${SIM.ev === e[0] ? " selected" : ""}>${e[1]}</option>`).join("")}</select></label>
+        <label class="field"><span>${tx("Événement")} <span class="muted">(${evs.length} ${tx("possibles pour ce bâtiment")})</span></span><select id="ssim-ev">${simOpts(evs)}</select></label>
         <div class="chips"><button type="button" class="btn${SIM.mode === "voir" ? "" : " ghost"}" data-act="ssi-sim" data-v="m-voir">${icon("oeil")}${tx("Regarder")}</button><button type="button" class="btn${SIM.mode === "jeu" ? "" : " ghost"}" data-act="ssi-sim" data-v="m-jeu">${icon("quiz")}${tx("Jouer (questions)")}</button></div>
       </div>
       <div class="chips"><button type="button" class="btn${toile ? "" : " ghost"}" data-act="ssi-sim" data-v="v-syn">${tx("Schéma du SSI")}</button><button type="button" class="btn${toile ? " ghost" : ""}" data-act="ssi-sim" data-v="v-plan">${tx("Plan de l’étage")}</button>${toile ? `<button type="button" class="btn ghost" data-act="ssi-sim" data-v="z+" aria-label="${tx("Zoomer")}">+</button><button type="button" class="btn ghost" data-act="ssi-sim" data-v="z-" aria-label="${tx("Dézoomer")}">−</button><button type="button" class="btn ghost" data-act="ssi-sim" data-v="z0">${tx("Tout voir")}</button>` : ""}</div>
@@ -33866,6 +34081,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
   }
   function simAct(v, auto) {
     if (auto && (!$("#ssim") || !SIM.play)) { SIM.play = false; return; }
+    if (v === "dire") { const i = $("#ssim-dire"); simDire(i ? i.value : ""); return; }
     if (v === "go") { const e = $("#ssim-ev"); if (e && e.value && e.value !== SIM.ev && SIMEV.some((x) => x[0] === e.value && simEvOk(x, simCfg()))) SIM.ev = SIM.want = e.value; SIM.steps = simSteps(simCfg(), SIM.ev); SIM.run = SIM.ev; SIM.i = 0; SIM.pick = null; SIM.score = 0; SIM.nq = 0; SIM.el = ""; SIM.play = true; }
     else if (v === "next") { if (!auto && SIM.mode === "voir") SIM.play = false; if (SIM.i < SIM.steps.length - 1) { SIM.i++; SIM.pick = null; } }
     else if (v === "prev") { SIM.play = false; if (SIM.i > 0) { SIM.i--; SIM.pick = -1; } }
@@ -33893,6 +34109,99 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     if (ch) { simReset(); ssiReqDraw(); simDraw(); return; }
     if (e && e.value !== SIM.ev) { SIM.ev = SIM.want = e.value; SIM.steps = []; SIM.i = -1; SIM.play = false; clearTimeout(SIM.tm); try { VX.stop(); } catch (x) { /* voix */ } simDraw(); }
   }
+  /* ---------- Simulateur à la voix : on dit (ou on écrit) ce qui arrive, l'appli lance le bon scénario ou la bonne commande ---------- */
+  const SIM_GR = [
+    ["Feu", ["feu-auto", "feu-dm", "ronde-feu", "appel-feu", "tempo-fin", "nuit", "report", "feu-coupure", "sprink", "desenf", "porte", "porte-dm", "clapet"]],
+    ["Fausses alarmes et pannes", ["fausse", "dm-erreur", "odeur", "derang", "derang-dm", "secteur", "aes-defaut", "hs-travaux"]],
+    ["Évacuation et secours", ["alerte", "accueil", "pmr", "exercice", "issue"]],
+    ["Après le feu et entretien", ["remise", "essai"]],
+  ];
+  const simOpts = (evs) => SIM_GR.map(([g, ids]) => { const l = ids.map((id) => evs.find((e) => e[0] === id)).filter(Boolean); return l.length ? `<optgroup label="${tx(g)}">${l.map((e) => `<option value="${e[0]}"${SIM.ev === e[0] ? " selected" : ""}>${tx(e[1])}</option>`).join("")}</optgroup>` : ""; }).join("") + evs.filter((e) => !SIM_GR.some((g) => g[1].includes(e[0]))).map((e) => `<option value="${e[0]}"${SIM.ev === e[0] ? " selected" : ""}>${tx(e[1])}</option>`).join("");
+  const dnorm = (s) => " " + String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, " ").trim() + " ";
+  /* Pour chaque scénario : mots qui doivent tous être là (all) et mots qui comptent (any, avec leur poids). Tolérant : « des clencheur », « dés enfumage »… */
+  const SIM_KW = {
+    "feu-auto": { any: [[/detect|capteur| dai /, 2], [/feu|fumee|incendie/, 1]] },
+    "feu-dm": { any: [[/declench|des clench|bouton rouge|boitier rouge| dm |bris de glace/, 2], [/appui|appuy|actionn|enfonc/, 1], [/feu|incendie|fumee/, 1]] },
+    fausse: { any: [[/fausse alarme|poussiere|ponc|intempesti/, 3], [/travaux/, 1]] },
+    porte: { any: [[/porte/, 2], [/cale|coince|bloque/, 2]] },
+    sprink: { any: [[/sprink|sprinc|arros|extinction automatique/, 4]] },
+    derang: { any: [[/derangement|panne/, 2], [/ fil | ligne | cable /, 2], [/coupe|sectionn/, 1], [/detect/, 1]] },
+    secteur: { any: [[/coupure|courant|electricit|secteur|plus de jus/, 3]] },
+    "dm-erreur": { all: [/declench|des clench|bouton| dm |boitier/], any: [[/erreur|expres|malveill|blague|betise|sans feu|pas de feu|enfant|vandal|pour rien|par jeu/, 4]] },
+    "tempo-fin": { any: [[/tempo/, 3], [/fin |termine|trop long|retard|depasse|finie/, 2]] },
+    "ronde-feu": { all: [/ronde/], any: [[/feu|fumee|decouv|incendie/, 3]] },
+    "appel-feu": { any: [[/appel|telephon|coup de fil/, 2], [/occupant|employe|quelqu un|personne/, 1], [/fumee|feu/, 1]] },
+    odeur: { any: [[/odeur|sent le brule|ca sent|brule/, 4]] },
+    "hs-travaux": { any: [[/hors service|soudure|meul|permis de feu|isoler|isole la zone/, 3], [/travaux|zone/, 1]] },
+    "aes-defaut": { any: [[/batterie|aes|alimentation de securite/, 3], [/defaut|panne|morte|faible/, 1]] },
+    clapet: { any: [[/clapet/, 5]] },
+    desenf: { any: [[/desenfum|des enfum|volet|trappe|fumee dans le couloir|couloir enfume/, 4]] },
+    "feu-coupure": { all: [/coupure|courant|electricit|secteur/, /feu|incendie|fumee/], any: [[/pendant|et /, 1]] },
+    nuit: { any: [[/nuit|veille restreinte|batiment ferme|personne dans le batiment|ferme la nuit/, 4]] },
+    report: { any: [[/report|recepteur|bip sur moi|sonne sur moi|bipeur/, 4]] },
+    pmr: { any: [[/fauteuil|handicap| pmr |mobilite|ne peut pas descendre|espace d attente|bequille/, 5]] },
+    accueil: { any: [[/accueil|arrivee des pompiers|pompiers arrivent|guider|guidage/, 4]] },
+    remise: { any: [[/remise en veille|rearm|apres le feu|remettre en veille|remettre en route|tout remettre/, 4]] },
+    essai: { any: [[/essai|hebdo|verification|chaque semaine|test du ssi|tester/, 4]] },
+    alerte: { any: [[/alerte|appeler les pompiers|appelle les pompiers| 18 | 112 |message/, 4]] },
+    exercice: { any: [[/exercice/, 5], [/evacuation/, 1]] },
+    issue: { any: [[/issue|sortie de secours|encombr|cadenas|carton|sortie bloquee/, 4]] },
+    "derang-dm": { all: [/declench|des clench|bouton| dm |boitier/], any: [[/arrache|casse|abime|cogne|heurte|chariot|derangement|panne/, 4], [/ fil | ligne | cable |coupe/, 2]] },
+    "porte-dm": { all: [/porte/, /declench|des clench|bouton| dm /], any: [[/cale|coince|bloque/, 3]] },
+  };
+  const SIM_POUR = { A: "il faut un système de sécurité incendie de catégorie A (avec détection automatique)", T: "il faut un tableau d’alarme (alarme de type 1, 2a ou 2b)", TP: "il faut un tableau d’alarme avec une temporisation", S: "il faut un système de sécurité incendie (catégorie A à E)", SN: "il faut un système de sécurité incendie de catégorie B, C, D ou E (en catégorie A, choisissez « Une porte coupe-feu est calée »)" };
+  function simComprendre(t0) {
+    const t = dnorm(t0), c = simCfg();
+    let best = null, bs = 0;
+    SIMEV.forEach((e) => {
+      const k = SIM_KW[e[0]]; if (!k) return;
+      if (k.all && !k.all.every((r) => r.test(t))) return;
+      let sc = k.all ? 2 * k.all.length : 0;
+      (k.any || []).forEach(([r, w]) => { if (r.test(t)) sc += w; });
+      if (sc > bs) { bs = sc; best = e; }
+    });
+    return bs >= 3 ? { e: best, ok: simEvOk(best, c) } : null;
+  }
+  const SIM_CMD = [
+    [/ reponse (un|1|une|premiere) /, "r0"], [/ reponse (deux|2|deuxieme) /, "r1"], [/ reponse (trois|3|troisieme) /, "r2"],
+    [/ (suivant|suivante|suite|continue|continuer|apres|next) /, "next"], [/ (precedent|precedente|retour|reviens|en arriere) /, "prev"],
+    [/ (pause|stop|arrete|attends|attend) /, "pause"], [/ (lecture|lis|lit|automatique|joue la suite) /, "play"],
+    [/ (recommence|redemarre|demarre|commence|lance|vas y|go|start) /, "go"],
+    [/ (dezoom|dezoome|plus petit|reduis|reduire|eloigne) /, "z-"], [/ (zoom|zoome|agrandi|plus gros|rapproche) /, "z+"], [/ (tout voir|vue d ensemble|tout le schema) /, "z0"],
+    [/ mots simples /, "mots-simple"], [/ (vrais termes|termes du metier) /, "mots-termes"], [/ (plans? complets?|plan detaille) /, "mots-metier"],
+    [/ plan de l etage /, "v-plan"], [/ schema /, "v-syn"],
+    [/ (jouer|jeu|quiz|questions?|interroge) /, "m-jeu"], [/ (regarder|regarde|montre) /, "m-voir"],
+  ];
+  function simDire(txt) {
+    const st = $("#ssim-dire-st"), say = (m, parle) => { if (st) st.textContent = m; if (parle && VX.ttsOk && store.get("ssim-voix", true)) { try { VX.speak(m); } catch (e) { /* voix */ } } };
+    const t = dnorm(txt);
+    if (!t.trim()) { say("Dites ou écrivez ce qui arrive, par exemple « quelqu’un appuie sur le déclencheur manuel ».", false); return; }
+    const montre = () => { const w = $("#tw-wrap") || $("#ssim-svg"); const hd = $("header.top"); if (w) window.scrollTo({ top: Math.max(0, w.getBoundingClientRect().top + window.scrollY - (hd ? hd.getBoundingClientRect().bottom : 0) - 8), behavior: "instant" }); };
+    const step = SIM.steps[SIM.i], waiting = step && step.q && SIM.mode === "jeu" && SIM.pick == null;
+    const rep = SIM_CMD.find(([r, v]) => v[0] === "r" && r.test(t));
+    if (rep && !waiting) { say("Il n’y a pas de question en ce moment. Choisissez « Jouer (questions) », puis lancez un scénario.", true); return; }
+    if (rep && waiting) { const k = (step.ord || [0, 1, 2])[+rep[1].slice(1)]; say("Compris : réponse " + (+rep[1].slice(1) + 1) + ".", false); simAct("rep" + k); return; }
+    const m = simComprendre(txt);
+    if (m && m.ok) {
+      SIM.ev = SIM.want = m.e[0]; const se = $("#ssim-ev"); if (se) se.value = m.e[0];
+      say("Compris : « " + m.e[1] + " ». Le scénario démarre.", false);
+      simAct("go"); montre(); return;
+    }
+    if (m && !m.ok) { say("Compris : « " + m.e[1] + " ». Ce scénario n’existe pas pour ce bâtiment : " + (SIM_POUR[m.e[2]] || "il demande un autre équipement") + ".", true); return; }
+    const cat = / categorie ([a-e]) /.exec(t);
+    if (cat) { const k = cat[1].toUpperCase(); if (Array.isArray(ssiReq(SSF.type, SSF.cat, SSF.som))) { say("Ici, c’est le bâtiment choisi en haut qui fixe la catégorie de SSI. Pour simuler un SSI de catégorie " + k + ", videz le type d’établissement en haut, puis redites « catégorie " + k + " ».", true); return; } SIM.man = k; simReset(); ssiReqDraw(); simDraw(); say("Compris : SSI de catégorie " + k + ".", true); return; }
+    const cmd = SIM_CMD.find(([r, v]) => v[0] !== "r" && r.test(t));
+    if (cmd) {
+      const v = cmd[1];
+      if (v === "pause") { if (SIM.play) simAct("auto"); say("Pause.", false); return; }
+      if (v === "play") { if (SIM.i < 0) simAct("go"); else if (!SIM.play) simAct("auto"); say("Lecture.", false); montre(); return; }
+      if ((v === "next" || v === "prev") && SIM.i < 0) { say("Lancez d’abord un scénario : dites par exemple « coupure de courant ».", true); return; }
+      if (v === "next" && waiting) { say("Répondez d’abord à la question : dites « réponse 1 », « réponse 2 » ou « réponse 3 ».", true); return; }
+      say("Compris.", false); simAct(v); if (["go", "next", "prev"].includes(v)) montre(); return;
+    }
+    say("Je n’ai pas compris « " + String(txt).trim() + " ». Exemples : « un détecteur sent un feu », « quelqu’un appuie sur le déclencheur par erreur », « coupure de courant », « suivant », « réponse 2 », « pause ».", true);
+  }
+  document.addEventListener("dictee", (e) => { if (e.target && e.target.closest && e.target.closest(".ssim-dire") && e.detail && e.detail.text) simDire(e.detail.text); });
   const SSI_COURS = [
     ["Comprendre (pour tous)", ["ssi-simple", "ssi-parcours", "ssi-pieces"]],
     ["Les pièces en détail", ["ssi", "detecteurs", "declencheur-manuel", "tableau-ssi", "das", "ssi-das-etats", "alarme", "ssi-alimentation", "l1-110-ssi-terminologie", "l1-111-ssi-definition-niveaux", "l1-112-ssi-detection-cmsi-das", "l1-113-ssi-commande-alarme", "pb-ssi-composants-niveaux"]],
@@ -33923,6 +34232,8 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
         <div class="chips"><a class="btn ghost" data-ancre href="#ssim-h">${icon("lecture")}${tx("Simulateur")}</a><a class="btn ghost" data-ancre href="#ssi-bat">${icon("immeuble")}${tx("Règles détaillées")}</a><a class="btn ghost" data-ancre href="#ssi-cours">${icon("registre")}${tx("Cours")}</a><button type="button" class="btn ghost" data-act="ssi-quiz">${icon("quiz")}${tx("Quiz SSI")}</button></div></div>
       <div class="sec"><h3 class="lbl b" id="ssim-h">${tx("2. Simulateur de ce bâtiment, étape par étape")}</h3>
         <p class="small muted">${tx("Un grand schéma du SSI, avec le tableau au centre et tous les équipements autour ; le plan d’un étage reste disponible. Chaque étape dit où ça se passe, ce que montre le tableau, ce que fait l’agent et l’article du règlement. En mode « Jouer », l’animation s’arrête et vous demande la suite.")}</p>
+        <div class="form ssim-dire"><div class="field"><span>${tx("Dites ou écrivez ce qui arrive : « quelqu’un appuie sur le déclencheur », « coupure de courant », « suivant », « réponse 2 »…")}</span><div class="withmic"><input type="text" id="ssim-dire" autocomplete="off" enterkeyhint="go" placeholder="${tx("Exemple : un détecteur sent un feu")}">${VX.micHTML("#ssim-dire", "#ssim-dire-st", "Parler", "", true)}</div></div>
+          <button type="button" class="btn" data-act="ssi-sim" data-v="dire">${icon("lecture")}${tx("Lancer ce que j’ai dit")}</button><p id="ssim-dire-st" class="small muted" aria-live="polite">${VX.sttOk ? "" : tx("Sans dictée dans ce navigateur : touchez la zone de texte, puis le micro du clavier.")}</p></div>
         <div id="ssim">${simOut()}</div>
         <p class="small muted">${tx("Le schéma montre ce que le règlement exige pour ce bâtiment : un site peut avoir plus d’équipements. Sur un vrai site, le moment exact où chaque DAS bascule est écrit dans le dossier du SSI ; les noms des voyants dépendent du fabricant.")}</p></div>
       <div class="sec" id="ssi-bat"><h3 class="lbl b">${tx("3. Toutes les règles SSI de ce bâtiment")}</h3>
@@ -33939,7 +34250,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
       if (ch) { SSI_BAK = null; SIM.v = 0; SIM.inst = ""; SIM.tempo = "avec"; simReset(); ssiReqDraw(); simDraw(); ssiDraw(); return; }
       simSel();
     };
-    return { html, title: TL["o-ssi"].t, tab: "outils", back: "outils", update, after: () => { TW.key = ""; twBind(); synScroll(); if (goSsi) setTimeout(() => ssiGoShow(goSsi), 60); } };
+    return { html, title: TL["o-ssi"].t, tab: "outils", back: "outils", update, after: () => { TW.key = ""; twBind(); synScroll(); const di = $("#ssim-dire"); if (di) di.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); simDire(di.value); } }); if (goSsi) setTimeout(() => ssiGoShow(goSsi), 60); } };
   }
   function toolBatiment() {
     const html = `${toolHead("o-batiment")}

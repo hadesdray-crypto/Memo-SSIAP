@@ -1,3 +1,7 @@
+- Section SSI : 21 nouveaux scénarios, 28 en tout : 27 pour un SSI de catégorie A, 20 pour un SSI de catégorie B à E avec tableau ; ils sont rangés par thème (feu, fausses alarmes et pannes, évacuation et secours, après le feu)
+- Nouveaux : déclencheur actionné par erreur, fin de temporisation, feu découvert en ronde, appel d’un occupant, odeur de brûlé, zone hors service pour travaux, batteries en défaut, clapet bloqué, désenfumage à la main, feu pendant une coupure, nuit en veille restreinte, report d’alarme, personne en fauteuil, message d’alerte, accueil des pompiers, exercice d’évacuation, issue encombrée, déclencheur arraché, porte calée en catégorie B à E, remise en veille, vérification hebdomadaire
+- Simulateur à la voix : touchez « Parler » et dites ce qui arrive (« coupure de courant », « quelqu’un appuie sur le déclencheur par erreur »…) ou une commande (« suivant », « pause », « réponse 2 », « zoom », « plan de l’étage »)
+- Décrire la situation : après la dictée, la recherche part toute seule
 - Section SSI : depuis la fiche « Déclencheur manuel » (bouton « Voir dans le schéma »), le simulateur prépare maintenant le scénario du déclencheur manuel, et non plus celui de la détection automatique
 - Même chose depuis les fiches Détecteurs, Compartimentage, Alimentation et Sprinkleurs : le scénario proposé correspond à la fiche
 - Scénario du déclencheur manuel : la première étape dit qu’une personne voit le feu, au lieu de « la fumée monte au plafond » qui faisait penser à la détection
