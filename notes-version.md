@@ -1,3 +1,4 @@
+- Flèche retour : à l’accueil, l’appli propose de quitter.
 - Simulateur SSI, mode « Jouer » : la progression est gardée à chaque étape ; « Reprendre mon test » sur l’accueil repart à l’étape exacte. Meilleur et dernier score gardés pour chaque scénario
 - Nouveau bouton « Examen surprise » : un scénario tiré au hasard, chronométré (le temps s’arrête quand l’appli est en arrière-plan), noté sur 20 ; les derniers examens sont listés
 - IGH : vrai scénario d’immeuble de grande hauteur (GH 49) : détection dans une circulation commune, tout automatique sans temporisation pour le seul compartiment, surpression des escaliers, ascenseurs ; pas de déclencheur manuel, donc pas de scénario qui en dépend

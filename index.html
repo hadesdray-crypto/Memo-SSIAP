@@ -1649,7 +1649,7 @@ const MEMO_PWA = true;
 const D = {
   meta: {
     nom: "Mémo SSIAP",
-    version: "2.7.5",
+    version: "2.7.6",
     verifie: "5 novembre 2026",
     verifieCourt: "05/11/2026",
     /* Statut de l’appli : "soutien" (outil de révision non officiel). Si une reconnaissance officielle est obtenue un jour,
@@ -35178,6 +35178,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
   const go = (t) => navTo(t);
   /* Une étape en arrière (bouton Retour du téléphone ou flèche en haut à gauche). false : déjà à l'accueil, rien à fermer. */
   function appBack() {
+    if (quitFermer()) return true;
     if (QP.retour()) return true;
     if (guide) { guideClose(); return true; }
     if (voixFermer()) return true;
@@ -35196,8 +35197,15 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     if (VX.active) { VX.stop(); return true; }
     return false;
   }
+  /* Fenêtre « Quitter l’application ? » : proposée au Retour depuis l’accueil (appli Android). Retour pendant qu’elle est ouverte la ferme. */
+  function quitFermer() { const o = $("#quit"); if (!o || o.hidden) return false; o.hidden = true; return true; }
+  function quitOuvrir() {
+    const o = $("#quit"), c = $("#quit-c"); if (!o || !c) return;
+    c.innerHTML = `<h2 id="quit-t">Quitter l’application ?</h2><p>Voulez-vous fermer Mémo SSIAP ?</p><div class="signal-b"><button type="button" class="btn ghost" data-act="quit-rester">Rester</button><button type="button" class="btn" data-act="quit-go">Quitter</button></div>`;
+    o.hidden = false;
+  }
   /* Bouton Retour du téléphone : l'historique du navigateur garde deux pages, « base » et « dessus ». Retour ramène sur
-     « base » : l'appli recule d'une étape puis remet « dessus ». À l'accueil, un message prévient et un second appui quitte. */
+     « base » : l'appli recule d'une étape puis remet « dessus ». À l'accueil, une fenêtre propose de quitter (dans le navigateur : un message prévient et un second appui quitte). */
   const NAV = { t: 0, exiting: false };
   const navUrl = () => location.pathname + location.search + "#" + (curTok || "accueil");
   function navArm() {
@@ -35220,6 +35228,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     if (st.memo === "root" && curTok) { try { history.replaceState(st, "", navUrl()); } catch (er) { /* rien */ } }
     if (st.memo === "top") { appBack(); try { history.replaceState(st, "", navUrl()); } catch (er) { /* rien */ } return; }
     if (appBack()) { navArm(); return; }
+    if (EST_APK) { quitOuvrir(); navArm(); return; }
     NAV.exiting = true;
     try { history.replaceState({ memo: "root" }, "", navUrl()); } catch (er) { /* rien */ }
     toast("Appuyez encore une fois sur Retour pour quitter l’appli.");
@@ -35421,6 +35430,8 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
       case "maj-go": majLancer(); break;
       case "maj-redem": majRedemarrer(); break;
       case "maj-plus-tard": $("#maj").hidden = true; break;
+      case "quit-rester": quitFermer(); break;
+      case "quit-go": quitFermer(); try { Promise.resolve(appelMod("App", "exitApp")).catch(() => toast("Pour fermer l’appli, utilisez le bouton Accueil du téléphone.")); } catch (er) { toast("Pour fermer l’appli, utilisez le bouton Accueil du téléphone."); } break;
       case "maj-verif": majVerifier(true); break;
       case "son-ouvrir": sonOuvrir(); break;
       case "voix-ouvrir": voixOuvrir(); break;
@@ -35913,7 +35924,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     const n = essais || 0;
     setTimeout(() => {
       if (!$("#son") || !$("#son").hidden) return;
-      if (!$("#avis").hidden || !$("#priv").hidden || !$("#maj").hidden) { if (n < 30) sonDemarrer(n + 1); return; }
+      if (!$("#avis").hidden || !$("#priv").hidden || !$("#maj").hidden || !$("#quit").hidden) { if (n < 30) sonDemarrer(n + 1); return; }
       sonOuvrir();
     }, 6000);
   }
@@ -36058,6 +36069,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
       <div class="overlay" id="signal" role="dialog" aria-modal="true" aria-labelledby="signal-t" hidden><div class="box signal-box"><button class="close" data-act="signal-close" aria-label="Fermer">${icon("fermer")}</button><div id="signal-c"></div></div></div>
       <div class="overlay" id="priv" role="dialog" aria-modal="true" aria-labelledby="priv-t" hidden><div class="box signal-box" id="priv-c"></div></div>
       <div class="overlay" id="maj" role="dialog" aria-modal="true" aria-labelledby="maj-t" hidden><div class="box signal-box" id="maj-c"></div></div>
+      <div class="overlay" id="quit" role="dialog" aria-modal="true" aria-labelledby="quit-t" hidden><div class="box signal-box" id="quit-c"></div></div>
       <div class="overlay" id="voix" role="dialog" aria-modal="true" aria-labelledby="voix-t" hidden><div class="box signal-box son-box" id="voix-c"></div></div>
       <div class="overlay" id="son" role="dialog" aria-modal="true" aria-labelledby="son-t" hidden><div class="box signal-box son-box" id="son-c"></div></div>
       <div class="overlay" id="avis" role="dialog" aria-modal="true" aria-labelledby="avis-t" hidden><div class="box signal-box" id="avis-c"></div></div>
