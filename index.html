@@ -1649,7 +1649,7 @@ const MEMO_PWA = true;
 const D = {
   meta: {
     nom: "Mémo SSIAP",
-    version: "2.7.2",
+    version: "2.7.3",
     verifie: "5 novembre 2026",
     verifieCourt: "05/11/2026",
     /* Statut de l’appli : "soutien" (outil de révision non officiel). Si une reconnaissance officielle est obtenue un jour,
@@ -32806,7 +32806,9 @@ function jChar(o = {}) {
     const g = SSI_GO; SSI_GO = null; if (!g) return null;
     SIM.mots = "metier"; TW.s = 0; TW.key = ""; SIM.i = -1; SIM.play = false; clearTimeout(SIM.tm);
     const els = g.els.filter(Boolean);
-    if (els.includes("spk") || els.includes("pc")) SIM.ev = SIM.want = "sprink";
+    /* Le scénario proposé correspond à l'élément venu de la fiche : déclencheur manuel → appui sur le déclencheur, détecteur → détection, etc. */
+    const EVX = { spk: "sprink", pc: "sprink", dm: "feu-dm", det: "feu-auto", door: "porte", aes: "secteur", secteur: "secteur" };
+    const evx = els.map((x) => EVX[x]).find(Boolean); if (evx) SIM.ev = SIM.want = evx;
     const fit = () => { const c = simCfg(); if (g.tab && !simTab(c)) return ""; const h = twHas(c); return els.find((x) => h[x] === "on") || ""; };
     let el = els.length ? fit() : "", ex = "";
     if (els.length && !el && SIM.inst) { const i0 = SIM.inst; SIM.inst = ""; el = fit(); if (!el) SIM.inst = i0; }
@@ -33013,7 +33015,7 @@ function jChar(o = {}) {
     const dasMode = cat === "A" || cat === "B" ? "cmsi" : cat === "C" ? "dcs" : cat === "D" || cat === "E" ? "de" : "none";
     const S = [];
     const st = (s, hl, quoi, tab, agent, ref, q) => S.push({ s, hl, quoi, tab, agent, ref, q });
-    const debutFeu = () => st({ fire: 1, smoke: 1 }, ["fire"], "Un feu démarre dans le bureau (zone 3, 1er étage). La fumée monte au plafond.", "Veille : seul le voyant vert « sous tension » est allumé.", "Au poste, surveillance normale.", "");
+    const debutFeu = () => st({ fire: 1, smoke: 1 }, ["fire"], ev === "feu-dm" ? "Un feu démarre dans le bureau (zone 3, 1er étage). Une personne le voit tout de suite." : "Un feu démarre dans le bureau (zone 3, 1er étage). La fumée monte au plafond.", "Veille : seul le voyant vert « sous tension » est allumé.", "Au poste, surveillance normale.", "");
     const qDoute = { p: "Au tableau : « Feu, zone 3 ». Que fait l’agent ?", c: ["Il arrête le bip et part vérifier la zone 3 : c’est la levée de doute", "Il réarme le tableau pour arrêter l’alarme", "Il attend la fin de la temporisation"], x: "Exploiter l’alarme restreinte, c’est vérifier s’il y a un feu ou un déclenchement intempestif (MS 61 c). Réarmer sans vérifier est une faute." };
     const qFeu = { p: "Devant le bureau, l’agent voit de la fumée et des flammes. Que fait-il ?", c: ["Alarme générale tout de suite et alerte des pompiers", "Il attend que la temporisation se termine", "Il ouvre la porte coupe-feu pour faire sortir la fumée"], x: "Feu confirmé : alarme générale immédiatement (MS 61 c) et alerte des sapeurs-pompiers sans retard (MS 70 § 1)." };
     const qEsc = { p: "Le désenfumage de l’escalier s’ouvre-t-il tout seul avec la détection ?", c: ["Non : sa commande est uniquement manuelle", "Oui : en catégorie A tout est automatique", "Oui : dès l’alarme restreinte"], x: "MS 60 § 1 : le désenfumage des cages d’escaliers se commande uniquement à la main." };
@@ -33799,6 +33801,9 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     const c = simCfg(), key = [SIM.ev, SIM.i, c.ssi, c.al, SSF.type, SSF.cat].join("|");
     if (key === TW.key) return;
     const first = !TW.key; TW.key = key;
+    /* Nouvelle étape : si le schéma ou la phrase de l'étape sont cachés (sous la barre du haut ou sous le bas de l'écran), la page remonte pour les montrer en entier. */
+    if (!first && SIM.i >= 0) { const w = $("#tw-wrap"), bd = $(".tw-band"), hd = $("header.top"), top = hd ? hd.getBoundingClientRect().bottom : 0, r = w.getBoundingClientRect(), bot = bd ? bd.getBoundingClientRect().bottom : r.bottom;
+      if (r.top < top - 1 || bot > window.innerHeight + 1) window.scrollTo({ top: Math.max(0, window.scrollY + r.top - top - 8), behavior: "instant" }); }
     twGo(SIM.i >= 0 ? twTarget() : twAll(), first ? 0 : 700);
   }
   function simOut() {
@@ -33833,7 +33838,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
       ${toile ? `<p class="small tw-leg tw-c${twCat(c)}"><strong>${tx(twLegend(c))}</strong><br><span class="tw-sw on"></span>${tx(c.v ? "dans ce bâtiment" : "dans cette catégorie")} <span class="tw-sw off"></span>${tx(c.v ? "pas dans ce bâtiment" : "pas dans cette catégorie")} <span class="tw-sw opt"></span>${tx("selon le site")} <span class="tw-sw act"></span>${tx("signal en cours")}</p>
       <div class="chips tw-mots" role="group" aria-label="${tx("Choix des mots")}">${[["simple", "Mots simples"], ["termes", "Vrais termes"], ["metier", "Plans complets"]].map(([k, l]) => `<button type="button" class="btn${SIM.mots === k ? "" : " ghost"}" data-act="ssi-sim" data-v="mots-${k}" aria-pressed="${SIM.mots === k}">${tx(l)}</button>`).join("")}</div>
       ${twSp() ? "" : `<div class="chips tw-var" role="group" aria-label="${tx("Choix du plan")}">${[[1, "Plan épuré"], [2, "Plan en toile"], [3, "Plan détaillé"]].map(([k, l]) => `<button type="button" class="btn${SIM.tw === k ? "" : " ghost"}" data-act="ssi-sim" data-v="tw${k}">${k}. ${tx(l)}</button>`).join("")}</div>`}
-      <div id="tw-wrap" class="tw-wrap tw-c${twCat(c)}" style="aspect-ratio:${twSp() ? "720 / 1320;max-height:max(78dvh, 300px)" : SIM.tw === 2 ? "1 / 1" : "2800 / 4180"}">${synSvg(s, step ? step.hl : [], c)}</div>
+      <div id="tw-wrap" class="tw-wrap tw-c${twCat(c)}" style="aspect-ratio:${twSp() ? "720 / 1320;max-height:max(78dvh, 300px)" : (SIM.tw === 2 ? "1 / 1" : "2800 / 4180") + ";max-height:max(56dvh, 300px)"}">${synSvg(s, step ? step.hl : [], c)}</div>
       ${band}<p class="small muted">${tx("Pincez avec deux doigts pour zoomer, glissez pour vous déplacer, touchez deux fois pour agrandir. Touchez un élément : il se présente.")}</p>` : `<div id="ssim-svg">${simSvg(s, step ? step.hl : [], c)}</div>`}
       ${el}
       <div class="chips ssim-bar"><button type="button" class="btn" data-act="ssi-sim" data-v="go">${icon("lecture")}${SIM.i < 0 ? tx("Démarrer") : tx("Recommencer")}</button>

@@ -1,3 +1,7 @@
+- Section SSI : depuis la fiche « Déclencheur manuel » (bouton « Voir dans le schéma »), le simulateur prépare maintenant le scénario du déclencheur manuel, et non plus celui de la détection automatique
+- Même chose depuis les fiches Détecteurs, Compartimentage, Alimentation et Sprinkleurs : le scénario proposé correspond à la fiche
+- Scénario du déclencheur manuel : la première étape dit qu’une personne voit le feu, au lieu de « la fumée monte au plafond » qui faisait penser à la détection
+- Plans complets : le schéma tient maintenant dans l’écran, et à chaque étape la page se replace pour montrer l’élément qui agit et la phrase de l’étape, sans qu’ils soient cachés sous la barre du haut
 - Vérification complète du contenu sur les textes officiels (Légifrance, INRS, Code du travail) et les sources du dépôt : fiches, questions, apprentissage, procédures, glossaire, tableaux
 - Colonne en charge en immeuble de grande hauteur : 1 000 litres par minute sous 7 à 9 bars (GH 55)
 - Désenfumage : l’instruction technique 246 sert aux calculs, la 247 aux mécanismes de déclenchement
