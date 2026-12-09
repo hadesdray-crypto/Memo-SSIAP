@@ -1599,6 +1599,57 @@ details summary { cursor: pointer; }
 .syn-flow { stroke-dasharray: 10 8; animation: synf .8s linear infinite; }
 @keyframes synf { to { stroke-dashoffset: -36; } }
 @media (prefers-reduced-motion: reduce) { .syn-act, .syn-flow { animation: none; } }
+/* ---------- Version simple (par défaut) / version technicien ---------- */
+html:not(.ui-simple) .t-simple, .ui-simple .t-tech { display: none !important; }
+.ui-simple .tabs.t-simple .tabs-in { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ui-simple .tabs a span { font-size: .74rem; }
+.top-btn.mn-btn { width: auto; padding: 0 10px; gap: 6px; display: inline-flex; align-items: center; font-weight: 700; font-size: .85rem; color: inherit; }
+.mn-box { max-width: 520px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+.mn-top { display: flex; align-items: center; justify-content: space-between; }
+.mn-top h2 { margin: 0; }
+.mn-box .lbl { margin: 6px 0 0; }
+.mn-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mn-it { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-align: left; font: inherit; font-weight: 600; font-size: .9rem; line-height: 1.2; cursor: pointer; }
+.mn-it .ic { width: 1.3rem; height: 1.3rem; flex: none; color: var(--red); }
+.niv-chips .btn { min-height: 44px; }
+.niv-past { display: flex; align-items: center; gap: 8px; margin: 0; flex-wrap: wrap; }
+.niv-past .ic { width: 1.1rem; height: 1.1rem; color: var(--blue); }
+.s-hero { padding-block: 4px 0; }
+.s-hero .search { position: relative; }
+.s-srch { display: flex; gap: 8px; align-items: center; }
+.s-srch .search { flex: 1; min-width: 0; }
+.s-srch .mic.s-mic { flex: none; min-height: 48px; }
+.s-home { gap: 14px !important; }
+.s-sos .sos { min-height: 64px; padding: 6px 4px; }
+.s-sos .sos b { font-size: 1.6rem; }
+.tiles.s-mini { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tiles.s-mini .tile { min-height: 0; padding: 10px 8px; gap: 6px; align-items: center; text-align: center; }
+.tiles.s-mini .tile b { font-size: .8rem; line-height: 1.2; }
+.tiles.s-mini .tile .ico { width: 36px; height: 36px; }
+.tiles.s-big .tile.big { min-height: 92px; padding: 12px; gap: 6px; }
+.tiles.s-big .tile.big b { font-size: 1.05rem; }
+.tiles.s-big .tile.big .small { margin: 0; line-height: 1.25; }
+.tiles.s-big { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.card.min { min-height: 56px; padding-block: 8px; }
+.card.min .t span { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.card-d { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.card-d > summary { cursor: pointer; min-height: 32px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.card-d[open] > summary { margin-bottom: 8px; }
+.s-anc { position: sticky; top: calc(58px + env(safe-area-inset-top, 0px)); z-index: 20; display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; margin: 0 -2px; background: var(--bg); scrollbar-width: none; }
+.s-anc::-webkit-scrollbar { display: none; }
+.s-anc .btn { flex: none; min-height: 40px; padding: 0 12px; font-size: .85rem; }
+.toc { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 10px 14px; }
+.toc summary { cursor: pointer; min-height: 32px; display: flex; gap: 8px; align-items: baseline; }
+.toc ol { margin: 8px 0 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.toc .linklike { text-align: left; min-height: 36px; }
+.src-d summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-weight: 600; color: var(--ink-2); }
+.res-grp { display: flex; flex-direction: column; gap: 8px; }
+.res-grp h3 { margin: 6px 0 0; display: flex; gap: 8px; align-items: center; }
+.res-more summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-weight: 600; }
+.res-more .res-g { margin-top: 8px; }
+.tiles.s-rub .tile { min-height: 0; padding: 10px 12px; gap: 6px; }
+.tiles.s-rub .tile .ico { width: 34px; height: 34px; }
+.tiles.s-rub .tile b { font-size: .9rem; }
 </style>
 </head>
 <body>
@@ -1649,7 +1700,7 @@ const MEMO_PWA = true;
 const D = {
   meta: {
     nom: "Mémo SSIAP",
-    version: "2.7.6",
+    version: "2.8.0",
     verifie: "5 novembre 2026",
     verifieCourt: "05/11/2026",
     /* Statut de l’appli : "soutien" (outil de révision non officiel). Si une reconnaissance officielle est obtenue un jour,
@@ -28753,7 +28804,7 @@ const CPN = (function () {
 
   /* ---------- Place libre (le robot ne couvre jamais le contenu) ---------- */
   function zone() {
-    const hd = $(".top"), tb = $(".tabs"), tt = $("#tts");
+    const hd = $(".top"), tb = [...document.querySelectorAll(".tabs")].find((x) => x.getClientRects().length) || null, tt = $("#tts");
     let y0 = hd ? hd.getBoundingClientRect().bottom : 0, y1 = innerHeight;
     if (tb) { const r = tb.getBoundingClientRect(); if (r.height && r.top < y1) y1 = r.top; }
     if (tt && !tt.hidden) { const r = tt.getBoundingClientRect(); if (r.height && r.top < y1) y1 = r.top; }
@@ -29627,6 +29678,14 @@ const APP = (() => {
     const dymHTML = dym ? `<p class="small" aria-live="polite">Vous cherchiez peut-être : <button type="button" class="linklike" data-act="sugg" data-q="${esc(dym)}"><b>${tx(dym)}</b></button></p>` : "";
     const compris = intent ? `<p class="small" aria-live="polite">J’ai compris : <b>${tx(intent.parts.map((p) => p.aff).join(" + "))}</b>. <button type="button" class="linklike" data-act="q-exact" data-q="${esc(q)}">Chercher exactement «${NB}${tx(q)}${NB}»</button></p>` : "";
     if (!res.length) return `<p class="empty">Aucun résultat pour «${NB}${tx(q)}${NB}». Essayez un autre mot, un sigle (DAS, BAES, UP…) ou parcourez <a href="#rappel">Rappel</a> et <a href="#regles">Règles</a>.</p>${dymHTML}`;
+    const one = (d) => { const isTel = d.href.startsWith("tel:"); return `<a class="res" href="${isTel ? d.href : "#" + d.href}"${isTel ? "" : ' data-mark="1"'}><span class="k">${icon(d.ic)}${tx(d.kind)}</span><b>${hl(d.title, terms)}</b><span class="s">${hl(snippet(d, terms), terms)}</span></a>`; };
+    /* Version simple : résultats rangés par type (urgence, fiches, outils, sigles), 3 par type, le reste replié */
+    if (simple()) {
+      const GT = (k) => (k === "Conduite à tenir" || k === "Numéro d’urgence" ? "Urgence" : k === "Outil" || k === "Mon lieu de travail" ? "Outils" : k === "Sigle ou matériel" ? "Sigles et matériel" : "Fiches");
+      const G = { Urgence: [], Fiches: [], Outils: [], "Sigles et matériel": [] };
+      res.forEach(({ d }) => G[GT(d.kind)].push(d));
+      return `${compris}${dymHTML}<p class="small muted" aria-live="polite">${res.length} résultat${res.length > 1 ? "s" : ""}${approx ? " approchants (tous les mots ne sont pas présents)" : ""}</p>` + Object.entries(G).filter(([, L]) => L.length).map(([g, L]) => `<section class="res-grp"><h3 class="lbl${g === "Urgence" ? "" : " b"}">${g} <span class="pill">${L.length}</span></h3><div class="res-g">${L.slice(0, 3).map(one).join("")}</div>${L.length > 3 ? `<details class="res-more"><summary>Voir les ${L.length - 3} autres</summary><div class="res-g">${L.slice(3).map(one).join("")}</div></details>` : ""}</section>`).join("");
+    }
     return `${compris}${dymHTML}<p class="small muted" aria-live="polite">${res.length} résultat${res.length > 1 ? "s" : ""}${approx ? " approchants (tous les mots ne sont pas présents)" : ""}</p><div class="res-g">${res
       .map(({ d }) => {
         const isTel = d.href.startsWith("tel:");
@@ -29681,10 +29740,206 @@ const APP = (() => {
     .map(([v, l]) => `<button type="button" data-act="niv" data-v="${v}" aria-pressed="${state.niv === v}">${l}</button>`)
     .join("")}</div>`;
   const lvlOk = (f) => !state.niv || f.niv.includes(state.niv);
-  const searchForm = (id, ph) => `<form class="search" role="search" data-act="search">${icon("recherche")}<input id="${id}" type="search" placeholder="${ph}" aria-label="Rechercher dans le mémo" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="${esc(state.q)}"><button type="button" class="clear" data-act="clear-q" aria-label="Effacer la recherche"${state.q ? "" : " hidden"}>${icon("fermer")}</button></form>`;
+  const searchForm = (id, ph) => (simple() && VX.sttOk ? `<div class="s-srch">${searchForm0(id, ph)}${VX.micHTML("#" + id, "", "Parler", "s-mic")}</div>` : searchForm0(id, ph));
+  const searchForm0 = (id, ph) => `<form class="search" role="search" data-act="search">${icon("recherche")}<input id="${id}" type="search" placeholder="${ph}" aria-label="Rechercher dans le mémo" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="${esc(state.q)}"><button type="button" class="clear" data-act="clear-q" aria-label="Effacer la recherche"${state.q ? "" : " hidden"}>${icon("fermer")}</button></form>`;
   const SHORT = { "18": "Pompiers", "112": "Urgence (UE)", "15": "SAMU", "17": "Police" };
 
+  /* ---------- Interface : « version simple » (par défaut) ou « version technicien » (l'interface complète d'avant) ----------
+     La version simple ne supprime rien : elle range les mêmes pages autrement (barre à 5 entrées, accueil d'un écran,
+     Urgence d'abord, menu unique en haut). Toutes les pages restent atteignables dans les deux versions. */
+  let IFACE = store.get("iface", "simple") === "tech" ? "tech" : "simple";
+  const simple = () => IFACE === "simple";
+  const ifaceApply = () => document.documentElement.classList.toggle("ui-simple", simple());
+  function ifaceSet(v) { IFACE = v === "tech" ? "tech" : "simple"; store.set("iface", IFACE); ifaceApply(); menuFermer(); navTo("accueil"); toast(simple() ? "Version simple activée." : "Version technicien activée : l’interface complète."); }
+  /* Profil unique : le niveau choisi une fois règle les filtres de Rappel, Règles, Cours, Quiz, Section SSI et Mon bâtiment. */
+  const NIVS = [["APS", "Agent APS"], ["1", "SSIAP 1"], ["2", "SSIAP 2"], ["3", "SSIAP 3"]];
+  const nivProfil = () => store.get("profil-niv", "");
+  function nivSet(v) {
+    store.set("profil-niv", v);
+    state.niv = v; store.set("niv", v); state.qniv = v; store.set("qniv", v);
+    if (["1", "2", "3"].includes(v)) { BAT.fi.job = v; store.set("fi-job", v); }
+    toast(v ? "Niveau : " + NIVS.find((x) => x[0] === v)[1] + ". Les fiches, quiz et outils s’y adaptent." : "Tous les niveaux affichés.");
+  }
+  const nivChips = (act) => `<div class="chips niv-chips" role="group" aria-label="Mon niveau">${NIVS.concat([["", "Tous"]]).map(([v, l]) => `<button type="button" class="btn${nivProfil() === v ? "" : " ghost"}" data-act="${act}" data-v="${v}" aria-pressed="${nivProfil() === v}">${l}</button>`).join("")}</div>`;
+  const nivPastille = () => { const v = nivProfil(), l = (NIVS.find((x) => x[0] === v) || [, "Tous les niveaux"])[1]; return `<p class="small niv-past">${icon("personnes")}<span>Mon niveau : <strong>${l}</strong></span><button type="button" class="linklike" data-act="menu" data-v="niv">Changer</button></p>`; };
+  /* Onglet du bas à allumer dans la version simple */
+  function stab(page, t) {
+    const k = page.tab || "";
+    if (t === "accueil") return "accueil";
+    if (k === "urgence" || t === "scene" || t.startsWith("p-")) return "urgence";
+    if (t === "entrainer" || t === "jeu" || t === "jeu-import" || t === "o-quiz" || t.startsWith("appr-") || k === "jeu") return "entrainer";
+    if (t === "apprendre" || k === "rappel" || k === "regles" || k === "livres" || t === "livres" || t === "glossaire" || t === "textes" || t.startsWith("texte-") || t.startsWith("r-") || t.startsWith("f-")) return "apprendre";
+    if (t === "travail" || k === "outils") return "travail";
+    return "";
+  }
+  /* Cartes courtes (une ligne) pour les pages de rangement */
+  const minCard = (href, ic, co, title, sub) => `<a class="card min" href="#${href}"><span class="ico ${co || ""}">${icon(ic)}</span><span class="t"><b>${tx(title)}</b>${sub ? `<span>${tx(sub)}</span>` : ""}</span>${icon("chevron")}</a>`;
+  const minTool = (id, sub) => { const t = TL[id]; return t ? minCard(id, t.ic, t.co, t.t, sub) : ""; };
+  const reprisesHTML = () => {
+    const rep = store.get("reprise", null), L = testsEnCours().slice(0, 2);
+    const h = L.map((x) => `<button type="button" class="card min" data-act="test-reprise" data-ty="${x.ty}" data-key="${esc(x.key)}"><span class="ico green">${icon("lecture")}</span><span class="t"><b>Reprendre mon test</b><span>${tx(x.titre)}</span></span>${icon("chevron")}</button>`).join("")
+      + (rep && rep.t && rep.titre ? `<a class="card min" href="#${esc(rep.t)}"><span class="ico blue">${icon("rappel")}</span><span class="t"><b>Reprendre où j’en étais</b><span>${tx(rep.titre)}</span></span>${icon("chevron")}</a>` : "");
+    return h ? `<div class="cards">${h}</div>` : "";
+  };
+  const bigTile = (href, ic, co, title, sub) => `<a class="tile big" href="#${href}"><span class="ico ${co}">${icon(ic)}</span><b>${tx(title)}</b><span class="small muted">${tx(sub)}</span></a>`;
+
+  function pageHomeSimple() {
+    const procs = ["p-feu", "p-levee-doute", "p-evacuer", "p-arret-cardiaque", "p-malaise", "p-gaz"];
+    const favList = [...favs].filter((id) => FI[id] || PR[id] || TL[id]);
+    const js = store.get("quiz-jour", { d: "", n: 0 }), fait = js.d === new Date().toISOString().slice(0, 10);
+    const html = `
+      <h1 class="vh">Mémo SSIAP : accueil</h1>
+      <section class="hero s-hero">${searchForm("q", "Rechercher : BAES, CO2, DAS…")}</section>
+      <div id="res" class="sec"${state.q.trim() ? "" : " hidden"}>${state.q.trim() ? resultsHTML(state.q) : ""}</div>
+      <div id="home" class="sec s-home"${state.q.trim() ? " hidden" : ""}>
+        ${scEntree()}
+        <div class="sos-row s-sos">${["18", "112", "15", "17"].map((n) => `<a class="sos" href="tel:${n}" aria-label="Appeler le ${n}, ${NUM[n].l}"><b>${n}</b><span>${SHORT[n]}</span></a>`).join("")}</div>
+        <section class="sec"><div class="sec-h"><h2 class="lbl">Que faire si…</h2><a class="more" href="#urgence">Les ${D.procedures.length} situations</a></div>
+          <div class="tiles s-mini">${procs.map((id) => `<a class="tile" href="#${id}"><span class="ico ${PR[id].co}">${icon(PR[id].ic)}</span><b>${tx(PR[id].titre)}</b></a>`).join("")}</div></section>
+        ${reprisesHTML()}
+        <div class="tiles s-big">
+          ${bigTile("apprendre", "rappel", "blue", "Apprendre", "Fiches, cours, règles")}
+          ${bigTile("entrainer", "quiz", "green", "S’entraîner", "Quiz, jeu, simulateur")}
+          ${bigTile("travail", "outils", "amber", "Mon poste", "Ronde, rapports, SSI")}
+          ${bigTile("o-ssi", "alerte", "red", "Section SSI", "Simulateur et règles")}
+        </div>
+        <div class="cards s-plus">
+          <button type="button" class="card min" data-act="jour-go"><span class="ico green">${icon("quiz")}</span><span class="t"><b>Objectif du jour${js.n > 1 ? " · " + js.n + " jours de suite" : ""}</b><span>${fait ? "Fait pour aujourd’hui. Encore un tour ?" : "10 questions : des nouvelles et celles à revoir."}</span></span>${icon("chevron")}</button>
+          ${favList.length ? minCard("favoris", "etoile", "amber", "Mes favoris", favList.length + " page" + (favList.length > 1 ? "s" : "")) : ""}
+          ${veilleBanner()}
+          ${minCard("f-nouveautes", "nouveau", "amber", "Nouveautés", "Ce qui a changé dans l’appli")}
+        </div>
+        <p class="foot">Mémo SSIAP ${esc(D.meta.version)} · contenu vérifié le ${D.meta.verifieCourt} · <a href="#sources">Sources</a> · <a href="#apropos">À propos</a></p>
+      </div>`;
+    return { html, title: "", tab: "accueil", home: true };
+  }
+
+  function pageApprendre() {
+    const R = (tab) => D.rubriques.filter((r) => r.tab === tab).map(rubTile).join("");
+    const html = `<div class="page-h"><h1>Apprendre</h1><p>Toutes les fiches rangées par thème, le cours complet, les sigles et les textes officiels.</p></div>
+      ${nivPastille()}
+      <section class="sec"><div class="sec-h"><h2 class="lbl">Rappel : les bases du métier</h2><a class="more" href="#rappel">Liste complète</a></div><div class="tiles s-rub">${R("rappel")}</div></section>
+      <section class="sec"><div class="sec-h"><h2 class="lbl b">Règles</h2><a class="more" href="#regles">Liste complète</a></div><div class="tiles s-rub">${R("regles")}</div></section>
+      <section class="sec"><h2 class="lbl b">Cours et références</h2><div class="cards">
+        ${minCard("livres", "registre", "blue", "Cours SSIAP 1 et SST", "Tout le cours, avec schémas et questions")}
+        ${minCard("glossaire", "glossaire", "blue", "Sigles et matériel", D.glossaire.length + " sigles et équipements expliqués")}
+        ${minCard("textes", "source", "green", "Textes officiels", "Les textes de référence cités par l’appli")}
+        ${minTool("lieux", "Le SSI et l’alarme selon votre lieu")}
+        ${minCard("veille", "nouveau", "amber", "Veille réglementaire", "Les textes officiels qui ont changé")}
+      </div></section>`;
+    return { html, title: "Apprendre", tab: "rappel", top: "apprendre" };
+  }
+
+  function pageEntrainer() {
+    const R = D.rubriques.map((r) => `<a class="tile" href="#appr-${r.id}"><span class="ico ${r.co}">${icon("badge")}</span><b>${tx(r.titre)}</b></a>`).join("");
+    const js = store.get("quiz-jour", { d: "", n: 0 }), fait = js.d === new Date().toISOString().slice(0, 10);
+    const html = `<div class="page-h"><h1>S’entraîner</h1><p>Un seul endroit pour toutes les questions : objectif du jour, quiz, examen blanc, jeu, simulateur du SSI et mises en situation.</p></div>
+      ${nivPastille()}
+      ${reprisesHTML()}
+      <div class="cards">
+        <button type="button" class="card min" data-act="jour-go"><span class="ico green">${icon("quiz")}</span><span class="t"><b>Objectif du jour</b><span>${fait ? "Fait pour aujourd’hui. Encore un tour ?" : "10 questions : des nouvelles et celles à revoir"}</span></span>${icon("chevron")}</button>
+        ${minCard("o-quiz", "quiz", "green", "Quiz et examen blanc", "Quiz rapide, par thème, examen blanc SSIAP 1, mes erreurs")}
+        ${minCard("jeu", "badge", "amber", "Jeu : préparer mon diplôme", "Carte à parcourir, combats de 2 à 10 joueurs")}
+        ${minCard("o-ssi", "alerte", "red", "Simulateur du SSI", "Scénarios pas à pas, en regardant ou avec questions")}
+        <button type="button" class="card min" data-act="ssi-exam-go"><span class="ico red">${icon("horloge")}</span><span class="t"><b>Examen surprise SSI</b><span>Un scénario tiré au hasard, chronométré, noté sur 20</span></span>${icon("chevron")}</button>
+      </div>
+      <section class="sec"><h2 class="lbl b">Apprendre à faire : mises en situation par thème</h2><div class="tiles s-mini">${R}</div></section>`;
+    return { html, title: "S’entraîner", tab: "jeu", top: "entrainer" };
+  }
+
+  function pageTravail() {
+    const html = `<div class="page-h"><h1>Mon poste</h1><p>Tout ce qui sert pendant le service, rangé par usage.</p></div>
+      <section class="sec"><h2 class="lbl">Pendant le service</h2><div class="cards">
+        ${minTool("ronde", "Faire et suivre une ronde, même sans connexion")}
+        ${minTool("rapports", "Raconter un incident à la voix ou étape par étape")}
+        ${minTool("planning", "Mes heures et mes heures supplémentaires")}
+        ${minTool("ads", "Alerte, demande, information à un collègue")}
+        ${minCard("poste", "personnes", "blue", "Mon rôle et mon équipe", "Selon votre poste : équipe, consignes, registre")}
+      </div></section>
+      <section class="sec"><h2 class="lbl b">Mon site</h2><div class="cards">
+        ${minTool("lieux", "Tribunal, mairie, hôpital… : ce qui est exigé")}
+        ${minTool("o-batiment", "Fiche du bâtiment, effectif, volume 3D")}
+        ${minTool("o-ssi", "Le système de sécurité incendie de ce bâtiment")}
+      </div></section>
+      <section class="sec"><h2 class="lbl b">Calculs</h2><div class="cards">
+        ${minTool("o-quel-extincteur", "Ce qui brûle : quel extincteur")}
+        ${minTool("o-categorie", "Activité et effectif : la catégorie")}
+        ${minTool("o-effectif", "Surface ou places : l’effectif")}
+        ${minTool("o-degagements", "Sorties et unités de passage")}
+        ${minTool("o-extincteurs", "Nombre minimal par niveau")}
+        ${minTool("o-commission", "Périodicité et prochaine visite")}
+      </div></section>
+      <section class="sec"><h2 class="lbl a">Ma carrière</h2><div class="cards">
+        ${minTool("o-recyclage", "Date limite du recyclage")}
+        ${minTool("o-carte", "Validité de la carte professionnelle")}
+      </div></section>
+      <div class="cards">${minCard("outils", "outils", "", "Tous les outils, avec leur description", "La liste complète de la version technicien")}</div>`;
+    return { html, title: "Mon poste", tab: "outils", top: "travail" };
+  }
+
+  function pageUrgenceSimple() {
+    const big = D.numeros.filter((n) => n.main), other = D.numeros.filter((n) => !n.main);
+    const tileP = (id) => `<a class="tile s-proc" href="#${id}"><span class="ico ${PR[id].co}">${icon(PR[id].ic)}</span><b>${tx(PR[id].titre)}</b></a>`;
+    const html = `
+      <div class="page-h"><h1>Urgence</h1><p>Appelez, puis suivez la conduite à tenir.</p></div>
+      <div class="sos-row s-sos">${["18", "112", "15", "17"].map((n) => `<a class="sos" href="tel:${n}" aria-label="Appeler le ${n}, ${NUM[n].l}"><b>${n}</b><span>${SHORT[n]}</span></a>`).join("")}</div>
+      ${scEntree()}
+      ${GROUPS.map(([g, c, ids]) => `<section class="sec"><h2 class="lbl ${c}">${g}</h2><div class="tiles s-mini">${ids.filter((id) => PR[id]).map(tileP).join("")}</div></section>`).join("")}
+      <details class="card-d"><summary><b>Tous les numéros</b> <span class="small muted">${big.length + other.length} numéros, dont le 114 par SMS</span></summary>
+        <div class="bignums">${big.map((n, i) => `<a class="bignum${i === big.length - 1 && big.length % 2 ? " wide" : ""}" href="tel:${n.tel}"><b>${esc(n.n)}</b><strong>${tx(n.l)}</strong><span>${tx(n.d)}</span></a>`).join("")}</div>
+        <div class="numlist">${other.map((n) => `<div class="numrow"><div class="t"><b>${tx(n.l)}</b><span class="n">${esc(n.n).replace(/ /g, NB)}</span><span>${tx(n.d)}</span></div><a class="round" href="tel:${n.tel}" aria-label="Appeler le ${esc(n.n)}">${icon("telephone")}</a></div>`).join("")}</div>
+        <p class="small muted" style="margin:0">Numéros vérifiés le ${D.meta.verifieCourt} (gendarmerie nationale, GRDF).</p></details>
+      <details class="card-d" id="mesnum"${myNums.length ? " open" : ""}><summary><b>Mes numéros du site</b> <span class="small muted">${myNums.length ? myNums.length + " enregistré" + (myNums.length > 1 ? "s" : "") : "à ajouter"}</span></summary><div id="mesnum-c">${myNumsHTML()}</div></details>
+      <section class="sec"><h2 class="lbl b">Après l’incident</h2><div class="cards">${minTool("rapports", "Raconter l’incident à la voix ou étape par étape")}</div></section>`;
+    return { html, title: "Urgence", tab: "urgence" };
+  }
+
+  /* Menu unique en haut à droite : réglages d'affichage, voix, confidentialité, pages de référence, bascule de version */
+  function menuHTML(focus) {
+    const it = (href, ic, l) => `<button type="button" class="mn-it" data-act="menu-go" data-v="${href}">${icon(ic)}<span>${l}</span></button>`;
+    const bt = (act, ic, l, v) => `<button type="button" class="mn-it" data-act="${act}"${v != null ? ` data-v="${v}"` : ""}>${icon(ic)}<span>${l}</span></button>`;
+    return `<div class="mn-top"><h2 id="menu-t">Menu</h2><button type="button" class="close" data-act="menu-close" aria-label="Fermer">${icon("fermer")}</button></div>
+      <p class="lbl">Mon niveau</p>${nivChips("niv-p")}
+      <p class="small muted" style="margin:0">Choisi une fois, il règle les filtres de Rappel, Règles, Cours, Quiz, Section SSI et Mon bâtiment.</p>
+      <p class="lbl">Écran et voix</p><div class="mn-g">
+        ${bt("menu-tts", "hautparleur", "Écouter cette page")}${bt("menu-size", "texte", "Taille du texte")}${bt("menu-nuit", "lune", nuit ? "Ronde de nuit : arrêter" : "Ronde de nuit (écran sombre)")}${bt("menu-priv", "bouclier", "Confidentialité et connexion")}
+      </div>
+      <p class="lbl">Pages</p><div class="mn-g">
+        ${it("reglages", "outils", "Réglages et mises à jour")}${it("favoris", "etoile", "Mes favoris")}${it("glossaire", "glossaire", "Sigles et matériel")}${it("textes", "source", "Textes officiels")}${it("veille", "nouveau", "Veille réglementaire")}${it("sources", "source", "Toutes les sources")}${it("f-nouveautes", "nouveau", "Nouveautés")}${it("apropos", "info", "À propos")}${it("outils", "liste", "Tous les outils")}
+      </div>
+      <p class="lbl">Affichage de l’appli</p><div class="chips">
+        <button type="button" class="btn${simple() ? "" : " ghost"}" data-act="iface" data-v="simple" aria-pressed="${simple()}">Version simple</button><button type="button" class="btn${simple() ? " ghost" : ""}" data-act="iface" data-v="tech" aria-pressed="${!simple()}">Version technicien</button>
+      </div><p class="small muted" style="margin:0">Les deux versions ont exactement le même contenu ; seule la façon de le ranger change.</p>`;
+  }
+  function menuOuvrir(focus) {
+    const o = $("#menu"), c = $("#menu-c"); if (!o || !c) return;
+    c.innerHTML = menuHTML(focus); o.hidden = false;
+    const n = focus === "niv" ? $(".niv-chips button", c) : $(".close", c); if (n) n.focus();
+  }
+  function menuFermer() { const o = $("#menu"); if (!o || o.hidden) return false; o.hidden = true; return true; }
+
+  /* Après l'affichage d'une page, dans la version simple : sommaire des fiches longues, sources repliées, « Sur le même sujet » replié, onglets fixes des grandes pages */
+  function simplePost(m, t) {
+    if (!simple()) return;
+    $$(".suj-d[open]", m).forEach((d) => (d.open = false));
+    $$(".srcs", m).forEach((s) => { if (s.closest("details")) return; const n = s.children.length; const d = document.createElement("details"); d.className = "src-d"; d.innerHTML = `<summary>Voir ${n > 1 ? "les " + n + " sources" : "la source"}</summary>`; s.parentNode.insertBefore(d, s); d.appendChild(s); });
+    if (t.startsWith("f-") || FI[t]) {
+      const art = $("article.fiche", m); if (!art) return;
+      const hs = $$("h2, h3, p.lbl", art).filter((h) => h.textContent.trim() && !h.closest(".clair, .toc, .callgrid, figure, table, details"));
+      if (hs.length >= 4 && document.documentElement.scrollHeight > innerHeight * 2.2) {
+        hs.forEach((h, i) => (h.id = h.id || "toc-" + i));
+        const nav = document.createElement("details");
+        nav.className = "toc"; nav.setAttribute("data-tts", "skip");
+        nav.innerHTML = `<summary><b>Sommaire</b> <span class="small muted">${hs.length} parties</span></summary><ol>${hs.map((h) => `<li><button type="button" class="linklike" data-act="toc" data-v="${h.id}">${esc(h.textContent.trim())}</button></li>`).join("")}</ol>`;
+        const clair = $(".clair", art);
+        (clair || art.firstElementChild).insertAdjacentElement("afterend", nav);
+      }
+    }
+  }
+  const tocGo = (id) => { const h = document.getElementById(id), hd = $("header.top"); if (h) window.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top + window.scrollY - (hd ? hd.getBoundingClientRect().bottom : 0) - 10), behavior: "smooth" }); };
+
   function pageHome() {
+    if (simple()) return pageHomeSimple();
     const procs = ["p-feu", "p-levee-doute", "p-evacuer", "p-arret-cardiaque", "p-malaise", "p-gaz"];
     const tl = FI.nouveautes.b.find((b) => b.t === "timeline").x.slice(0, 2);
     const favList = [...favs].filter((id) => FI[id] || PR[id] || TL[id]);
@@ -29699,11 +29954,11 @@ const APP = (() => {
       <div id="res" class="sec"${state.q.trim() ? "" : " hidden"}>${state.q.trim() ? resultsHTML(state.q) : ""}</div>
       <div id="home" class="sec" style="gap:24px"${state.q.trim() ? " hidden" : ""}>
         <div class="cards">${scEntree()}</div>
-        <a class="jx-home" href="#jeu"><span class="e">🎯</span><span class="t"><b>Jeu : prépare ton diplôme</b><span>Parcours sur la carte, combats de 2 à 10 joueurs. Sans connexion.</span></span><span class="go">Jouer</span></a>
+        <a class="jx-home" href="#jeu"><span class="e">${icon("badge")}</span><span class="t"><b>Jeu : prépare ton diplôme</b><span>Parcours sur la carte, combats de 2 à 10 joueurs. Sans connexion.</span></span><span class="go">Jouer</span></a>
         ${veilleBanner()}
         ${(() => { const rep = store.get("reprise", null), js = store.get("quiz-jour", { d: "", n: 0 }), fait = js.d === new Date().toISOString().slice(0, 10); return `<section class="sec"><div class="sec-h"><h2 class="lbl">Aujourd’hui</h2></div><div class="cards">
           ${testsEnCours().slice(0, 3).map((x) => `<button type="button" class="card" data-act="test-reprise" data-ty="${x.ty}" data-key="${esc(x.key)}"><span class="ico green">${icon("lecture")}</span><span class="t"><b>Reprendre mon test</b><span>${tx(x.titre)}</span></span>${icon("chevron")}</button>`).join("")}
-          <button type="button" class="card" data-act="jour-go"><span class="ico green">${icon("quiz")}</span><span class="t"><b>Objectif du jour${js.n > 1 ? " · 🔥 " + js.n + " jours" : ""}</b><span>${fait ? "Fait pour aujourd’hui. Encore un tour ?" : "10 questions : des nouvelles et celles à revoir."}</span></span>${icon("chevron")}</button>
+          <button type="button" class="card" data-act="jour-go"><span class="ico green">${icon("quiz")}</span><span class="t"><b>Objectif du jour${js.n > 1 ? " · " + js.n + " jours de suite" : ""}</b><span>${fait ? "Fait pour aujourd’hui. Encore un tour ?" : "10 questions : des nouvelles et celles à revoir."}</span></span>${icon("chevron")}</button>
           ${rep && rep.t && rep.titre ? `<a class="card" href="#${esc(rep.t)}"><span class="ico blue">${icon("rappel")}</span><span class="t"><b>Reprendre où j’en étais</b><span>${tx(rep.titre)}</span></span>${icon("chevron")}</a>` : ""}
           <button type="button" class="card" data-act="nuit-tg"><span class="ico amber">${icon("lune")}</span><span class="t"><b>Ronde de nuit${nuit ? " : activée" : ""}</b><span>${nuit ? "Toucher pour revenir à l’affichage normal." : "Écran assombri et texte agrandi, d’un geste."}</span></span></button>
         </div></section>`; })()}
@@ -29950,6 +30205,7 @@ const APP = (() => {
       <form class="form" data-act="add-num" novalidate><div class="row2"><label class="field"><span>Nom</span><input name="l" maxlength="40" placeholder="PC sécurité" autocomplete="off"></label><label class="field"><span>Numéro</span><input name="n" type="tel" inputmode="tel" maxlength="25" placeholder="01 23 45 67 89" autocomplete="off"></label></div><p class="small" id="num-err" role="alert" style="margin:0;color:var(--red)"></p><button class="btn" type="submit">${icon("plus")}Ajouter</button><p class="small muted" style="margin:0">Enregistrés uniquement sur cet appareil.</p></form>`;
   }
   function pageUrgence() {
+    if (simple()) return pageUrgenceSimple();
     const big = D.numeros.filter((n) => n.main), other = D.numeros.filter((n) => !n.main);
     const html = `
       <div class="page-h"><h1>Urgence</h1><p>Appuyez sur un numéro pour appeler, puis suivez la conduite à tenir.</p></div>
@@ -30219,6 +30475,11 @@ const APP = (() => {
       : "La dictée de l’appli utilise le service vocal du téléphone (Google ou Apple) : elle a souvent besoin d’internet.";
     const html = `<nav class="crumb"><a href="#outils">Outils</a></nav>
       <div class="page-h"><h1>Réglages</h1><p>Lecture à voix haute, dictée, assistant Gemini et affichage. Tout est enregistré sur cet appareil.</p></div>
+      <section class="sec about"><h2 class="lbl">Affichage de l’appli</h2>
+        <p>Version simple : accueil d’un écran, barre Accueil, Apprendre, Urgence, S’entraîner, Mon poste et un menu unique. Version technicien : l’interface complète d’avant. Le contenu est le même.</p>
+        <div class="chips"><button type="button" class="btn${simple() ? "" : " ghost"}" data-act="iface" data-v="simple" aria-pressed="${simple()}">Version simple</button><button type="button" class="btn${simple() ? " ghost" : ""}" data-act="iface" data-v="tech" aria-pressed="${!simple()}">Version technicien</button></div>
+        <p class="lbl" style="margin-top:10px">Mon niveau</p>${nivChips("niv-p")}
+      </section>
       <section class="sec about"><h2 class="lbl">Lecture à voix haute</h2>
         <p>${tx(voiceSt)}</p>
         ${voiceSel}
@@ -30862,7 +31123,7 @@ const APP = (() => {
     return `<div class="result score ${exam ? (pass ? "ok" : "alert") : ""}"><b>${sc} / ${n}</b>${exam ? `<p class="big" style="margin:0">${note20(sc, n)} sur 20</p>` : ""}<p>${tx(msg)}</p>${exam && quiz.aide ? `<p class="small" style="margin:0"><b>Aide utilisée :</b> une question a été posée au compagnon pendant l’examen.</p>` : ""}
         <div class="chips" style="justify-content:center"><button class="btn" data-act="qz-again">${icon("recommencer")}Recommencer</button><button class="btn ghost" data-act="qz-home">Autre entraînement</button></div></div>
       ${Object.keys(byTh).length ? `<section class="sec"><h2 class="lbl a">Thèmes à retravailler</h2><div class="cards">${Object.entries(byTh).sort((a, b) => b[1] - a[1]).map(([t, k]) => card("r-" + t, RU[t].ic, RU[t].co, RU[t].titre, `${k} erreur${k > 1 ? "s" : ""} dans ce quiz`)).join("")}</div></section>` : ""}
-      ${list.length ? `<section class="sec"><h2 class="lbl">${exam ? "Correction" : "Vos erreurs"}</h2><div class="cards">${list.map((x) => `<div class="corr ${x.mine && x.mine.ok ? "ok" : "ko"}"><p class="qq" style="font-size:1rem">${tx(x.q.q)}</p><p style="margin:0">${x.mine ? `Votre réponse : ${tx(x.mine.t)}` : "Pas de réponse"}${x.mine && x.mine.ok ? " ✓" : ""}</p>${x.mine && x.mine.ok ? "" : `<p style="margin:0"><strong>${tx("Bonne réponse : " + x.good.t)}</strong></p>`}${x.q.x ? `<p class="small muted" style="margin:0">${tx(x.q.x)}</p>` : ""}${x.q.f ? `<a class="small" href="#${tok(x.q.f)}">${tx("Fiche : " + titleOf(x.q.f))}</a>` : x.q.src && x.q.src.titre ? `<span class="small muted">${tx("Source : " + x.q.src.titre + (x.q.src.reference ? " — " + x.q.src.reference : ""))}</span>` : ""}</div>`).join("")}</div></section>` : ""}`;
+      ${list.length ? `<section class="sec"><h2 class="lbl">${exam ? "Correction" : "Vos erreurs"}</h2><div class="cards">${list.map((x) => `<div class="corr ${x.mine && x.mine.ok ? "ok" : "ko"}"><p class="qq" style="font-size:1rem">${tx(x.q.q)}</p><p style="margin:0">${x.mine ? `Votre réponse : ${tx(x.mine.t)}` : "Pas de réponse"}${x.mine && x.mine.ok ? " " + icon("check") : ""}</p>${x.mine && x.mine.ok ? "" : `<p style="margin:0"><strong>${tx("Bonne réponse : " + x.good.t)}</strong></p>`}${x.q.x ? `<p class="small muted" style="margin:0">${tx(x.q.x)}</p>` : ""}${x.q.f ? `<a class="small" href="#${tok(x.q.f)}">${tx("Fiche : " + titleOf(x.q.f))}</a>` : x.q.src && x.q.src.titre ? `<span class="small muted">${tx("Source : " + x.q.src.titre + (x.q.src.reference ? " — " + x.q.src.reference : ""))}</span>` : ""}</div>`).join("")}</div></section>` : ""}`;
   }
   /* Quiz en cours : chaque quiz commencé est gardé (même après fermeture de l'appli) jusqu'à la fin ou à « Arrêter » */
   const qEC = () => { const l = store.get("quiz-encours", []); return Array.isArray(l) ? l : []; };
@@ -31100,10 +31361,11 @@ function jChar(o = {}) {
 }
 
   const JTITRES = { ssiap1: "Agent de service de sécurité incendie", ssiap2: "Chef d’équipe de sécurité incendie", ssiap3: "Chef de service de sécurité incendie", reglementation: "Expert des textes et du règlement", aps: "Agent de prévention et de sécurité", sst: "Sauveteur secouriste du travail", h0b0: "Personnel habilité H0B0", surete: "Opérateur de sûreté", atex: "Agent de site ATEX", terrain: "Agent aguerri du terrain" };
-  const JEMO = { ssiap1: "🧯", ssiap2: "🧑‍🚒", ssiap3: "🏢", reglementation: "📜", aps: "🛡️", sst: "⛑️", h0b0: "⚡", surete: "", atex: "", terrain: "🚨" };
+  /* Icônes de l'appli (pas d'émoticônes) pour chaque catégorie du jeu */
+  const JEMO = { ssiap1: "extincteur", ssiap2: "camion", ssiap3: "immeuble", reglementation: "registre", aps: "bouclier", sst: "coeur", h0b0: "eclair", surete: "oeil", atex: "attention", terrain: "alerte" };
   const JZEMO = ["🏢", "🖥️", "🚪", "🪜", "🅿️", "🏗️", "🏙️", "🎓"];
   const JGRAND = ["ssiap1", "ssiap2", "ssiap3"];
-  const jConf = () => `<div class="jx-conf" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<i style="left:${(i * 37 + 7) % 100}%;--d:${(i % 8) * 0.25}s">${["🎉", "✨", "🎓", "⭐", "🔥"][i % 5]}</i>`).join("")}</div>`;
+  const jConf = () => `<div class="jx-conf" aria-hidden="true">${Array.from({ length: 16 }, (_, i) => `<i style="left:${(i * 37 + 7) % 100}%;--d:${(i % 8) * 0.25}s">${icon(["etoile", "etincelle", "badge", "etoile", "flamme"][i % 5])}</i>`).join("")}</div>`;
   const JAV = ["🧯", "🚒", "🦺", "🔥", "🛡️", "🧑‍🚒", "🚨", "⛑️"];
   const JRANKS = [["Stagiaire", 0], ["Rondier", 60], ["Agent", 160], ["Agent confirmé", 320], ["Chef de poste", 550], ["Chef d’équipe", 850], ["Adjoint au chef de service", 1250], ["Chef de service", 1800], ["Expert", 2600], ["Légende du feu", 3600]];
   const JT = 20000;
@@ -31299,7 +31561,7 @@ function jChar(o = {}) {
   const jRing = (p, big) => `<span class="jx-ring${big ? " big" : ""}" style="--p:${p == null ? 0 : p}"><b>${p == null ? "–" : p + "%"}</b></span>`;
   function jHeader() {
     const rk = jRank(), pct = rk.nx ? Math.min(100, ((jP.xp - rk.from) / (rk.nx - rk.from)) * 100) : 100;
-    return `<section class="jx-hero"><span class="jx-av" aria-hidden="true">${jMe({ size: 56, mood: "ok" })}</span><div class="jx-me"><b>${tx(jP.pseudo)}</b><span>${tx(rk.t)} · ${jP.xp} points</span><div class="qbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div><small>${rk.nx ? `Encore ${rk.nx - jP.xp} points pour devenir ${tx(rk.nxt)}` : "Rang maximum atteint"}</small></div>${jP.serie.n > 0 && jP.serie.d >= jDay(Date.now() - 864e5) ? `<span class="jx-flame" title="Jours de suite">🔥<b>${jP.serie.n}</b></span>` : ""}</section><div class="jx-hb"><button type="button" data-act="jx-eq">${icon("personnes")} Qui joue ?${jTeam.length > 1 ? " (" + jTeam.length + ")" : ""}</button><button type="button" data-act="jx-cr-edit" data-id="${jP.id}">${icon("badge")} Mon personnage</button></div>`;
+    return `<section class="jx-hero"><span class="jx-av" aria-hidden="true">${jMe({ size: 56, mood: "ok" })}</span><div class="jx-me"><b>${tx(jP.pseudo)}</b><span>${tx(rk.t)} · ${jP.xp} points</span><div class="qbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div><small>${rk.nx ? `Encore ${rk.nx - jP.xp} points pour devenir ${tx(rk.nxt)}` : "Rang maximum atteint"}</small></div>${jP.serie.n > 0 && jP.serie.d >= jDay(Date.now() - 864e5) ? `<span class="jx-flame" title="Jours de suite">${icon("flamme")}<b>${jP.serie.n}</b></span>` : ""}</section><div class="jx-hb"><button type="button" data-act="jx-eq">${icon("personnes")} Qui joue ?${jTeam.length > 1 ? " (" + jTeam.length + ")" : ""}</button><button type="button" data-act="jx-cr-edit" data-id="${jP.id}">${icon("badge")} Mon personnage</button></div>`;
   }
   function jProfile() {
     const first = !jP;
@@ -31349,7 +31611,7 @@ function jChar(o = {}) {
       default: return `<svg viewBox="0 0 100 60" width="84" height="50" aria-hidden="true"><rect x="6" y="14" width="88" height="14" rx="5" fill="#fff" ${S}/><path d="M18 14 l-10 14 M40 14 l-10 14 M62 14 l-10 14 M84 14 l-10 14" stroke="#e63946" stroke-width="7"/><rect x="14" y="28" width="6" height="28" fill="#5f5b78" ${S}/><rect x="80" y="28" width="6" height="28" fill="#5f5b78" ${S}/></svg>`;
     }
   };
-  const jFinSvg = (gold) => `<svg viewBox="0 0 200 190" width="190" height="180" aria-hidden="true"><path d="M8 84 L100 22 L192 84Z" fill="#7b2cff" stroke="${JINK}" stroke-width="4" stroke-linejoin="round"/><rect x="22" y="84" width="156" height="92" fill="${gold ? "#ffd23f" : "#c9c4e6"}" stroke="${JINK}" stroke-width="4"/><rect x="84" y="112" width="32" height="64" rx="5" fill="${JINK}"/>${[34, 138].map((x) => `<rect x="${x}" y="98" width="28" height="30" rx="4" fill="#8fd3ff" stroke="${JINK}" stroke-width="3"/>`).join("")}<circle cx="100" cy="62" r="13" fill="#fff" stroke="${JINK}" stroke-width="3.4"/><text x="100" y="69" text-anchor="middle" font-size="19">🎓</text><path d="M100 22 V4" stroke="${JINK}" stroke-width="4"/><path d="M100 4 L132 12 L100 22Z" fill="#e63946" stroke="${JINK}" stroke-width="3" stroke-linejoin="round"/></svg>`;
+  const jFinSvg = (gold) => `<svg viewBox="0 0 200 190" width="190" height="180" aria-hidden="true"><path d="M8 84 L100 22 L192 84Z" fill="#7b2cff" stroke="${JINK}" stroke-width="4" stroke-linejoin="round"/><rect x="22" y="84" width="156" height="92" fill="${gold ? "#ffd23f" : "#c9c4e6"}" stroke="${JINK}" stroke-width="4"/><rect x="84" y="112" width="32" height="64" rx="5" fill="${JINK}"/>${[34, 138].map((x) => `<rect x="${x}" y="98" width="28" height="30" rx="4" fill="#8fd3ff" stroke="${JINK}" stroke-width="3"/>`).join("")}<circle cx="100" cy="62" r="13" fill="#fff" stroke="${JINK}" stroke-width="3.4"/><svg x="89" y="50" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic">${IC.badge}</svg><path d="M100 22 V4" stroke="${JINK}" stroke-width="4"/><path d="M100 4 L132 12 L100 22Z" fill="#e63946" stroke="${JINK}" stroke-width="3" stroke-linejoin="round"/></svg>`;
   function jWorld(c, sts, s, cur, hop) {
     const n = sts.length, W = JW.X0 + n * JW.STEP + 340, H = JW.H, bg = jBgs();
     const P = Array.from({ length: n + 1 }, (_, k) => jXY(k, n));
@@ -31369,7 +31631,7 @@ function jChar(o = {}) {
     return `<div class="jx-w" data-n="${n}" data-cur="${cur}" data-z="0">
       ${sky}<span class="jx-moon" aria-hidden="true"></span><span class="jx-cloud c1" aria-hidden="true"></span><span class="jx-cloud c2" aria-hidden="true"></span>
       <div class="jx-bg1" style="background-image:${bg.far}"></div><div class="jx-bg2" style="background-image:${bg.mid}"></div><div class="jx-floor" aria-hidden="true"><i></i></div>
-      <div class="jx-hud"><span id="jx-zl"></span><button type="button" class="jx-locate" data-act="jx-me" aria-label="Aller à mon personnage">🎯</button></div>
+      <div class="jx-hud"><span id="jx-zl"></span><button type="button" class="jx-locate" data-act="jx-me" aria-label="Aller à mon personnage">${icon("personnes")}</button></div>
       <div class="jx-scroll" tabindex="0" aria-label="Carte du parcours, à faire défiler vers la droite"><div class="jx-tr" style="width:${W}px;height:${H}px">
         ${tags}${props}<svg class="jx-road" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${full}" class="o"/><path d="${full}" class="m"/><path d="${dn}" class="d"/></svg>${nodes}${fin}${me}</div></div></div>
       <p class="muted jx-hint">Fais glisser vers la droite. Touche le bloc qui brille pour éteindre le feu.</p>`;
@@ -31384,7 +31646,7 @@ function jChar(o = {}) {
       const x = sc.scrollLeft;
       far.style.backgroundPositionX = -x * 0.12 + "px"; mid.style.backgroundPositionX = -x * 0.35 + "px"; fl.style.backgroundPositionX = -x + "px";
       const z = Math.max(0, Math.min(zs - 1, Math.floor((x + sc.clientWidth * 0.5 - JW.X0 + JW.STEP / 2) / (JW.STEP * 6))));
-      if (z !== z0) { z0 = z; w.dataset.z = z % 8; if (zl) zl.textContent = JZEMO[z % 8] + " " + JZONES[z % JZONES.length]; }
+      if (z !== z0) { z0 = z; w.dataset.z = z % 8; if (zl) zl.textContent = JZONES[z % JZONES.length]; }
     };
     sc.addEventListener("scroll", () => requestAnimationFrame(upd), { passive: true });
     const me = w.querySelector(".jx-me2"), goMe = (smooth) => sc.scrollTo({ left: Math.max(0, (me ? parseFloat(me.dataset.tx || me.style.left) : 0) - sc.clientWidth * 0.4), behavior: smooth ? "smooth" : "auto" });
@@ -31572,12 +31834,12 @@ function jChar(o = {}) {
       <section class="jx-cab"><div class="jx-cabs"><div class="jx-cabin${c.tr && closed ? " tr" : ""}"><span class="jx-plate">VESTIAIRE</span><span class="jx-led" aria-hidden="true"></span>
           <div class="jx-cin${c.etape === "arrive" ? " arrive" : ""}">${jChar({ look: vu, civil: civ, size: 70, mood: c.mood, cls: c.fx || "idle", label: "Aperçu du personnage" })}</div>
           <div class="jx-door l${closed ? " on" : ""}"><span class="jx-hdl"></span></div><div class="jx-door r${closed ? " on" : ""}"><span class="jx-hdl"></span></div>
-          ${c.vole ? `<span class="jx-fly" aria-hidden="true">${c.vole.e}</span>` : ""}</div>${c.flash ? `<div class="jx-flash" aria-hidden="true"></div>` : ""}</div>
-        <div class="jx-cabb"><button type="button" data-act="jx-cr-de"><span aria-hidden="true">🎲</span> Tenue au hasard</button>${c.etape === "ferme" ? `<button type="button" class="go" data-act="jx-cr-open"><span aria-hidden="true">🔓</span> Ouvrir le vestiaire</button>` : c.etape === "ouvert" && !jCrDirect() ? `<button type="button" data-act="jx-cr-close"><span aria-hidden="true">↺</span> Refermer pour changer</button>` : ""}<button type="button" data-act="jx-cr-jump"><span aria-hidden="true">🙂</span> Humeur</button></div></section>
+          ${c.vole ? `<span class="jx-fly" aria-hidden="true">${icon("etincelle")}</span>` : ""}</div>${c.flash ? `<div class="jx-flash" aria-hidden="true"></div>` : ""}</div>
+        <div class="jx-cabb"><button type="button" data-act="jx-cr-de">${icon("recommencer")} Tenue au hasard</button>${c.etape === "ferme" ? `<button type="button" class="go" data-act="jx-cr-open">${icon("porte")} Ouvrir le vestiaire</button>` : c.etape === "ouvert" && !jCrDirect() ? `<button type="button" data-act="jx-cr-close"><span aria-hidden="true">↺</span> Refermer pour changer</button>` : ""}<button type="button" data-act="jx-cr-jump">${icon("personnes")} Humeur</button></div></section>
       ${c.propose ? `<div class="jx-prop2"><b>Voir chaque pièce tout de suite ?</b><p>Au lieu de la surprise, le vestiaire se referme une seconde à chaque changement.</p><div class="signal-b"><button type="button" class="btn" data-act="jx-cr-dir" data-v="1">Oui, tout de suite</button><button type="button" class="btn ghost" data-act="jx-cr-dir" data-v="0">Non, garder la surprise</button></div></div>` : ""}
       ${card}
       <label class="fld"><span>Pseudo (libre, il reste sur cet appareil)</span><input id="jx-pseudo" type="text" maxlength="20" autocomplete="off" value="${esc(c.pseudo)}" placeholder="Ex. Capitaine Feu"></label>
-      <div class="jx-tabs" role="group" aria-label="Que veux-tu changer ?">${JTABS.map(([k, e, n]) => `<button type="button" data-act="jx-cr-tab" data-v="${k}" aria-pressed="${c.tab === k}"><span aria-hidden="true">${e}</span>${n}</button>`).join("")}</div>
+      <div class="jx-tabs" role="group" aria-label="Que veux-tu changer ?">${JTABS.map(([k, e, n]) => `<button type="button" data-act="jx-cr-tab" data-v="${k}" aria-pressed="${c.tab === k}">${n}</button>`).join("")}</div>
       <section class="jx-opts">${tabs[c.tab]}</section>
       <div class="signal-b"><button type="button" class="btn" data-act="jx-cr-save">Enregistrer</button>${jP ? `<button type="button" class="btn ghost" data-act="jx-cr-cancel">Annuler</button>` : ""}</div>`;
   }
@@ -31586,7 +31848,7 @@ function jChar(o = {}) {
     return `<nav class="crumb"><button type="button" class="btn-link" data-act="jx-hub">Jeu</button></nav>
       <div class="page-h"><h1>Qui joue ?</h1><p>Chaque personnage garde sa propre progression. Jusqu’à 8 sur cet appareil.</p></div>
       <div class="jx-team">${ros.map((p) => `<div class="jx-tc${p.id === jP.id ? " on" : ""}"><button type="button" class="jx-tcb" data-act="jx-who" data-id="${p.id}" aria-label="Jouer avec ${esc(p.pseudo)}">${jChar({ look: jLook(p), size: 84, mood: p.id === jP.id ? "ok" : "go", cls: p.id === jP.id ? "idle" : "" })}<b>${tx(p.pseudo)}</b><small>${jRankName(p.xp || 0)} · ${p.xp || 0} points</small></button>
-        <div class="jx-tca"><button type="button" data-act="jx-cr-edit" data-id="${p.id}">✏️ Modifier</button><button type="button" data-act="jx-del" data-id="${p.id}" aria-label="Supprimer ${esc(p.pseudo)}">🗑</button></div>
+        <div class="jx-tca"><button type="button" data-act="jx-cr-edit" data-id="${p.id}">${icon("texte")} Modifier</button><button type="button" data-act="jx-del" data-id="${p.id}" aria-label="Supprimer ${esc(p.pseudo)}">${icon("poubelle")}</button></div>
         ${J.del === p.id ? `<div class="confirm"><button class="yes" data-act="jx-del-yes" data-id="${p.id}">Supprimer ${tx(p.pseudo)} et sa progression</button><button data-act="jx-del-no">Annuler</button></div>` : ""}</div>`).join("")}
         ${ros.length < 8 ? `<button type="button" class="jx-tc add" data-act="jx-cr-new"><span class="pl" aria-hidden="true">＋</span><b>Nouveau personnage</b></button>` : ""}</div>
       ${J.reset ? `<div class="confirm"><button class="yes" data-act="jx-reset-yes">Effacer la progression de ${tx(jP.pseudo)}</button><button data-act="jx-reset-no">Annuler</button></div>` : `<p style="margin:0"><button type="button" class="btn-link" data-act="jx-reset">Effacer la progression de ${tx(jP.pseudo)}</button></p>`}`;
@@ -31633,8 +31895,8 @@ function jChar(o = {}) {
       <div class="jx-rs">${jChar({ look: sl, job: o.cat, size: sz, pose: "up", mood: "ko", cls: "shake", label: jP.pseudo })}</div>
       <div class="jx-rl">${jChar({ look: sl, job: o.cat, size: sz, mood: "ko", dizzy: true, pose: "hang", label: jP.pseudo })}</div>
       <div class="jx-rt1">${jChar({ look: trLook, size: tz, mood: "go", cls: "idle", label: "Le formateur" })}</div>
-      <div class="jx-rt2">${jChar({ look: trLook, size: tz, mood: "ok", pose: v.id === "bras" ? "offer" : "", cls: "talk", noObj: v.id === "bras", label: "Le formateur" })}${v.id === "pied" ? '<i class="jx-foot" aria-hidden="true"></i><i class="jx-kit" aria-hidden="true">⛑️</i>' : ""}</div>
-      <i class="jx-bam" aria-hidden="true">💥</i>
+      <div class="jx-rt2">${jChar({ look: trLook, size: tz, mood: "ok", pose: v.id === "bras" ? "offer" : "", cls: "talk", noObj: v.id === "bras", label: "Le formateur" })}${v.id === "pied" ? '<i class="jx-foot" aria-hidden="true"></i><i class="jx-kit" aria-hidden="true">${icon("coeur")}</i>' : ""}</div>
+      <i class="jx-bam" aria-hidden="true">${icon("etincelle")}</i>
       <div class="jx-say jx-b1 ko">Je vais lui régler son compte !</div>
       <div class="jx-say jx-b2">${v.say}</div></div>`;
   }
@@ -31661,7 +31923,7 @@ function jChar(o = {}) {
     if (cur < 0) cur = sts.length;
     const hop = J.hop != null && J.hop + 1 === cur ? J.hop : null;
     J.hop = null;
-    const msg = g === 100 ? `${jConf()}<div class="jx-dipl"><b>🎓 Diplômé à 100 %… dans le jeu !</b><p>D’après l’appli, vous avez tellement bien répondu que vous ne pouvez plus rater. C’est un clin d’œil 😄 : l’examen, lui, se prépare avec votre centre de formation et les textes officiels.</p></div>` : (mode === "examen" && g != null ? `<p class="muted" style="margin:0">${JMSG.filter((m) => g >= m[0] && g < 100).pop()[1]}</p>` : "");
+    const msg = g === 100 ? `${jConf()}<div class="jx-dipl"><b>${icon("badge")} Diplômé à 100 %… dans le jeu !</b><p>D’après l’appli, vous avez tellement bien répondu que vous ne pouvez plus rater. C’est un clin d’œil : l’examen, lui, se prépare avec votre centre de formation et les textes officiels.</p></div>` : (mode === "examen" && g != null ? `<p class="muted" style="margin:0">${JMSG.filter((m) => g >= m[0] && g < 100).pop()[1]}</p>` : "");
     return `<nav class="crumb"><button type="button" class="btn-link" data-act="jx-hub">Jeu</button></nav>${jResumeBtn(true)}
       <section class="jx-job">${jMe({ job: c.id, size: 66, mood: "ok", cls: "idle", label: "Ton personnage" })}<div style="flex:1;display:flex;flex-direction:column"><small style="opacity:.85;font-size:.78rem">Parcours : devenir</small><b style="font:700 1.1rem/1.15 var(--font-d)">${tx(JTITRES[c.id] || c.t)}</b></div>${jRing(g, true)}</section>
       <div class="filters" role="group" aria-label="Type de questions"><button type="button" data-act="jx-mode" data-v="examen" aria-pressed="${mode === "examen"}">Examen</button><button type="button" data-act="jx-mode" data-v="culture" aria-pressed="${mode === "culture"}">Culture, pour aller plus loin</button></div>
@@ -31673,11 +31935,11 @@ function jChar(o = {}) {
     const first = JGRAND.findIndex((id) => (jGauge(id) || 0) < 100);
     const st = JGRAND.map((id, i) => {
       const c = JCAT[id], g = jGauge(id), n = jPool(id, "examen").length + jPool(id, "culture").length;
-      return `<div class="jx-gs">${i === first ? `<span class="jx-here" aria-hidden="true">${jMe({ size: 40 })}</span>` : ""}<button type="button" class="jx-gbtn${g === 100 ? " done" : ""}" data-act="jx-cat" data-c="${id}"${n ? "" : " disabled"}><span class="e">${JEMO[id]}</span><span class="t"><small>Étape ${i + 1}</small><b>${tx(JTITRES[id])}</b><span>${tx(c.t)} · ${n} questions</span></span>${jRing(g)}</button></div>`;
+      return `<div class="jx-gs">${i === first ? `<span class="jx-here" aria-hidden="true">${jMe({ size: 40 })}</span>` : ""}<button type="button" class="jx-gbtn${g === 100 ? " done" : ""}" data-act="jx-cat" data-c="${id}"${n ? "" : " disabled"}><span class="e">${JEMO[id] ? icon(JEMO[id]) : ""}</span><span class="t"><small>Étape ${i + 1}</small><b>${tx(JTITRES[id])}</b><span>${tx(c.t)} · ${n} questions</span></span>${jRing(g)}</button></div>`;
     }).join('<div class="jx-glink" aria-hidden="true"></div>');
-    const side = JCATS.filter((c) => !JGRAND.includes(c.id)).map((c) => { const n = jPool(c.id, "examen").length + jPool(c.id, "culture").length; return n ? `<button type="button" class="jx-side" data-act="jx-cat" data-c="${c.id}"><span class="e">${JEMO[c.id]}</span><b>${tx(c.t)}</b><span>${n} questions</span></button>` : ""; }).join("");
+    const side = JCATS.filter((c) => !JGRAND.includes(c.id)).map((c) => { const n = jPool(c.id, "examen").length + jPool(c.id, "culture").length; return n ? `<button type="button" class="jx-side" data-act="jx-cat" data-c="${c.id}"><span class="e">${JEMO[c.id] ? icon(JEMO[c.id]) : ""}</span><b>${tx(c.t)}</b><span>${n} questions</span></button>` : ""; }).join("");
     return `<nav class="crumb"><button type="button" class="btn-link" data-act="jx-hub">Jeu</button></nav><div class="page-h"><h1>La grande carte</h1><p>Un seul chemin, du stagiaire au chef de service. Aperçu : dites-moi si vous préférez cette vue ou un parcours par métier.</p></div>
-      <div class="jx-grand"><div class="jx-gstart">🚪 Départ : stagiaire</div><div class="jx-glink" aria-hidden="true"></div>${st}<div class="jx-glink" aria-hidden="true"></div><div class="jx-gend">🏆 Chef de service</div></div>
+      <div class="jx-grand"><div class="jx-gstart">${icon("porte")} Départ : stagiaire</div><div class="jx-glink" aria-hidden="true"></div>${st}<div class="jx-glink" aria-hidden="true"></div><div class="jx-gend">${icon("badge")} Chef de service</div></div>
       <section class="sec"><h2 class="lbl b">Sur le côté de la route</h2><div class="jx-sides">${side}</div></section>`;
   }
   function jPlay() {
@@ -31719,7 +31981,7 @@ function jChar(o = {}) {
     jRoster().forEach((p, i) => { if (i > 0 && i < 10 && B.names[i] == null) B.names[i] = p.pseudo; });
     const cats = [["all", "Toutes"], ...JCATS.filter((c) => c.id !== "terrain" && jPool(c.id, B.mode).some((q) => q.type === "qcm")).map((c) => [c.id, c.t])];
     return `<div class="jx-setup"><nav class="crumb"><button type="button" class="btn-link" data-act="jx-hub">Jeu</button></nav><div class="page-h"><h1>Course et combat</h1><p>Chacun son tour, avec une question différente. Un seul téléphone, on se le passe.</p></div>
-      <section class="sec"><h2 class="lbl a">Style de partie</h2><div class="filters" role="group" aria-label="Style de partie">${chip("jx-bk", "course", "🎓 Course au diplôme", B.kind === "course")}${chip("jx-bk", "points", "⚔️ Combat aux points", B.kind === "points")}</div>
+      <section class="sec"><h2 class="lbl a">Style de partie</h2><div class="filters" role="group" aria-label="Style de partie">${chip("jx-bk", "course", "Course au diplôme", B.kind === "course")}${chip("jx-bk", "points", "Combat aux points", B.kind === "points")}</div>
         <p class="muted" style="margin:0">${B.kind === "course" ? "Chaque bonne réponse fait avancer votre coureur. Le premier qui atteint l’objectif est diplômé… dans le jeu !" : "Plus on répond vite et juste, plus on marque."}</p>
         ${B.kind === "course" ? `<div class="filters" role="group" aria-label="Objectif">${[5, 8, 12].map((n) => chip("jx-bg", n, n + " bonnes réponses", B.goal === n)).join("")}</div>` : ""}</section>
       <section class="sec"><h2 class="lbl">Joueurs (2 à 10)</h2><div class="filters" role="group" aria-label="Nombre de joueurs, de 2 à 10">${[2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => chip("jx-bn", n, n, B.n === n)).join("")}</div>
@@ -31731,20 +31993,20 @@ function jChar(o = {}) {
         <div class="filters" role="group" aria-label="Catégorie">${cats.map(([v, l]) => chip("jx-bc", v, tx(l), B.cat === v)).join("")}</div></section>
       <button type="button" class="btn" data-act="jx-bgo">${B.kind === "course" ? "Lancer la course" : "Lancer le combat"}</button></div>`;
   }
-  const jTrack = () => `<div class="jx-track" aria-label="La course">${BT.players.map((p, i) => { const pc = Math.min(100, (p.ok / BT.goal) * 100); return `<div class="jx-lane${BT.step !== "end" && i === BT.t % B.n ? " on" : ""}"><b>${tx(p.name)}</b><div class="rail"><i style="width:${pc}%"></i><span class="runner" style="left:${pc}%">${jChar({ look: p.look, size: 34 })}</span><span class="goal">🎓</span></div><small>${p.ok}/${BT.goal}</small></div>`; }).join("")}</div>`;
+  const jTrack = () => `<div class="jx-track" aria-label="La course">${BT.players.map((p, i) => { const pc = Math.min(100, (p.ok / BT.goal) * 100); return `<div class="jx-lane${BT.step !== "end" && i === BT.t % B.n ? " on" : ""}"><b>${tx(p.name)}</b><div class="rail"><i style="width:${pc}%"></i><span class="runner" style="left:${pc}%">${jChar({ look: p.look, size: 34 })}</span><span class="goal">${icon("badge")}</span></div><small>${p.ok}/${BT.goal}</small></div>`; }).join("")}</div>`;
   const jScores = () => BT.course ? jTrack() : `<div class="jx-sc">${BT.players.map((p, i) => `<span class="${BT.step !== "end" && i === BT.t % B.n ? "on" : ""}"><b>${tx(p.name)}</b>${p.score}</span>`).join("")}</div>`;
   function jBPlay() {
     const q = BT.qs[BT.t], p = BT.players[BT.t % B.n], round = Math.floor(BT.t / B.n) + 1, RN = BT.rounds;
     if (BT.step === "end" && BT.course) {
       const sorted = BT.players.map((p0, i) => ({ ...p0, i })).sort((a, b) => b.ok - a.ok || b.score - a.score);
       const win = sorted.filter((x) => x.ok >= BT.goal);
-      return `${win.length ? jConf() : ""}<div class="score jx-res"><h2>${win.length ? "🎓 Diplômé" + (win.length > 1 ? "s" : "") + " : " + win.map((x) => tx(x.name)).join(", ") : "Personne n’a passé la ligne d’arrivée"}</h2>${jTrack()}
-        <p>${win.length ? "Diplômé… dans le jeu ! 😄 L’examen, lui, se prépare avec votre centre de formation." : "La classe a bien couru. Une revanche pour franchir la ligne ?"}</p>
+      return `${win.length ? jConf() : ""}<div class="score jx-res"><h2>${win.length ? icon("badge") + " Diplômé" + (win.length > 1 ? "s" : "") + " : " + win.map((x) => tx(x.name)).join(", ") : "Personne n’a passé la ligne d’arrivée"}</h2>${jTrack()}
+        <p>${win.length ? "Diplômé… dans le jeu ! L’examen, lui, se prépare avec votre centre de formation." : "La classe a bien couru. Une revanche pour franchir la ligne ?"}</p>
         <button type="button" class="btn" data-act="jx-bagain">Revanche</button><button type="button" class="btn ghost" data-act="jx-bsetup">Changer les réglages</button><button type="button" class="btn ghost" data-act="jx-hub">Retour au jeu</button></div>`;
     }
     if (BT.step === "end") {
       const sorted = BT.players.map((p0, i) => ({ ...p0, i })).sort((a, b) => b.score - a.score);
-      const med = ["🥇", "🥈", "🥉"];
+      const med = ["1er", "2e", "3e"];
       let rk = 0;
       return `<div class="score jx-res"><h2>Résultat du battle</h2><div class="jx-podium">${sorted.map((p0, j) => { if (j && p0.score < sorted[j - 1].score) rk = j; return `<div class="jx-pod r${rk}"><span class="m">${rk < 3 ? med[rk] : "#" + (rk + 1)}</span><b>${tx(p0.name)}</b><span>${p0.score} points · ${p0.ok} bonne${p0.ok > 1 ? "s" : ""} réponse${p0.ok > 1 ? "s" : ""}</span></div>`; }).join("")}</div>
         <p>${sorted[1] && sorted[0].score === sorted[1].score ? "Égalité ! Une revanche pour les départager ?" : `Bravo ${tx(sorted[0].name)} !`}</p>
@@ -34320,6 +34582,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     const f = SSF;
     const cours = SSI_COURS.map(([t, ids]) => { const ok = ids.filter((id) => FI[id]); return ok.length ? `<div class="sec"><h3 class="lbl b">${tx(t)}</h3><div class="links">${ok.map(linkCard).join("")}</div></div>` : ""; }).join("");
     const html = `${toolHead("o-ssi")}
+      ${simple() ? `<nav class="s-anc" aria-label="Aller à"><a class="btn ghost" data-ancre href="#ssi-intro">${icon("immeuble")}${tx("Bâtiment")}</a><a class="btn ghost" data-ancre href="#ssim-h">${icon("lecture")}${tx("Simuler")}</a><a class="btn ghost" data-ancre href="#ssi-bat">${icon("regles")}${tx("Règles")}</a><a class="btn ghost" data-ancre href="#ssi-cours">${icon("registre")}${tx("Cours")}</a><button type="button" class="btn ghost" data-act="ssi-quiz">${icon("quiz")}${tx("Quiz")}</button></nav>` : ""}
       <div class="result" id="ssi-intro"><p><strong>${tx("1. Votre bâtiment")}</strong> <span class="small muted">${tx("tout le reste s’adapte : SSI exigé, schéma, scénarios, questions et règles")}</span></p>
       <div id="ssi-job">${ficheJobBar()}</div>
       <p class="small"><a href="#lieux">${tx("Choisir par lieu : tribunal, mairie, hôpital, école…")}</a></p>
@@ -34327,7 +34590,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
       <label class="field"><span>${tx("Catégorie")}</span><select id="ssi-c"><option value="">${tx("Choisir…")}</option>${["1", "2", "3", "4", "5"].map((k) => `<option value="${k}"${f.cat === k ? " selected" : ""}>${k}${k === "1" ? "re" : "e"}</option>`).join("")}</select></label>
       <label class="field"><span><input type="checkbox" style="width:auto;min-height:0;display:inline-block;vertical-align:middle" id="ssi-m"${f.som ? " checked" : ""}> ${tx("Locaux réservés au sommeil")}</span></label></div>
       <div id="ssi-req">${ssiReqOut()}</div>
-        <div class="chips"><a class="btn ghost" data-ancre href="#ssim-h">${icon("lecture")}${tx("Simulateur")}</a><a class="btn ghost" data-ancre href="#ssi-bat">${icon("immeuble")}${tx("Règles détaillées")}</a><a class="btn ghost" data-ancre href="#ssi-cours">${icon("registre")}${tx("Cours")}</a><button type="button" class="btn ghost" data-act="ssi-quiz">${icon("quiz")}${tx("Quiz SSI")}</button></div></div>
+        ${simple() ? "" : `<div class="chips"><a class="btn ghost" data-ancre href="#ssim-h">${icon("lecture")}${tx("Simulateur")}</a><a class="btn ghost" data-ancre href="#ssi-bat">${icon("immeuble")}${tx("Règles détaillées")}</a><a class="btn ghost" data-ancre href="#ssi-cours">${icon("registre")}${tx("Cours")}</a><button type="button" class="btn ghost" data-act="ssi-quiz">${icon("quiz")}${tx("Quiz SSI")}</button></div>`}</div>
       <div class="sec"><h3 class="lbl b" id="ssim-h">${tx("2. Simulateur de ce bâtiment, étape par étape")}</h3>
         <p class="small muted">${tx("Un grand schéma du SSI, avec le tableau au centre et tous les équipements autour ; le plan d’un étage reste disponible. Chaque étape dit où ça se passe, ce que montre le tableau, ce que fait l’agent et l’article du règlement. En mode « Jouer », l’animation s’arrête et vous demande la suite.")}</p>
         <div class="form ssim-dire"><div class="field"><span>${tx("Dites ou écrivez ce qui arrive : « quelqu’un appuie sur le déclencheur », « coupure de courant », « suivant », « réponse 2 »…")}</span><div class="withmic"><input type="text" id="ssim-dire" autocomplete="off" enterkeyhint="go" placeholder="${tx("Exemple : un détecteur sent un feu")}">${VX.micHTML("#ssim-dire", "#ssim-dire-st", "Parler", "", true)}</div></div>
@@ -34354,7 +34617,8 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
   }
   function toolBatiment() {
     const html = `${toolHead("o-batiment")}
-      <div class="result"><p><strong>${tx("Mon statut")}</strong> <span class="small muted">${tx("la fiche du bâtiment s’adapte à votre poste")}</span></p><div id="bat-job">${ficheJobBar()}</div></div>
+      ${simple() ? `<nav class="s-anc" aria-label="Aller à"><a class="btn ghost" data-ancre href="#bat-top">${icon("recherche")}Chercher</a><a class="btn ghost" data-ancre href="#bat-fiche">${icon("immeuble")}Fiche</a><a class="btn ghost" data-ancre href="#bat-calc">${icon("liste")}Calculs</a><a class="btn ghost" data-ancre href="#bat-3d">${icon("agrandir")}Volume</a><a class="btn ghost" data-ancre href="#bat-saved">${icon("etoile")}Enregistrés</a></nav>` : ""}
+      <div class="result" id="bat-top"><p><strong>${tx("Mon statut")}</strong> <span class="small muted">${tx("la fiche du bâtiment s’adapte à votre poste")}</span></p><div id="bat-job">${ficheJobBar()}</div></div>
       <div class="form">
         <label class="field"><span>Adresse, ville, ou une phrase comme « je cherche un restaurant à Lyon »</span><input id="bat-q" type="text" autocomplete="off" placeholder="Adresse ou « je cherche un bâtiment »" enterkeyhint="search"></label>
         <div class="chips"><button type="button" class="btn" data-act="bat-find">Chercher cette adresse</button><button type="button" class="btn ghost" data-act="bat-gps">Utiliser ma position</button></div>
@@ -34513,6 +34777,9 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     if (t === "urgence" || t === "numeros") return pageUrgence();
     if (t === "scene") return pageScene();
     if (t === "outils") return pageOutils();
+    if (t === "apprendre") return pageApprendre();
+    if (t === "entrainer") return pageEntrainer();
+    if (t === "travail") return pageTravail();
     if (t === "recherche") return pageSearch();
     if (t === "glossaire") return pageGlossaire();
     if (t === "sources") return pageSources();
@@ -35145,11 +35412,13 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     m.innerHTML = page.html;
     if (TOPS.has(t)) { sc.bande = null; sc.r = null; sc.donnes = {}; sc.hist = []; sc.t = ""; sc.err = ""; } else if (sc.bande) scPoserBande(m, t);
     document.title = (page.title ? page.title + " · " : "") + "Mémo SSIAP";
-    $$(".tabs a").forEach((a) => (a.dataset.tab === page.tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+    const tbS = stab(page, t);
+    $$(".tabs a").forEach((a) => (a.dataset.tab === (a.closest(".t-simple") ? tbS : page.tab) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
     $("#back").hidden = !!page.home;
     $(".brand-t small").hidden = !page.home;
     if (page.after) page.after();
     if (page.update) page.update();
+    try { simplePost(m, t); } catch (e) { console.error(e); }
     try { CPN.page(t, page); } catch (e) { /* le compagnon ne bloque jamais l’appli */ }
     try { QP.rendu(t); } catch (e) { /* rien */ }
     const y = keepScroll ? window.scrollY : navForward || !(t in scrolls) ? 0 : scrolls[t];
@@ -35164,7 +35433,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
   }
   /* Navigation dans l'appli : l'appli tient sa propre pile de pages et change l'adresse sans ajouter de page
      à l'historique du navigateur. Les onglets du bas repartent de l'accueil, comme dans les applis Android. */
-  const TOPS = new Set(["accueil", "rappel", "urgence", "regles", "outils", "jeu"]);
+  const TOPS = new Set(["accueil", "rappel", "urgence", "regles", "outils", "jeu", "apprendre", "entrainer", "travail"]);
   function navTo(t, back) {
     t = t || "accueil";
     navForward = !back;
@@ -35179,6 +35448,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
   /* Une étape en arrière (bouton Retour du téléphone ou flèche en haut à gauche). false : déjà à l'accueil, rien à fermer. */
   function appBack() {
     if (quitFermer()) return true;
+    if (menuFermer()) return true;
     if (QP.retour()) return true;
     if (guide) { guideClose(); return true; }
     if (voixFermer()) return true;
@@ -35334,7 +35604,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
       if (href.startsWith("#")) {
         e.preventDefault();
         /* lien vers un endroit de la page en cours (section SSI) : on y descend, sans changer de page */
-        if (a.dataset.ancre != null) { const cible = document.getElementById(href.slice(1)); if (cible) window.scrollTo(0, Math.max(0, cible.getBoundingClientRect().top + window.scrollY - 76)); return; }
+        if (a.dataset.ancre != null) { const cible = document.getElementById(href.slice(1)), hd = $("header.top"), sb = $(".s-anc"); const off = (hd ? hd.getBoundingClientRect().bottom : 58) + (sb && sb.getClientRects().length ? sb.offsetHeight : 0) + 12; if (cible) window.scrollTo(0, Math.max(0, cible.getBoundingClientRect().top + window.scrollY - off)); return; }
         if (a.dataset.mark) pendingMark = effQ(state.q);
         if (a.dataset.act === "bat-go") prefill.bat = a.dataset.q;
         let t = href.slice(1);
@@ -35404,6 +35674,17 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
       case "jour-go": startQuiz("jour"); navTo("o-quiz"); window.scrollTo(0, 0); break;
       case "size": size = SIZES[(SIZES.indexOf(size) + 1) % SIZES.length]; store.set("size", size); applySize(); toast("Texte " + SIZE_L[size] + "."); break;
       case "go-search": go("recherche"); break;
+      case "menu": menuOuvrir(b.dataset.v); break;
+      case "menu-close": menuFermer(); break;
+      case "menu-go": menuFermer(); go(b.dataset.v); break;
+      case "menu-tts": menuFermer(); if (VX.active) VX.stop(); else VX.readEl(main(), cur && cur.title ? cur.title : "Accueil"); break;
+      case "menu-size": size = SIZES[(SIZES.indexOf(size) + 1) % SIZES.length]; store.set("size", size); applySize(); toast("Texte " + SIZE_L[size] + "."); break;
+      case "menu-nuit": menuFermer(); nuitToggle(); break;
+      case "menu-priv": menuFermer(); privOuvrir(); break;
+      case "iface": ifaceSet(b.dataset.v); break;
+      case "niv-p": nivSet(b.dataset.v || ""); { const c = $("#menu-c"); if (c && !$("#menu").hidden) c.innerHTML = menuHTML(); } rerender(); break;
+      case "toc": tocGo(b.dataset.v); break;
+      case "ssi-exam-go": SIM_GO_EV = null; navTo("o-ssi"); setTimeout(() => { try { simExamen(); } catch (e) { console.error(e); } }, 120); break;
       case "back": appBack(); break;
       case "clear-q": { const i = $("#q"); if (i) { i.value = ""; onSearchInput(""); i.focus(); } break; }
       case "sugg": { const i = $("#q"); if (i) { i.value = b.dataset.q; onSearchInput(b.dataset.q); } break; }
@@ -36037,13 +36318,21 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
           <button class="top-btn" id="back" data-act="back" aria-label="Retour" hidden>${icon("retour")}</button>
           <a class="brand" href="#accueil" aria-label="Mémo SSIAP, accueil"><span class="logo">${LOGO}</span><span class="brand-t"><b>Mémo SSIAP</b><small>Agent SSIAP 1, 2, 3 et APS</small></span></a>
           <button class="top-btn" data-act="go-search" aria-label="Rechercher">${icon("recherche")}</button>
-          <button class="top-btn" data-act="tts-page" id="ttsBtn" aria-label="Écouter cette page">${icon("hautparleur")}</button>
-          <button class="top-btn" id="priv-btn" data-act="priv" aria-label="Confidentialité et connexions"></button>
-          <button class="top-btn" data-act="size" aria-label="Taille du texte">${icon("texte")}</button>
+          <button class="top-btn t-tech" data-act="tts-page" id="ttsBtn" aria-label="Écouter cette page">${icon("hautparleur")}</button>
+          <button class="top-btn t-tech" id="priv-btn" data-act="priv" aria-label="Confidentialité et connexions"></button>
+          <button class="top-btn t-tech" data-act="size" aria-label="Taille du texte">${icon("texte")}</button>
+          <button class="top-btn t-simple mn-btn" data-act="menu" aria-label="Menu : niveau, voix, taille du texte, réglages">${icon("liste")}<span>Menu</span></button>
         </div>
       </header>
       <main id="app" tabindex="-1"></main>
-      <nav class="tabs" aria-label="Navigation principale"><div class="tabs-in">
+      <nav class="tabs t-simple" aria-label="Navigation principale"><div class="tabs-in">
+        <a href="#accueil" data-tab="accueil">${icon("accueil")}<span>Accueil</span></a>
+        <a href="#apprendre" data-tab="apprendre">${icon("rappel")}<span>Apprendre</span></a>
+        <a href="#urgence" data-tab="urgence" class="sos-tab"><span class="bub">${icon("telephone")}</span><span>Urgence</span></a>
+        <a href="#entrainer" data-tab="entrainer">${icon("quiz")}<span>S’entraîner</span></a>
+        <a href="#travail" data-tab="travail">${icon("outils")}<span>Mon poste</span></a>
+      </div></nav>
+      <nav class="tabs t-tech" aria-label="Navigation principale"><div class="tabs-in">
         <a href="#accueil" data-tab="accueil">${icon("accueil")}<span>Accueil</span></a>
         <a href="#rappel" data-tab="rappel">${icon("rappel")}<span>Rappel</span></a>
         <a href="#urgence" data-tab="urgence" class="sos-tab"><span class="bub">${icon("telephone")}</span><span>Urgence</span></a>
@@ -36067,6 +36356,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
         <label class="tick"><input type="checkbox" id="guide-v" data-set="guide-voix"><span>Lire chaque étape à voix haute</span></label>
       </div></div>
       <div class="overlay" id="signal" role="dialog" aria-modal="true" aria-labelledby="signal-t" hidden><div class="box signal-box"><button class="close" data-act="signal-close" aria-label="Fermer">${icon("fermer")}</button><div id="signal-c"></div></div></div>
+      <div class="overlay" id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-t" hidden><div class="box signal-box mn-box" id="menu-c"></div></div>
       <div class="overlay" id="priv" role="dialog" aria-modal="true" aria-labelledby="priv-t" hidden><div class="box signal-box" id="priv-c"></div></div>
       <div class="overlay" id="maj" role="dialog" aria-modal="true" aria-labelledby="maj-t" hidden><div class="box signal-box" id="maj-c"></div></div>
       <div class="overlay" id="quit" role="dialog" aria-modal="true" aria-labelledby="quit-t" hidden><div class="box signal-box" id="quit-c"></div></div>
@@ -36094,6 +36384,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     window.addEventListener("pagehide", () => RP.flush());
     const r = document.getElementById("root");
     new MutationObserver((muts) => muts.forEach((m) => m.addedNodes.forEach(fixTypo))).observe(r, { childList: true, subtree: true });
+    ifaceApply();
     r.innerHTML = shell();
     applyTheme();
     applySize();

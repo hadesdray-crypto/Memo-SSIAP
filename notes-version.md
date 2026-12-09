@@ -1,3 +1,11 @@
+- Nouvelle « version simple » de l’interface, par défaut : barre du bas Accueil, Apprendre, Urgence, S’entraîner, Mon poste ; un bouton « Menu » en haut regroupe le niveau, la voix, la taille du texte, la confidentialité, les réglages et les pages de référence
+- Accueil plus court : recherche avec micro, « Décrire la situation », les 4 numéros, 6 situations, reprise du test en cours, 4 grandes entrées
+- Urgence : les numéros et les situations d’abord ; tous les autres numéros et « Mes numéros du site » repliés en dessous
+- Apprendre, S’entraîner et Mon poste rangent toutes les fiches, questions et outils au même endroit
+- Mon niveau choisi une fois (Menu ou Réglages) règle Rappel, Règles, Cours, Quiz, Section SSI et Mon bâtiment
+- Recherche rangée par type (urgence, fiches, outils, sigles) ; fiches longues avec un sommaire ; sources repliées ; onglets fixes en haut de la Section SSI et de Mon bâtiment
+- La « version technicien » garde l’interface complète d’avant : Menu ou Réglages, « Affichage de l’appli »
+- Jeu : les émoticônes sont remplacées par les icônes de l’appli
 - Flèche retour : à l’accueil, l’appli propose de quitter.
 - Simulateur SSI, mode « Jouer » : la progression est gardée à chaque étape ; « Reprendre mon test » sur l’accueil repart à l’étape exacte. Meilleur et dernier score gardés pour chaque scénario
 - Nouveau bouton « Examen surprise » : un scénario tiré au hasard, chronométré (le temps s’arrête quand l’appli est en arrière-plan), noté sur 20 ; les derniers examens sont listés
