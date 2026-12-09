@@ -1649,7 +1649,7 @@ const MEMO_PWA = true;
 const D = {
   meta: {
     nom: "Mémo SSIAP",
-    version: "2.7.4",
+    version: "2.7.5",
     verifie: "5 novembre 2026",
     verifieCourt: "05/11/2026",
     /* Statut de l’appli : "soutien" (outil de révision non officiel). Si une reconnaissance officielle est obtenue un jour,
@@ -25850,7 +25850,10 @@ function VOIX(h) {
 
   /* ---------- Dictée ---------- */
   const SR = typeof window !== "undefined" ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
-  const sttOk = !!SR;
+  /* Dans l'appli Android : la dictée passe par le module de reconnaissance vocale du téléphone. Elle marche sans internet si le français hors connexion est installé sur le téléphone. */
+  const srNat = () => { const c = capa(); try { return !!(isApp && c && ((c.Plugins && c.Plugins.SpeechRecognition) || (c.isPluginAvailable && c.isPluginAvailable("SpeechRecognition")))); } catch (e) { return false; } };
+  const srCall = (m, o) => { const c = capa(), d = c && c.Plugins && c.Plugins.SpeechRecognition; if (d && typeof d[m] === "function") return d[m](o || {}); if (c && c.nativePromise) return c.nativePromise("SpeechRecognition", m, o || {}); return Promise.reject(new Error("indisponible")); };
+  const sttOk = !!SR || srNat();
   const isAndroid = /Android/i.test(navigator.userAgent || "");
   /* La dictée « sur l'appareil » de Chrome (SpeechRecognition.available, processLocally) est encore expérimentale
      et a fait planter la page pendant les tests : elle n'est pas utilisée. Sans réseau, le micro du clavier prend le relais. */
@@ -25862,13 +25865,47 @@ function VOIX(h) {
     "language-not-supported": "La dictée en français n’est pas disponible ici. Utilisez le micro du clavier.",
     unsupported: "La dictée n’est pas disponible dans ce navigateur. Touchez la zone de texte puis le micro du clavier.",
     "no-speech": "Je n’ai rien entendu. Touchez le micro et parlez normalement.",
+    "nat-offline": "Sans internet, la dictée a besoin du français hors connexion sur le téléphone : dans les réglages du téléphone, cherchez « reconnaissance vocale hors connexion » (ou « saisie vocale ») et téléchargez le français. En attendant, utilisez le micro du clavier ou tapez le texte.",
     prive: "Le micro ou la connexion est désactivé. Touchez l’icône de connexion en haut de l’écran pour l’autoriser, ou tapez le texte.",
     start: "La dictée n’a pas pu démarrer. Réessayez, ou utilisez le micro du clavier.",
   };
   const sttMsg = (c) => STT_MSG[c] || STT_MSG.start;
   let mic = null;
   /* Écoute : onText(texte définitif, texte provisoire), onDone(texte, erreur) */
+  function listenNat({ onText, onDone, onState }) {
+    const pv = PRIV.get();
+    if (pv.total || pv.micro !== true) { if (PRIV.hook) PRIV.hook("micro"); if (onDone) onDone("", "prive"); return null; }
+    stop(); stopMic();
+    let done = false, on = false;
+    const finish = (t, err) => {
+      if (done) return; done = true;
+      if (mic && mic.rec === ctl) mic = null;
+      if (on) PRIV.fin("micro");
+      if (onState) onState(false);
+      if (onDone) onDone(t || "", t ? "" : err || "");
+    };
+    const ctl = { stop() { srCall("stop").catch(() => { /* rien */ }); setTimeout(() => finish("", "no-speech"), 2500); }, get active() { return !done; } };
+    mic = { rec: ctl };
+    (async () => {
+      try {
+        let ps = await srCall("checkPermissions");
+        if (!ps || ps.speechRecognition !== "granted") ps = await srCall("requestPermissions");
+        if (!ps || ps.speechRecognition !== "granted") { finish("", "not-allowed"); return; }
+        if (done) return;
+        on = true; PRIV.debut("micro"); if (onState) onState(true);
+        const r = await srCall("start", { language: "fr-FR", maxResults: 1, partialResults: false, popup: false });
+        const t = String((r && r.matches && r.matches[0]) || "").trim();
+        if (t && onText) onText(t, "");
+        finish(t, t ? "" : "no-speech");
+      } catch (e) {
+        const m = codeOf(e).toLowerCase();
+        finish("", /network|réseau|reseau|server|serveur/.test(m) ? "nat-offline" : /no match|speech timeout|didn.t understand/.test(m) ? "no-speech" : /permission/.test(m) ? "not-allowed" : /audio/.test(m) ? "audio-capture" : "start");
+      }
+    })();
+    return ctl;
+  }
   function listen({ onText, onDone, onState, single }) {
+    if (srNat()) return listenNat({ onText, onDone, onState });
     if (!sttOk) { if (onDone) onDone("", "unsupported"); return null; }
     if (!PRIV.microOk()) { if (PRIV.hook) PRIV.hook("micro"); if (onDone) onDone("", "prive"); return null; }
     stop();
@@ -32872,6 +32909,7 @@ function jChar(o = {}) {
     E: { al: "4", poste: "DCM (commande à la main)", l: "E : DCM + alarme de type 4 (exemple)" },
   };
   const SIMEV = [
+    ["igh", "IGH : un détecteur réagit dans une circulation commune", "I"],
     ["feu-auto", "Un détecteur sent un feu", "A"],
     ["feu-dm", "Quelqu’un appuie sur le déclencheur manuel", "*"],
     ["fausse", "Fausse alarme (poussière de travaux)", "A"],
@@ -32920,7 +32958,9 @@ function jChar(o = {}) {
     agent: [168, 296, "L’agent SSIAP", "Il surveille le tableau, lève le doute, donne l’alarme, alerte et accueille les secours."],
     pomp: [250, 296, "Sapeurs-pompiers", "Ils doivent être alertés sans retard (MS 70 § 1) : 18 ou 112."],
   };
-  const SIM = { tw: +store.get("ssi-plan") || 1, mots: ["simple", "termes", "metier"].includes(store.get("ssi-mots")) ? store.get("ssi-mots") : store.get("ssi-plan") ? "metier" : "simple", man: "A", v: 0, cde: "C", inst: "", tempo: "avec", ev: "feu-auto", want: "", mode: "voir", i: -1, steps: [], play: false, pick: null, score: 0, nq: 0, el: "", tm: 0 };
+  /* Reprise d'un exercice du simulateur, scénario demandé au compagnon, défilement vers le schéma après l'affichage. */
+  let SIM_REP = null, SIM_GO_EV = null, SIM_SCROLL = false;
+  const SIM = { exam: null, fini: false, tw: +store.get("ssi-plan") || 1, mots: ["simple", "termes", "metier"].includes(store.get("ssi-mots")) ? store.get("ssi-mots") : store.get("ssi-plan") ? "metier" : "simple", man: "A", v: 0, cde: "C", inst: "", tempo: "avec", ev: "feu-auto", want: "", mode: "voir", i: -1, steps: [], play: false, pick: null, score: 0, nq: 0, el: "", tm: 0 };
   const SSI_LAB = { A: "SSI de catégorie A", B: "SSI de catégorie B", C: "SSI de catégorie C", D: "SSI de catégorie D", E: "SSI de catégorie E", CDE: "SSI de catégorie C, D ou E", "": "Pas de catégorie de SSI imposée" };
   const AL_LAB = (a) => (a === "libre" ? "alarme au choix de l’exploitant" : "alarme de type " + a);
   const RV = (cond, ssi, al, ref, o) => Object.assign({ cond, ssi, al, ref }, o || {});
@@ -32977,6 +33017,7 @@ function jChar(o = {}) {
       if (SIM.inst && SIMCAT[SIM.inst]) Object.assign(c, { ssi: SIM.inst, al: SIMCAT[SIM.inst].al, libre: false, inst: SIM.inst });
       return c;
     }
+    if (r === "igh") return { r, v: null, ssi: "A", al: "1", igh: true, ags: false, noT: "all", dmDas: false, ref: "GH 49" };
     return { r, v: null, ssi: SIM.man, al: SIMCAT[SIM.man].al, ex: true, ags: false, noT: "", dmDas: false, ref: "" };
   }
   function simCfg() {
@@ -32986,7 +33027,9 @@ function jChar(o = {}) {
     return c;
   }
   const simTab = (c) => ["1", "2a", "2b"].includes(c.al);
-  const simEvOk = (e, c) => e[2] === "*" || (e[2] === "A" && c.ssi === "A") || (e[2] === "T" && simTab(c)) || (e[2] === "TP" && simTab(c) && !c.noT) || (e[2] === "S" && !!c.ssi) || (e[2] === "SN" && !!c.ssi && c.ssi !== "A");
+  /* IGH : pas de déclencheur manuel (GH 49 § 1) ; seuls les scénarios qui n'en dépendent pas sont proposés. */
+  const IGH_EV = new Set(["igh", "derang", "secteur", "aes-defaut", "hs-travaux", "odeur", "alerte", "accueil", "essai"]);
+  const simEvOk = (e, c) => c.igh ? IGH_EV.has(e[0]) && (e[2] !== "T" || simTab(c)) : e[2] === "I" ? false : e[2] === "*" || (e[2] === "A" && c.ssi === "A") || (e[2] === "T" && simTab(c)) || (e[2] === "TP" && simTab(c) && !c.noT) || (e[2] === "S" && !!c.ssi) || (e[2] === "SN" && !!c.ssi && c.ssi !== "A");
   function ssiReqOut() {
     const f = SSF, r = ssiReq(f.type, f.cat, f.som);
     let c = simCfg();
@@ -32999,7 +33042,7 @@ function jChar(o = {}) {
       <p class="small">${tx("L’alarme est diffusée dans un seul compartiment (GH 49 § 5).")}</p>
       <p class="small">${tx("Dès qu’un détecteur réagit dans une circulation commune, tout part automatiquement et sans temporisation, pour ce seul compartiment (GH 49 § 6) :")}</p>
       <ul class="small"><li>${tx("alarme restreinte au poste central de sécurité incendie ;")}</li><li>${tx("arrêt de la ventilation ou de la climatisation propre au compartiment ;")}</li><li>${tx("alarme générale, entendue dans le compartiment touché seulement ;")}</li><li>${tx("déverrouillage des sorties de secours, des accès des secours et des contrôles d’accès ;")}</li><li>${tx("fermeture des portes, clapets et trappes (DAS) ;")}</li><li>${tx("les ascenseurs ne s’arrêtent plus dans le compartiment, et ceux qui s’y trouvent repartent ;")}</li><li>${tx("escaliers mis en surpression, circulation commune touchée désenfumée.")}</li></ul></div></div>
-      <p class="small">${tx("Le simulateur animé montre un bâtiment de type ERP : il ne reproduit pas encore le scénario d’un IGH. Vous pouvez simuler une catégorie de SSI au choix, à titre d’exemple :")}</p>${man}`;
+      <p class="small">${tx("Le simulateur plus bas montre ce fonctionnement : scénario « IGH : un détecteur réagit dans une circulation commune ». Les scénarios qui passent par un déclencheur manuel ne sont pas proposés pour un IGH.")}</p>`;
     let h = "";
     if (r.length > 1) h += `<label class="field"><span>${tx("Votre cas")}</span><select id="ssim-v">${r.map((v, i) => `<option value="${i}"${Math.min(SIM.v, r.length - 1) === i ? " selected" : ""}>${esc(v.cond)}</option>`).join("")}</select></label>`;
     if (c.v.ssi === "CDE" && !SIM.inst) h += `<label class="field"><span>${tx("Catégorie installée sur votre site (le règlement laisse le choix entre C, D et E)")}</span><select id="ssim-cde">${["C", "D", "E"].map((k) => `<option value="${k}"${SIM.cde === k ? " selected" : ""}>${k}</option>`).join("")}</select></label>`;
@@ -33030,7 +33073,7 @@ function jChar(o = {}) {
   /* Scénario affiché : celui que la personne a choisi (SIM.want) dès que le bâtiment le permet, sinon le premier de la liste. */
   function simEvFix() { const c = simCfg(), evs = SIMEV.filter((e) => simEvOk(e, c)).map((e) => e[0]); if (SIM.want && evs.includes(SIM.want)) SIM.ev = SIM.want; else if (!evs.includes(SIM.ev)) SIM.ev = evs[0]; return evs; }
   const simEvNom = (ev) => (SIMEV.find((e) => e[0] === ev) || ["", ""])[1];
-  const SIM0 = () => ({ fire: 0, smoke: 0, det: 0, dm: 0, ecs: "veille", bip: 0, tempo: 0, ag: 0, door: "open", clapet: "open", vent: "on", volet: "closed", exu: "closed", issue: "lock", power: "on", spk: "closed", cloche: 0, agent: "poste", pomp: 0, us: "attente", evac: 0, cale: 0, batt: 0 });
+  const SIM0 = () => ({ fire: 0, smoke: 0, det: 0, dm: 0, ecs: "veille", bip: 0, tempo: 0, ag: 0, door: "open", clapet: "open", vent: "on", volet: "closed", exu: "closed", issue: "lock", power: "on", spk: "closed", cloche: 0, agent: "poste", pomp: 0, us: "attente", evac: 0, cale: 0, batt: 0, rep: 0, eas: 0 });
   function simSteps(c, ev) {
     const al = c.al, cat = c.ssi, temp = simTab(c) && c.noT !== "all", tempDet = temp && c.noT !== "det";
     const dasMode = cat === "A" || cat === "B" ? "cmsi" : cat === "C" ? "dcs" : cat === "D" || cat === "E" ? "de" : "none";
@@ -33133,7 +33176,18 @@ function jChar(o = {}) {
     const DASATT = Object.assign({ door: "open", clapet: "open", vent: "on", volet: "closed", exu: "closed" }, hasC ? { us: "attente" } : {}, cat ? { issue: "lock" } : {});
     const enCours = () => Object.assign({ fire: 1, smoke: 1, ag: 1, evac: 1 }, tabS ? { ecs: "feu" } : {}, cat ? { issue: "unlock" } : {}, DASSEC);
     const NOCMD = cat === "D" ? "DCMR" : cat === "E" ? "DCM" : cat === "C" ? "DCS" : "UCMC du CMSI";
-    if (ev === "dm-erreur") {
+    if (ev === "igh") {
+      st({}, [], "Votre bâtiment : IGH. SSI de catégorie A, option IGH. Il n’y a que de la détection automatique, pas de déclencheur manuel, et l’alarme est diffusée dans un seul compartiment.", "", "Il connaît le compartimentage de son immeuble.", "GH 49 § 1 et § 5");
+      st({ fire: 1, smoke: 1 }, ["fire"], "Un feu démarre au 1er étage : la fumée gagne la circulation commune de ce compartiment.", "Veille.", "Au poste central de sécurité incendie.", "");
+      st({ det: 1, ecs: "feu", bip: 1 }, ["det", "ecs"], "Le détecteur de la circulation commune réagit. L’alarme restreinte sonne au poste central de sécurité incendie.", "Voyant FEU rouge et zone affichée, bip.", "Il lit la zone et le compartiment.", "GH 49 § 6",
+        { p: "IGH : un détecteur réagit dans une circulation commune. Y a-t-il une temporisation ?", c: ["Non : tout part automatiquement et sans temporisation, pour ce compartiment", "Oui, 5 minutes au plus", "Seulement si l’agent le décide"], x: "GH 49 § 6 : dès la détection dans une circulation commune, les actions de mise en sécurité du compartiment se font automatiquement et sans temporisation." });
+      st({ vent: "off", ag: 1, evac: 1, issue: "unlock", door: "closed", clapet: "closed", us: "securite" }, ["vent", "diff", "issue", "door", "clapet", "cmsi"], "Sans temporisation, pour ce seul compartiment : la ventilation ou la climatisation s’arrête, l’alarme générale sonne dans le compartiment touché seulement, les sorties de secours, les accès des secours et les contrôles d’accès se déverrouillent, les portes, clapets et trappes se ferment.", "Alarme générale du compartiment, DAS en sécurité.", "Il suit les voyants.", "GH 49 § 5 et § 6");
+      st({ volet: "open" }, ["volet", "exu"], "Les escaliers sont mis en surpression et la circulation commune touchée est désenfumée. Les ascenseurs ne s’arrêtent plus dans ce compartiment, et ceux qui s’y trouvent repartent.", "Désenfumage en sécurité.", "Il surveille le report des ascenseurs et du désenfumage.", "GH 49 § 6",
+        { p: "Dans un IGH, qui évacue d’abord ?", c: ["Le compartiment où est le feu ; les autres occupants restent à l’abri jusqu’à la décision des secours", "Tout l’immeuble d’un coup, par les ascenseurs", "Personne : on attend les sapeurs-pompiers"], x: "Un IGH est découpé en compartiments qui résistent au feu : on évacue le compartiment sinistré, les autres restent à l’abri jusqu’à la décision des secours (fiche « IGH »)." });
+      st({ bip: 0, agent: "zone" }, ["agent", "ecs"], "Un agent va reconnaître le compartiment, en restant joignable : le feu est confirmé.", "Le voyant FEU reste allumé.", "Il rend compte au poste central.", "");
+      pompiers();
+    }
+    else if (ev === "dm-erreur") {
       st({}, ["dm"], "Dans le couloir, quelqu’un appuie sur le déclencheur manuel par erreur, ou par malveillance. Il n’y a pas de feu.", "Veille.", "Au poste.", "");
       if (tabS) {
         restreinte("dm");
@@ -33224,11 +33278,11 @@ function jChar(o = {}) {
       pompiers();
       st({}, ["ecs"], "Pendant la présence du public, l’équipement d’alarme doit être en veille générale : le matin, il est remis en veille générale avant l’ouverture.", "Veille générale avant l’arrivée du public.", "Il le vérifie à sa prise de poste.", "MS 67 § 1");
     } else if (ev === "report") {
-      st({ agent: "zone" }, ["agent"], "L’agent est en ronde. Son site a un report de l’alarme restreinte : un récepteur qu’il porte sur lui.", "Veille.", "Il est en ronde, joignable.", "MS 66 § 1");
+      st({ agent: "zone", rep: 1 }, ["agent", "report"], "L’agent est en ronde. Son site a un report de l’alarme restreinte : un récepteur qu’il porte sur lui.", "Veille.", "Il est en ronde, joignable.", "MS 66 § 1");
       st({ fire: 1, smoke: 1 }, ["fire"], "Un feu démarre dans le bureau de la zone 3.", "Veille.", "En ronde.", "");
       const src = cat === "A" ? "det" : "dm";
       if (src === "dm") courtDM();
-      st({ [src]: 1, ecs: "feu", bip: 1, tempo: tp(src) ? 1 : 0 }, [src, "ecs", "agent"], (src === "det" ? "Le détecteur sent la fumée." : "Le déclencheur envoie l’information.") + " Le tableau donne l’alarme restreinte, et le récepteur de l’agent sonne aussi.", restTab(src), "Son récepteur sonne et indique la zone.", "MS 66 § 1 et § 2",
+      st({ [src]: 1, ecs: "feu", bip: 1, tempo: tp(src) ? 1 : 0 }, [src, "ecs", "agent", "report"], (src === "det" ? "Le détecteur sent la fumée." : "Le déclencheur envoie l’information.") + " Le tableau donne l’alarme restreinte, et le récepteur de l’agent sonne aussi.", restTab(src), "Son récepteur sonne et indique la zone.", "MS 66 § 1 et § 2",
         { p: "Le report d’alarme sonne pendant la ronde. Que fait l’agent ?", c: ["Il rejoint rapidement le tableau (ou la zone, selon les consignes) pour exploiter l’alarme", "Il finit sa ronde d’abord", "Il attend qu’un collègue s’en occupe"], x: "Le report est limité à une distance qui permet au personnel de rejoindre rapidement le tableau de signalisation pour exploiter l’alarme restreinte (MS 66 § 1)." });
       if (src === "det" && tp(src)) miseSecA();
       if (tp(src)) { leveeDoute(); generale(src === "det" ? "none" : dasMode); }
@@ -33237,12 +33291,12 @@ function jChar(o = {}) {
     } else if (ev === "pmr") {
       st(enCours(), ["diff", "agent"], "L’alarme générale sonne pour le feu de la zone 3. Au 1er étage, une personne en fauteuil roulant ne peut pas prendre l’escalier.", tabS ? "Alarme générale en cours." : "Alarme générale en cours (pas de tableau).", "Un agent ou une personne désignée va l’aider.", "MS 47",
         { p: "Que fait-on pour cette personne ?", c: ["On l’accompagne à l’horizontale vers un espace d’attente sécurisé ou un autre compartiment, et on signale sa position aux sapeurs-pompiers", "On attend que l’alarme s’arrête pour s’en occuper", "On la laisse dans son bureau, porte fermée à clé"], x: "Les consignes doivent prévoir l’évacuation des personnes en situation de handicap, ou leur évacuation différée (MS 47). La personne se déplace à l’horizontale vers un autre compartiment ou un espace d’attente sécurisé ; on signale sa position aux secours (fiche « Évacuation »)." });
-      st({ agent: "zone" }, ["agent", "door"], "L’agent l’accompagne jusqu’à l’espace d’attente sécurisé de l’étage et referme la porte derrière eux. Il note l’endroit exact.", "", "Il reste joignable.", "MS 47");
+      st({ agent: "zone", eas: 1 }, ["agent", "eas"], "L’agent l’accompagne jusqu’à l’espace d’attente sécurisé de l’étage et referme la porte derrière eux. Il note l’endroit exact.", "", "Il reste joignable.", "MS 47");
       pompiers();
-      st({}, ["pomp", "agent"], "À l’arrivée des sapeurs-pompiers, on leur indique tout de suite l’étage et l’endroit où attend la personne.", "", "Il informe les secours des personnes restées dans le bâtiment.", "MS 47");
+      st({}, ["pomp", "agent", "eas"], "À l’arrivée des sapeurs-pompiers, on leur indique tout de suite l’étage et l’endroit où attend la personne.", "", "Il informe les secours des personnes restées dans le bâtiment.", "MS 47");
     } else if (ev === "accueil") {
       st(Object.assign(enCours(), { pomp: 1 }), ["pomp"], "Le feu de la zone 3 est confirmé, l’alarme générale a été donnée et les sapeurs-pompiers ont été appelés. Ils arrivent.", tabS ? "FEU zone 3, alarme générale en cours." : "Alarme générale en cours.", "Il se prépare à les accueillir.", "MS 47");
-      st({ agent: "poste" }, ["agent", "pomp"], "Un agent attend les secours à l’entrée prévue et les guide jusqu’à la zone 3 par le chemin le plus sûr.", "", "Accueil et guidage des sapeurs-pompiers.", "MS 47",
+      st({ agent: "poste" }, ["agent", "pomp", "acces"], "Un agent attend les secours à l’entrée prévue et les guide jusqu’à la zone 3 par le chemin le plus sûr.", "", "Accueil et guidage des sapeurs-pompiers.", "MS 47",
         { p: "Que donne l’agent aux sapeurs-pompiers en arrivant ?", c: ["L’endroit exact du feu, les personnes manquantes ou bloquées, l’état des DAS, les plans et les clés", "Rien : ils se débrouillent", "Son avis sur la cause du feu"], x: "Les consignes prévoient l’accueil et le guidage des sapeurs-pompiers (MS 47). À leur demande, l’exploitant fournit aux sapeurs-pompiers les plans et documents nécessaires (MS 42 § 2). On les informe des personnes manquantes (fiche « Évacuation »)." });
       st({}, ["pomp", "agent"], "Ensuite, l’agent reste à la disposition du chef des secours et applique ses demandes.", "", "Il suit les ordres des secours.", "MS 47");
     } else if (ev === "remise") {
@@ -33262,7 +33316,7 @@ function jChar(o = {}) {
       st({ fire: 1, smoke: 1, agent: "zone" }, ["fire", "agent"], "Feu confirmé dans le bureau de la zone 3 : il ne peut pas être maîtrisé avec les moyens du site.", "", "Il doit faire alerter les sapeurs-pompiers tout de suite.", "MS 70 § 1");
       st({ pomp: 1 }, ["pomp", "agent"], "L’agent (ou son collègue du poste) appelle le 18 ou le 112, avec la liaison prévue par le site ou un téléphone.", "", "Il donne un message clair, sans raccrocher le premier.", "MS 70 § 1 et § 2",
         { p: "Que doit contenir le message d’alerte ?", c: ["Qui appelle et son numéro, l’adresse et l’endroit précis, ce qui se passe, le nombre de victimes et leur état, ce qui a déjà été fait", "Seulement « il y a le feu » puis raccrocher", "Le nom du chef d’établissement et l’heure d’ouverture"], x: "Un bon message dit qui appelle, où, quoi, combien de victimes, dans quel état et ce qui a été fait ; on répond aux questions et on ne raccroche jamais le premier (fiche « Le message d’alerte »). L’alerte est donnée immédiatement (MS 70 § 1)." });
-      st({}, ["agent"], "Après l’appel, un membre du service de sécurité va au point d’accueil prévu pour recevoir et guider les secours, avec les plans et les clés.", "", "Accueil et guidage des sapeurs-pompiers.", "MS 47");
+      st({}, ["agent", "acces"], "Après l’appel, un membre du service de sécurité va au point d’accueil prévu pour recevoir et guider les secours, avec les plans et les clés.", "", "Accueil et guidage des sapeurs-pompiers.", "MS 47");
     } else if (ev === "exercice") {
       st({}, ["agent"], "Un exercice d’évacuation est prévu. Il sert à apprendre au personnel le signal d’alarme générale et le chemin des sorties.", "", "Il prépare l’exercice selon les consignes de la direction.", "MS 67 § 3",
         { p: "Sur un lieu de travail, à quel rythme minimum ont lieu les exercices d’évacuation ?", c: ["Au moins tous les 6 mois", "Tous les 5 ans", "Une seule fois, à l’ouverture"], x: "Code du travail, article R4227-39 : essais, visites du matériel et exercices au moins tous les 6 mois, notés sur un registre. Dans un ERP, le personnel est informé du signal d’alarme générale, avec des exercices périodiques d’évacuation (MS 67 § 3)." });
@@ -33314,7 +33368,7 @@ function jChar(o = {}) {
     /* volet */
     o += tap("volet", `<rect x="140" y="62" width="22" height="18" fill="${s.volet === "open" ? "var(--sv-green)" : "var(--sv-blue)"}" stroke="var(--sv-ink)"/>` + (s.volet === "open" ? `<path d="M144 66 l14 10" stroke="#fff" stroke-width="2"/>` : ""));
     /* DM */
-    o += tap("dm", `<rect x="76" y="108" width="20" height="20" rx="2" fill="var(--sv-red)"/><rect x="80" y="112" width="12" height="12" fill="${s.dm ? "var(--sv-yellow)" : "#fff"}"/>`);
+    if (!c.igh) o += tap("dm", `<rect x="76" y="108" width="20" height="20" rx="2" fill="var(--sv-red)"/><rect x="80" y="112" width="12" height="12" fill="${s.dm ? "var(--sv-yellow)" : "#fff"}"/>`);
     /* porte coupe-feu */
     o += tap("door", s.door === "closed" ? `<rect x="186" y="112" width="8" height="50" fill="var(--sv-red-dark)"/>` : `<path d="M190 112 L168 104 V154 L190 162" fill="var(--sv-wall)" stroke="var(--sv-ink)"/><rect x="${s.door === "stuck" ? 160 : 162}" y="124" width="6" height="8" fill="var(--sv-blue)"/>` + (s.cale ? `<path d="M170 162 l14 0 l-14 -7 Z" fill="var(--sv-yellow)" stroke="var(--sv-ink)"/>` : ""));
     /* détecteur, sprinkleur, fumée, feu */
@@ -33323,7 +33377,8 @@ function jChar(o = {}) {
     if (spk) o += `<path d="M196 30 H346" stroke="var(--sv-metal)" stroke-width="3"/>`;
     if (spk) o += tap("spk", `<path d="M312 30 v6 h12 v-6" fill="none" stroke="var(--sv-ink)" stroke-width="2"/><rect x="316" y="36" width="4" height="7" fill="${s.spk === "open" ? "#fff" : "var(--sv-red)"}" stroke="var(--sv-ink)" stroke-width=".8"/>` + (s.spk === "open" ? `<path d="M318 46 l-14 40 M318 46 l0 42 M318 46 l14 40" stroke="var(--sv-water)" stroke-width="2.4" stroke-dasharray="4 4"/>` : ""));
     if (s.fire) o += tap("fire", `<path d="M258 162 q-6 -22 12 -40 q-2 14 8 18 q4 -10 -2 -20 q22 16 12 42 Z" fill="var(--sv-flame)" stroke="var(--sv-red-dark)"/>`);
-o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middle") + T(198, 64, "Clapet", "sts") + T(118, 24, "Alarme", "sts", "end") + T(151, 92, "Volet", "sts", "middle") + T(76, 142, "Déclencheur", "sts") + T(184, 106, "Porte CF", "sts", "end") + (hasDet ? T(262, 14, "Détecteur", "sts", "middle") : "") + (spk ? T(328, 14, "Sprinkleur", "sts", "middle") : "");
+o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middle") + T(198, 64, "Clapet", "sts") + T(118, 24, "Alarme", "sts", "end") + T(151, 92, "Volet", "sts", "middle") + (c.igh ? "" : T(76, 142, "Déclencheur", "sts")) + T(184, 106, "Porte CF", "sts", "end") + (hasDet ? T(262, 14, "Détecteur", "sts", "middle") : "") + (spk ? T(328, 14, "Sprinkleur", "sts", "middle") : "");
+    if (SIM.ev === "pmr") o += tap("eas", `<rect x="312" y="112" width="40" height="48" rx="3" fill="${s.eas ? "var(--green-tint)" : "var(--surface)"}" stroke="var(--sv-ink)" stroke-width="1.4"/>` + T(332, 132, "EAS", "stb", "middle") + T(332, 146, s.eas ? "occupé" : "vide", "sts", "middle"));
     const top = o; o = "";
     /* rez-de-chaussée */
     o += R(4, 176, 352, 150, "var(--surface)", "var(--sv-ink-2)", 8);
@@ -33335,17 +33390,21 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     if (tab) o += tap("aes", R(14, 268, 84, 36, s.power === "on" ? "var(--green-tint)" : "var(--amber-tint)") + T(56, 283, "AES", "stb", "middle") + T(56, 297, s.power !== "on" ? "sur batteries" : s.batt ? "défaut batterie" : "en charge", "sts", "middle"));
     if (tab) o += `<path d="M98 286 H130" stroke="${s.power === "on" ? "var(--sv-green)" : "var(--sv-red)"}" stroke-width="3"${s.power === "on" ? "" : ' stroke-dasharray="4 4"'}/>` + T(134, 290, s.power === "on" ? "courant normal" : "courant coupé", "sts");
     if (spk) o += tap("pc", R(210, 190, 80, 52, "var(--surface)") + T(250, 204, "Poste de", "sts", "middle") + T(250, 216, "contrôle sprink.", "sts", "middle") + `<circle cx="250" cy="230" r="7" fill="${s.cloche ? "var(--sv-red)" : "#fff"}" stroke="var(--sv-ink)"/>`);
-    o += tap("issue", R(318, 250, 30, 60, "var(--sv-wall)") + T(333, 244, "Issue", "sts", "middle") + (s.issue === "lock" ? `<rect x="327" y="276" width="12" height="9" fill="var(--sv-ink)"/><path d="M329 276 v-4 a4 4 0 0 1 8 0 v4" fill="none" stroke="var(--sv-ink)" stroke-width="1.6"/>` : `<path d="M326 280 h18" stroke="var(--sv-green)" stroke-width="3"/><path d="M340 274 l6 6 l-6 6" fill="none" stroke="var(--sv-green)" stroke-width="3"/>`));
+    o += tap(SIM.ev === "accueil" || SIM.ev === "alerte" ? "acces" : "issue", R(318, 250, 30, 60, "var(--sv-wall)") + (SIM.ev === "accueil" || SIM.ev === "alerte" ? T(333, 234, "Accès", "sts", "middle") + T(333, 245, "secours", "sts", "middle") : T(333, 244, "Issue", "sts", "middle")) + (s.issue === "lock" ? `<rect x="327" y="276" width="12" height="9" fill="var(--sv-ink)"/><path d="M329 276 v-4 a4 4 0 0 1 8 0 v4" fill="none" stroke="var(--sv-ink)" stroke-width="1.6"/>` : `<path d="M326 280 h18" stroke="var(--sv-green)" stroke-width="3"/><path d="M340 274 l6 6 l-6 6" fill="none" stroke="var(--sv-green)" stroke-width="3"/>`));
     const ag = s.agent === "zone" ? [146, 154] : [tab ? 168 : 200, 326];
-    let man = tap("agent", `<circle cx="${ag[0]}" cy="${ag[1] - 22}" r="5" fill="var(--sv-agent)"/><path d="M${ag[0]} ${ag[1] - 17} v12 M${ag[0] - 6} ${ag[1] - 13} h12 M${ag[0]} ${ag[1] - 5} l-5 9 M${ag[0]} ${ag[1] - 5} l5 9" stroke="var(--sv-agent)" stroke-width="2.4" fill="none"/>`);
+    const repo = s.rep ? `<rect x="${ag[0] + 7}" y="${ag[1] - 20}" width="12" height="9" rx="2" fill="${s.ecs === "feu" ? "var(--sv-red)" : "var(--sv-panel)"}" stroke="var(--sv-ink)"/>` : "";
+    let man = repo + tap("agent", `<circle cx="${ag[0]}" cy="${ag[1] - 22}" r="5" fill="var(--sv-agent)"/><path d="M${ag[0]} ${ag[1] - 17} v12 M${ag[0] - 6} ${ag[1] - 13} h12 M${ag[0]} ${ag[1] - 5} l-5 9 M${ag[0]} ${ag[1] - 5} l5 9" stroke="var(--sv-agent)" stroke-width="2.4" fill="none"/>`);
     if (s.pomp) o += tap("pomp", R(214, 276, 76, 30, "var(--sv-red)", "var(--sv-red-dark)") + T(252, 295, "POMPIERS", "stw-b", "middle"));
     if (s.evac) o += `<path d="M230 300 h70" stroke="var(--sv-green)" stroke-width="2.4" stroke-dasharray="6 4"/>` + T(262, 270, "évacuation", "sts", "middle");
     o = T(6, 13, "1er étage · zone 3", "stb") + T(354, 13, (c.ssi ? "SSI " + c.ssi : "Sans SSI catégorisé") + " · alarme " + (c.libre ? "au choix" : "type " + c.al), "sts", "end") + `<g transform="translate(0,14)">${top}</g>` + T(6, 202, "Rez-de-chaussée · poste de sécurité", "stb") + `<g transform="translate(0,30)">${o}</g>` + man;
-    o += (hl || []).filter((id) => SIMEL[id]).map((id) => { const x = id === "agent" ? (s.agent === "zone" ? 146 : tab ? 168 : 200) : id === "diff" && !tab && SIM.i >= 0 && false ? 0 : SIMEL[id][0]; const y = id === "agent" ? (s.agent === "zone" ? 142 : 314) : SIMEL[id][1] + (SIMEL[id][1] < 175 ? 14 : 30); return `<circle class="ssim-ring" cx="${x}" cy="${y}" r="17"/>`; }).join("");
+    o += (hl || []).filter((id) => SIMEL[id] && SIMEL[id][0]).map((id) => { const x = id === "agent" ? (s.agent === "zone" ? 146 : tab ? 168 : 200) : id === "diff" && !tab && SIM.i >= 0 && false ? 0 : SIMEL[id][0]; const y = id === "agent" ? (s.agent === "zone" ? 142 : 314) : SIMEL[id][1] + (SIMEL[id][1] < 175 ? 14 : 30); return `<circle class="ssim-ring" cx="${x}" cy="${y}" r="17"/>`; }).join("");
     return `<svg class="schema ssim-svg" viewBox="0 0 360 362" role="img" aria-label="Schéma du SSI : étage et poste de sécurité" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;
   }
   /* ---------- Toile du SSI : toute l'installation sur un seul grand dessin (pincer pour zoomer, glisser, toucher deux fois) ---------- */
   Object.assign(SIMEL, {
+    eas: [332, 122, "Espace d’attente sécurisé (EAS)", "Un local protégé où une personne qui ne peut pas descendre attend les secours. On signale sa position aux sapeurs-pompiers (MS 47, fiche « Évacuation »)."],
+    acces: [333, 250, "Accès des secours", "L’entrée prévue pour les sapeurs-pompiers. Un agent les y attend et les guide (MS 47)."],
+    report: [0, 0, "Report d’alarme", "Il répète l’alarme restreinte ailleurs que devant le tableau : tableau répétiteur ou récepteur porté par l’agent. Il est limité à une distance qui permet de rejoindre vite le tableau (MS 66 § 1)."],
     uga: [0, 0, "UGA : unité de gestion d’alarme", "Partie du CMSI qui reçoit l’information des déclencheurs manuels ou du SDI et lance le processus d’alarme : temporisation, puis alarme générale."],
     us: [0, 0, "US : unité de signalisation", "Partie du CMSI qui montre par des voyants si chaque DAS est en attente ou en sécurité, et les défauts (alimentation…)."],
     ucmc: [0, 0, "UCMC : commande centralisée à la main", "Partie du CMSI avec laquelle l’agent commande les DAS à la main, depuis le poste."],
@@ -33453,7 +33512,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
   /* Ce que ce bâtiment a : « on » présent, « off » pas dans ce bâtiment, « opt » selon le site. Mêmes règles que simSteps. */
   function twHas(c) {
     const tab = simTab(c), A = c.ssi === "A", hasC = A || c.ssi === "B", cmd = c.ssi === "C" ? "dcs" : c.ssi === "D" ? "dcmr" : c.ssi === "E" ? "dcm" : "", linked = hasC || !!cmd, sp = SIM.ev === "sprink" && A;
-    const o = { fire: "opt", det: A ? "on" : "off", dm: "on", spk: sp ? "on" : "opt", pc: sp ? "on" : "opt", zd: tab ? "on" : "off", ecs: A ? "on" : "off", cmsi: hasC ? "on" : "off", uga: hasC ? "on" : "off", us: hasC ? "on" : "off", ucmc: hasC ? "on" : "off", ea: hasC ? "off" : "on", dcs: "off", dcmr: "off", dcm: "off", dac: linked ? "on" : "off",
+    const o = { fire: "opt", det: A ? "on" : "off", dm: c.igh ? "off" : "on", spk: sp ? "on" : "opt", pc: sp ? "on" : "opt", zd: tab ? "on" : "off", ecs: A ? "on" : "off", cmsi: hasC ? "on" : "off", uga: hasC ? "on" : "off", us: hasC ? "on" : "off", ucmc: hasC ? "on" : "off", ea: hasC ? "off" : "on", dcs: "off", dcmr: "off", dcm: "off", dac: linked ? "on" : "off",
       diff: c.al === "2b" || c.al === "3" ? "off" : "on", flash: "on", baas: c.al === "2b" || c.al === "3" ? "on" : c.al === "4" ? "off" : "opt", secteur: "on", aes: tab ? "on" : "off", agent: "on", pomp: "on", report: !tab ? "off" : c.v && SSF.type === "J" ? "on" : "opt", asc: linked && c.v && SSF.type === "U" && A ? "on" : "opt" };
     ["issue", "door", "clapet", "vent", "volet", "exu"].forEach((k) => { o[k] = linked ? "on" : "opt"; });
     if (cmd) o[cmd] = "on";
@@ -33462,6 +33521,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
   /* Phrase de légende : le bâtiment choisi et ce que le règlement lui demande. */
   function twLegend(c) {
     const f = SSF, res = (c.ssi ? "SSI de catégorie " + c.ssi : "pas de catégorie de SSI imposée (alarme seule)") + ", " + (c.libre ? "alarme au choix de l’exploitant (exemple montré : type 4)" : "alarme de type " + c.al) + (c.ags ? " avec alarme générale sélective" : "");
+    if (c.igh) return "IGH : SSI de catégorie A, option IGH (GH 49) : pas de déclencheur manuel, alarme diffusée dans le seul compartiment touché.";
     if (!c.v) return (f.type === "IGH" ? "IGH : le simulateur montre un exemple de bâtiment de type ERP" : f.type ? "Type " + f.type + " : pas encore dans le simulateur, exemple montré" : "Exemple, sans bâtiment choisi") + " : " + res + ".";
     const lettre = /^[J-Y]$/.test(f.type);
     return "Ce bâtiment : type " + f.type + (lettre && f.cat ? ", " + f.cat + (f.cat === "1" ? "re" : "e") + " catégorie" : "") + (f.som && lettre ? ", locaux à sommeil" : "") + " → " + res + (c.v.ssi === "CDE" ? " (le règlement laisse le choix entre C, D et E)" : "") + " (" + c.ref + ").";
@@ -33591,7 +33651,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
   function twsSvg(x) {
     const { s, c, has, H, M, src, run, tab, T, pic } = x, RED = "var(--sv-red)", YEL = "#b7791f";
     const absent = c.v ? "pas dans ce bâtiment" : "pas dans cette catégorie";
-    const st0 = { "s-det": has.det, "s-dm": "on", "s-tab": tab ? "on" : "off", "s-agent": "on", "s-pomp": "on", "s-aes": has.aes, "s-sir": "on", "s-door": has.door, "s-trap": has.volet, "s-issue": has.issue };
+    const st0 = { "s-det": has.det, "s-dm": has.dm, "s-tab": tab ? "on" : "off", "s-agent": "on", "s-pomp": "on", "s-aes": has.aes, "s-sir": "on", "s-door": has.door, "s-trap": has.volet, "s-issue": has.issue };
     const act = {}, ring = {};
     Object.keys(TWS).forEach((k) => { const ids = k === "s-tab" && !tab ? [] : TWS[k].ids; act[k] = ids.some((i) => H.has(i)); ring[k] = ids.some((i) => M.has(i)); });
     const VT = SIM.mots === "termes";
@@ -34028,7 +34088,8 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     const step = SIM.steps[SIM.i];
     const s = simState();
     let info = "";
-    if (SIM.i < 0) info = `<p>${tx("Choisissez un événement, puis touchez « Démarrer ». Touchez n’importe quel élément du schéma pour savoir à quoi il sert.")}</p>`;
+    const SC = store.get("ssim-scores", {}) || {}, sc0 = SC[SIM.ev], EX = store.get("ssim-exams", []) || [];
+    if (SIM.i < 0) info = (sc0 && sc0.best ? `<p class="small"><strong>${tx("Votre meilleur score sur ce scénario")} :</strong> ${sc0.best[0]} / ${sc0.best[1]}${sc0.last ? " · " + tx("dernier") + " : " + sc0.last[0] + " / " + sc0.last[1] : ""}</p>` : "") + (EX.length ? `<details class="small"><summary>${tx("Mes derniers examens surprise")} (${EX.length})</summary><ul>${EX.slice(0, 8).map((x) => `<li>${esc(new Date(x.d).toLocaleDateString("fr-FR"))} · ${tx(simEvNom(x.ev))} · <strong>${String(x.note).replace(".", ",")} / 20</strong> · ${mmss(x.t)}</li>`).join("")}</ul></details>` : "") + `<p>${tx("Choisissez un événement, puis touchez « Démarrer ». Touchez n’importe quel élément du schéma pour savoir à quoi il sert.")}</p>`;
     else if (step) {
       const q = step.q, ask = SIM.mode === "jeu" && q && SIM.pick == null;
       info = `<p class="small muted">${tx("Scénario")} : ${tx(simEvNom(SIM.ev))} · ${tx("étape")} ${SIM.i + 1} / ${SIM.steps.length}</p>`;
@@ -34038,6 +34099,8 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
         info += `<dl class="kv ssim-kv">${SIM.view !== "plan" ? (simQuoi(step) !== step.quoi ? `<div><dt>${tx("Avec les mots du métier")}</dt><dd>${tx(step.quoi)}</dd></div>` : "") : `<div><dt>${tx("Ce qui se passe")}</dt><dd>${tx(step.quoi)}</dd></div>`}${step.tab ? `<div><dt>${tx("Au tableau")}</dt><dd>${tx(step.tab)}</dd></div>` : ""}${step.agent ? `<div><dt>${tx("L’agent")}</dt><dd>${tx(step.agent)}</dd></div>` : ""}${step.ref ? `<div><dt>${tx("Règle")}</dt><dd>${tx(step.ref)}</dd></div>` : ""}</dl>`;
         if (q && SIM.mode === "voir") info += `<p class="small"><strong>${tx("Question :")}</strong> ${tx(q.p)} <strong>${tx(q.c[0])}</strong>. ${tx(q.x)}</p>`;
       }
+      if (SIM.exam && SIM.i < SIM.steps.length - 1) info = `<p class="small"><strong>${tx("Examen surprise")}</strong> · ${tx("temps")} : ${mmss(examTemps())}</p>` + info;
+      if (SIM.i === SIM.steps.length - 1 && SIM.mode === "jeu" && SIM.exam && SIM.nq) info += `<div class="call call-ok" role="note">${icon("quiz")}<div><p class="lbl">${tx("Examen surprise terminé")}</p><p><strong>${tx("Note")} : ${String(simNote20(SIM.score, SIM.nq)).replace(".", ",")} / 20</strong> · ${tx("temps")} : ${mmss(SIM.exam.fin != null ? SIM.exam.fin : examTemps())}</p></div></div>`;
       if (SIM.i === SIM.steps.length - 1 && SIM.mode === "jeu" && SIM.nq) info += `<p><strong>${tx("Score")} : ${SIM.score} / ${SIM.nq}</strong></p>`;
     }
     const el = SIM.el && SIMEL[SIM.el] ? `<div class="call call-info" role="note">${icon("info")}<div><p class="lbl">${tx(TWS[SIM.el] && SIM.mots === "termes" ? twsTitre(SIM.el, c)[0].replace("- ", "-") : SIMEL[SIM.el][2])}</p>${TWS[SIM.el] ? (SIM.mots === "termes" ? (twsTitre(SIM.el, c)[1] ? `<p class="small">${tx(twsTitre(SIM.el, c)[1])}</p>` : "") + `<p><strong>${tx("En mots simples")} :</strong> ${tx(twsMin(SIMEL[SIM.el][2]))}. ${tx(SIMEL[SIM.el][3])}</p>` : `<p class="small"><strong>${tx("Mot du métier")} :</strong> ${tx(twsTerm(SIM.el, c))}</p><p>${tx(SIMEL[SIM.el][3])}</p>`) : `<p>${tx(SIMEL[SIM.el][3])}</p>`}</div></div>` : "";
@@ -34045,9 +34108,9 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     const toile = SIM.view !== "plan";
     const band = step ? `<div class="tw-band"><span class="tw-b2 tw-b0">${tx("Scénario")} : ${tx(simEvNom(SIM.ev))}</span><strong>${tx("Étape")} ${SIM.i + 1} / ${SIM.steps.length}</strong> · ${waiting ? tx("À vous : répondez à la question plus bas.") : tx(simQuoi(step)) + (SIM.mots === "termes" && toile && twsEtape(step.quoi) !== step.quoi ? `<span class="tw-b2"><strong>${tx("En mots simples")} :</strong> ${tx(twsEtape(step.quoi))}</span>` : "")}</div>` : "";
     return `<div class="form ssim-f">
-        <p class="small"><strong>${tx("Simulé")} :</strong> ${tx(c.ssi ? "SSI de catégorie " + c.ssi : "pas de catégorie de SSI imposée")}, ${tx(c.libre ? "alarme au choix (exemple : type 4)" : "alarme de type " + c.al)}${c.ags ? tx(", alarme générale sélective") : ""}${c.ex ? tx(" (exemple)") : ""}</p>
+        <p class="small"><strong>${tx("Simulé")} :</strong> ${c.igh ? tx("IGH, SSI de catégorie A option IGH (GH 49)") : tx(c.ssi ? "SSI de catégorie " + c.ssi : "pas de catégorie de SSI imposée") + ", " + tx(c.libre ? "alarme au choix (exemple : type 4)" : "alarme de type " + c.al) + (c.ags ? tx(", alarme générale sélective") : "") + (c.ex ? tx(" (exemple)") : "")}</p>
         <label class="field"><span>${tx("Événement")} <span class="muted">(${evs.length} ${tx("possibles pour ce bâtiment")})</span></span><select id="ssim-ev">${simOpts(evs)}</select></label>
-        <div class="chips"><button type="button" class="btn${SIM.mode === "voir" ? "" : " ghost"}" data-act="ssi-sim" data-v="m-voir">${icon("oeil")}${tx("Regarder")}</button><button type="button" class="btn${SIM.mode === "jeu" ? "" : " ghost"}" data-act="ssi-sim" data-v="m-jeu">${icon("quiz")}${tx("Jouer (questions)")}</button></div>
+        <div class="chips"><button type="button" class="btn${SIM.mode === "voir" ? "" : " ghost"}" data-act="ssi-sim" data-v="m-voir">${icon("oeil")}${tx("Regarder")}</button><button type="button" class="btn${SIM.mode === "jeu" && !SIM.exam ? "" : " ghost"}" data-act="ssi-sim" data-v="m-jeu">${icon("quiz")}${tx("Jouer (questions)")}</button><button type="button" class="btn${SIM.exam ? "" : " ghost"}" data-act="ssi-sim" data-v="exam">${icon("quiz")}${tx("Examen surprise")}</button></div>
       </div>
       <div class="chips"><button type="button" class="btn${toile ? "" : " ghost"}" data-act="ssi-sim" data-v="v-syn">${tx("Schéma du SSI")}</button><button type="button" class="btn${toile ? " ghost" : ""}" data-act="ssi-sim" data-v="v-plan">${tx("Plan de l’étage")}</button>${toile ? `<button type="button" class="btn ghost" data-act="ssi-sim" data-v="z+" aria-label="${tx("Zoomer")}">+</button><button type="button" class="btn ghost" data-act="ssi-sim" data-v="z-" aria-label="${tx("Dézoomer")}">−</button><button type="button" class="btn ghost" data-act="ssi-sim" data-v="z0">${tx("Tout voir")}</button>` : ""}</div>
       ${toile ? `<p class="small tw-leg tw-c${twCat(c)}"><strong>${tx(twLegend(c))}</strong><br><span class="tw-sw on"></span>${tx(c.v ? "dans ce bâtiment" : "dans cette catégorie")} <span class="tw-sw off"></span>${tx(c.v ? "pas dans ce bâtiment" : "pas dans cette catégorie")} <span class="tw-sw opt"></span>${tx("selon le site")} <span class="tw-sw act"></span>${tx("signal en cours")}</p>
@@ -34079,10 +34142,37 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     if (VX.ttsOk && store.get("ssim-voix", true)) { try { VX.speak(txt.replace(/§/g, "paragraphe"), { onEnd: go }); return; } catch (e) { /* voix indisponible */ } }
     if (SIM.play && !ask) SIM.tm = setTimeout(go, 6500);
   }
+  /* ---------- Progression du mode « Jouer » : gardée à chaque étape, reprise depuis l'accueil ; scores et examens enregistrés ---------- */
+  const examTemps = () => { const x = SIM.exam; return x ? x.acc + (x.since ? Date.now() - x.since : 0) : 0; };
+  const mmss = (ms) => { const t = Math.round(ms / 1000), m = Math.floor(t / 60), s2 = t % 60; return (m ? m + " min " : "") + s2 + " s"; };
+  const simNote20 = (a, b) => (b ? Math.round((a / b) * 200) / 10 : 0);
+  function simGarder() {
+    if (SIM.mode !== "jeu" || SIM.i < 0 || !SIM.steps.length) return;
+    const last = SIM.i >= SIM.steps.length - 1;
+    if (!last) { store.set("ssim-prog", { ev: SIM.ev, mode: SIM.mode, i: SIM.i, n: SIM.steps.length, pick: SIM.pick, score: SIM.score, nq: SIM.nq, exam: SIM.exam ? { acc: examTemps() } : null, cfg: { type: SSF.type, cat: SSF.cat, som: SSF.som, v: SIM.v, cde: SIM.cde, inst: SIM.inst, tempo: SIM.tempo, man: SIM.man }, ts: Date.now() }); return; }
+    if (SIM.fini) return;
+    SIM.fini = true; store.set("ssim-prog", null);
+    if (!SIM.nq) return;
+    const sc = store.get("ssim-scores", {}) || {}, o = sc[SIM.ev] || {}, d = new Date().toISOString();
+    if (!o.best || SIM.score / SIM.nq >= o.best[0] / o.best[1]) o.best = [SIM.score, SIM.nq];
+    o.last = [SIM.score, SIM.nq]; o.d = d; sc[SIM.ev] = o; store.set("ssim-scores", sc);
+    if (SIM.exam) { const t = examTemps(); SIM.exam.fin = t; SIM.exam.since = null; const L = store.get("ssim-exams", []) || []; L.unshift({ ev: SIM.ev, s: SIM.score, n: SIM.nq, note: simNote20(SIM.score, SIM.nq), t, d }); store.set("ssim-exams", L.slice(0, 20)); }
+  }
+  document.addEventListener("visibilitychange", () => { const x = SIM.exam; if (!x || x.fin != null) return; if (document.hidden) { if (x.since) { x.acc += Date.now() - x.since; x.since = null; } } else if (!x.since && $("#ssim")) x.since = Date.now(); });
+  /* Examen surprise : un scénario tiré au hasard parmi ceux du bâtiment qui ont au moins deux questions, en mode « Jouer », chronométré, noté sur 20. */
+  function simExamen() {
+    const c = simCfg(), evs = SIMEV.filter((e) => simEvOk(e, c) && simSteps(c, e[0]).filter((x) => x.q).length >= 2);
+    if (!evs.length) { toast("Pas de scénario avec questions pour ce bâtiment."); return; }
+    const e = evs[Math.floor(Math.random() * evs.length)][0];
+    SIM.mode = "jeu"; SIM.ev = SIM.want = e; const se = $("#ssim-ev"); if (se) se.value = e;
+    simAct("go"); SIM.exam = { acc: 0, since: Date.now(), fin: null }; SIM.play = false; clearTimeout(SIM.tm); try { VX.stop(); } catch (x) { /* voix */ }
+    simDraw(); simSay(); simGarder();
+  }
   function simAct(v, auto) {
     if (auto && (!$("#ssim") || !SIM.play)) { SIM.play = false; return; }
     if (v === "dire") { const i = $("#ssim-dire"); simDire(i ? i.value : ""); return; }
-    if (v === "go") { const e = $("#ssim-ev"); if (e && e.value && e.value !== SIM.ev && SIMEV.some((x) => x[0] === e.value && simEvOk(x, simCfg()))) SIM.ev = SIM.want = e.value; SIM.steps = simSteps(simCfg(), SIM.ev); SIM.run = SIM.ev; SIM.i = 0; SIM.pick = null; SIM.score = 0; SIM.nq = 0; SIM.el = ""; SIM.play = true; }
+    if (v === "exam") { simExamen(); return; }
+    if (v === "go") { SIM.exam = null; SIM.fini = false; const e = $("#ssim-ev"); if (e && e.value && e.value !== SIM.ev && SIMEV.some((x) => x[0] === e.value && simEvOk(x, simCfg()))) SIM.ev = SIM.want = e.value; SIM.steps = simSteps(simCfg(), SIM.ev); SIM.run = SIM.ev; SIM.i = 0; SIM.pick = null; SIM.score = 0; SIM.nq = 0; SIM.el = ""; SIM.play = true; }
     else if (v === "next") { if (!auto && SIM.mode === "voir") SIM.play = false; if (SIM.i < SIM.steps.length - 1) { SIM.i++; SIM.pick = null; } }
     else if (v === "prev") { SIM.play = false; if (SIM.i > 0) { SIM.i--; SIM.pick = -1; } }
     else if (v === "auto") { SIM.play = !SIM.play; if (!SIM.play) { clearTimeout(SIM.tm); VX.stop(); } }
@@ -34091,9 +34181,9 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     else if (v === "z0") { twGo(twAll(), 420); return; }
     else if (/^tw[123]$/.test(v)) { SIM.tw = +v.slice(2); store.set("ssi-plan", SIM.tw); TW.s = 0; TW.key = ""; simDraw(); return; }
     else if (v === "mots-simple" || v === "mots-termes" || v === "mots-metier") { SIM.mots = v.slice(5); store.set("ssi-mots", SIM.mots); SIM.el = ""; TW.s = 0; TW.key = ""; simDraw(); return; }
-    else if (v === "m-voir" || v === "m-jeu") { SIM.mode = v.slice(2); SIM.i = -1; SIM.play = false; clearTimeout(SIM.tm); VX.stop(); }
+    else if (v === "m-voir" || v === "m-jeu") { SIM.mode = v.slice(2); SIM.exam = null; SIM.i = -1; SIM.play = false; clearTimeout(SIM.tm); VX.stop(); }
     else if (v.startsWith("rep")) { SIM.pick = +v.slice(3); SIM.nq++; if (SIM.pick === 0) SIM.score++; }
-    simDraw();
+    simDraw(); simGarder();
     if (v === "auto" && !SIM.play) return;
     if (SIM.i >= 0 && v !== "m-voir" && v !== "m-jeu") simSay();
   }
@@ -34107,11 +34197,11 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     if (v && +v.value !== SIM.v) { SIM.v = +v.value; ch = true; }
     if (d && d.value !== SIM.cde) { SIM.cde = d.value; ch = true; }
     if (ch) { simReset(); ssiReqDraw(); simDraw(); return; }
-    if (e && e.value !== SIM.ev) { SIM.ev = SIM.want = e.value; SIM.steps = []; SIM.i = -1; SIM.play = false; clearTimeout(SIM.tm); try { VX.stop(); } catch (x) { /* voix */ } simDraw(); }
+    if (e && e.value !== SIM.ev) { SIM.ev = SIM.want = e.value; SIM.exam = null; SIM.steps = []; SIM.i = -1; SIM.play = false; clearTimeout(SIM.tm); try { VX.stop(); } catch (x) { /* voix */ } simDraw(); }
   }
   /* ---------- Simulateur à la voix : on dit (ou on écrit) ce qui arrive, l'appli lance le bon scénario ou la bonne commande ---------- */
   const SIM_GR = [
-    ["Feu", ["feu-auto", "feu-dm", "ronde-feu", "appel-feu", "tempo-fin", "nuit", "report", "feu-coupure", "sprink", "desenf", "porte", "porte-dm", "clapet"]],
+    ["Feu", ["igh", "feu-auto", "feu-dm", "ronde-feu", "appel-feu", "tempo-fin", "nuit", "report", "feu-coupure", "sprink", "desenf", "porte", "porte-dm", "clapet"]],
     ["Fausses alarmes et pannes", ["fausse", "dm-erreur", "odeur", "derang", "derang-dm", "secteur", "aes-defaut", "hs-travaux"]],
     ["Évacuation et secours", ["alerte", "accueil", "pmr", "exercice", "issue"]],
     ["Après le feu et entretien", ["remise", "essai"]],
@@ -34219,6 +34309,14 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     else if (curTok !== "o-ssi") simReset(); /* on rouvre la section : aucun exercice d'avant ne reste affiché à moitié */
     SSF.job = BAT.fi.job;
     const goSsi = ssiGoPrep();
+    if (SIM_REP) {
+      const r = SIM_REP, g = r.cfg || {}; SIM_REP = null;
+      Object.assign(SSF, { type: g.type || "", cat: g.cat || "", som: !!g.som });
+      Object.assign(SIM, { v: g.v || 0, cde: g.cde || "C", inst: g.inst || "", tempo: g.tempo || "avec", man: g.man || "A", mode: "jeu", play: false, fini: false });
+      SIM.ev = SIM.want = r.ev; SIM.steps = simSteps(simCfg(), r.ev); SIM.i = Math.max(0, Math.min(r.i, SIM.steps.length - 1));
+      SIM.pick = r.pick == null ? null : r.pick; SIM.score = r.score || 0; SIM.nq = r.nq || 0;
+      SIM.exam = r.exam ? { acc: r.exam.acc || 0, since: Date.now(), fin: null } : null; SIM_SCROLL = true;
+    } else if (SIM_GO_EV) { SIM.ev = SIM.want = SIM_GO_EV; }
     const f = SSF;
     const cours = SSI_COURS.map(([t, ids]) => { const ok = ids.filter((id) => FI[id]); return ok.length ? `<div class="sec"><h3 class="lbl b">${tx(t)}</h3><div class="links">${ok.map(linkCard).join("")}</div></div>` : ""; }).join("");
     const html = `${toolHead("o-ssi")}
@@ -34250,7 +34348,9 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
       if (ch) { SSI_BAK = null; SIM.v = 0; SIM.inst = ""; SIM.tempo = "avec"; simReset(); ssiReqDraw(); simDraw(); ssiDraw(); return; }
       simSel();
     };
-    return { html, title: TL["o-ssi"].t, tab: "outils", back: "outils", update, after: () => { TW.key = ""; twBind(); synScroll(); const di = $("#ssim-dire"); if (di) di.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); simDire(di.value); } }); if (goSsi) setTimeout(() => ssiGoShow(goSsi), 60); } };
+    return { html, title: TL["o-ssi"].t, tab: "outils", back: "outils", update, after: () => { TW.key = ""; twBind(); synScroll();
+      if (SIM_GO_EV) { const ev = SIM_GO_EV; SIM_GO_EV = null; const e = SIMEV.find((x) => x[0] === ev); if (e && simEvOk(e, simCfg())) { const se = $("#ssim-ev"); if (se) se.value = ev; simAct("go"); SIM_SCROLL = true; } else if (e) toast("Ce scénario n’existe pas pour le bâtiment choisi : " + (SIM_POUR[e[2]] || "il demande un autre équipement") + "."); }
+      if (SIM_SCROLL) { SIM_SCROLL = false; setTimeout(() => { const w = $("#tw-wrap") || $("#ssim-svg"), hd = $("header.top"); if (w) window.scrollTo({ top: Math.max(0, w.getBoundingClientRect().top + window.scrollY - (hd ? hd.getBoundingClientRect().bottom : 0) - 8), behavior: "instant" }); }, 80); } const di = $("#ssim-dire"); if (di) di.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); simDire(di.value); } }); if (goSsi) setTimeout(() => ssiGoShow(goSsi), 60); } };
   }
   function toolBatiment() {
     const html = `${toolHead("o-batiment")}
@@ -34453,6 +34553,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     qEC().forEach((q) => { if (q && q.qs && !q.done) L.push({ ty: "q", key: qECkey(q), ts: q.ts || 0, titre: `${q.label} · question ${Math.min(q.i + 1, q.qs.length)} sur ${q.qs.length}` }); });
     if (jP) jEC().filter((r) => r.pid === jP.id && JCAT[r.cat] && r.qs).forEach((r) => L.push({ ty: "j", key: jECkey(r), ts: r.ts || 0, titre: `Jeu : ${JCAT[r.cat].t} · étape ${r.k + 1} · question ${Math.min(r.i + 1, r.qs.length)} sur ${r.qs.length}` }));
     Object.keys(apS).forEach((k) => { const Lc = apFind(k); const x = Lc && apEnCours(Lc); if (x) L.push({ ty: "a", key: k, ts: x.ts || 0, titre: `Apprentissage : ${Lc.titre} · mise en situation ${x.i + 1} sur ${Lc.situations.length}` }); });
+    { const sp = store.get("ssim-prog", null); if (sp && sp.ev && simEvNom(sp.ev)) L.push({ ty: "s", key: "ssim", ts: sp.ts || 0, titre: `${sp.exam ? "Examen surprise SSI" : "Simulateur SSI"} : ${simEvNom(sp.ev)} · étape ${sp.i + 1} sur ${sp.n}` }); }
     { const b0 = jBattleSauve(); if (b0) L.push({ ty: "b", key: "battle", ts: b0.ts || 0, titre: `Battle : ${b0.BT.players.map((x) => x.name).join(", ")} · tour ${Math.min(b0.BT.t + 1, b0.BT.qs.length)} sur ${b0.BT.qs.length}` }); }
     return L.sort((a, b) => b.ts - a.ts);
   }
@@ -34462,6 +34563,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     else if (ty === "j") { const r0 = jEC().find((x) => jECkey(x) === key); if (r0 && jP && r0.pid === jP.id) { J.run = r0; J.cat = r0.cat; J.mode = r0.mode; J.view = "play"; aller("jeu"); return; } }
     else if (ty === "a") { const Lc = apFind(key); if (Lc) { aller(`appr-${Lc.rid}~${Lc.lid}`); const z = $("#app .quiz"); if (z) setTimeout(() => z.scrollIntoView({ block: "start" }), 60); return; } }
     else if (ty === "b") { if (jBattleReprendre()) { aller("jeu"); return; } }
+    else if (ty === "s") { const sp = store.get("ssim-prog", null); if (sp && sp.ev) { SIM_REP = sp; aller("o-ssi"); return; } }
     toast("Ce test n’est plus disponible."); rerender();
   }
 
@@ -34598,6 +34700,12 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
       q = String(q || "").trim(); const st = $("#qp-st");
       if (!q) { st.textContent = "Écris ou dis ta question."; return; }
       if (/^(on )?(reprend|reprends|reprendre|continue|continuer|continuons)\b|^reprise\b|^c est reparti/.test(norm(q))) { reprendre(); return; }
+      /* « Lance le scénario coupure de courant », « simule un clapet bloqué », « examen surprise » : le simulateur SSI s'ouvre et démarre. */
+      if (/\b(lance|lancer|lances|simule|simuler|simulation|scenario|scenarios|simulateur|entraine moi|entrainer|examen surprise)\b/.test(norm(q))) {
+        if (/examen surprise/.test(norm(q))) { fermer(); SIM_GO_EV = null; navTo("o-ssi"); setTimeout(() => simExamen(), 150); dit("Examen surprise : je tire un scénario au hasard."); return; }
+        const m = simComprendre(q);
+        if (m) { fermer(); SIM_GO_EV = m.e[0]; navTo("o-ssi"); dit(m.ok ? "Je lance le scénario : " + m.e[1] + "." : "Ce scénario n’existe pas pour le bâtiment choisi."); return; }
+      }
       CPN.humeur("reflechit");
       if (surBat()) { let ok = false; try { ok = batRepondre(q); } catch (e) { ok = false; } if (ok) { st.textContent = ""; hist = []; return; } }
       const s = lire(), e = s ? enCours(s.t) : enCours(curTok || current());
