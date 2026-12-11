@@ -1,3 +1,7 @@
+- Recherche réparée : tous les résultats s’affichent de nouveau à la suite, du plus pertinent au moins pertinent (plus rien de caché sous « Voir les autres »)
+- « portes chaudes » au pluriel trouve maintenant les pages sur la porte chaude (avant, l’appli comprenait « points chauds ») ; les pages qui contiennent l’expression exacte passent en premier
+- En ouvrant un résultat, l’appli va directement au passage qui contient les mots cherchés, même s’il était replié
+- Accueil et Recherche : un seul champ pour chercher ou décrire ce qui se passe, puis deux boutons : « Chercher » ou « Que faire ? » (ouvre la bonne conduite à tenir)
 - Nouvelle « version simple » de l’interface, par défaut : barre du bas Accueil, Apprendre, Urgence, S’entraîner, Mon poste ; un bouton « Menu » en haut regroupe le niveau, la voix, la taille du texte, la confidentialité, les réglages et les pages de référence
 - Accueil plus court : recherche avec micro, « Décrire la situation », les 4 numéros, 6 situations, reprise du test en cours, 4 grandes entrées
 - Urgence : les numéros et les situations d’abord ; tous les autres numéros et « Mes numéros du site » repliés en dessous
