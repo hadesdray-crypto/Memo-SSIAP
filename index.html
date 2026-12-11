@@ -1702,7 +1702,7 @@ const MEMO_PWA = true;
 const D = {
   meta: {
     nom: "Mémo SSIAP",
-    version: "2.8.3",
+    version: "2.8.4",
     verifie: "5 novembre 2026",
     verifieCourt: "05/11/2026",
     /* Statut de l’appli : "soutien" (outil de révision non officiel). Si une reconnaissance officielle est obtenue un jour,
@@ -12315,6 +12315,13 @@ Object.assign(D.sources, {
   pb_din_en311: { t: "Projet DIN EN 3-11 (version allemande de l’EN 3-11:2026) : domaine d’application", o: "DIN (organisme de normalisation allemand)", u: "https://www.din.de/en/getting-involved/standards-committees/fnfw/projects/wdc-proj:din21:386848338", k: "reference" },
   pb_genorma_en311: { t: "EN 3-11:2026 : statut et domaine d’application (publiée par le CEN le 14 octobre 2026)", o: "Genorma (catalogue de normes)", u: "https://genorma.com/en/standards/en-3-11-2026", k: "secondaire" },
   pb_certifico_en311: { t: "EN 3-11:2026 – Portable fire extinguishers / lithium-ion battery", o: "Certifico (synthèse d’un tiers)", u: "https://certifico.com/normazione/news-normazione/en-3-11-2026-portable-fire-extinguishers-lithium-ion-battery", k: "secondaire" },
+  pc_oise: { t: "Plaquette d’information sur le risque d’incendie domestique : conduite à tenir face à un feu d’immeuble", o: "Préfecture de l’Oise", u: "https://oise.gouv.fr/contenu/telechargement/69193/419709/file/Plaquette%20d'information%20sur%20le%20risque%20d'incendie%20domestique.pdf", k: "officiel" },
+  pc_bspp: { t: "Affiche « Face à l’incendie » : fermez la porte, n’ouvrez pas la porte, signalez-vous à la fenêtre", o: "Brigade de sapeurs-pompiers de Paris (diffusée par la Ville de Paris)", u: "https://cdn.paris.fr/paris/2022/07/05/6421a2be20b2b97aee3a466e484506ec.pdf", k: "officiel" },
+  pc_paris: { t: "Prévention des incendies : avoir les bons réflexes", o: "Ville de Paris", u: "https://www.paris.fr/pages/prevention-des-incendies-2530", k: "officiel" },
+  pc_indre: { t: "Risque d’incendie : à la maison, un réflexe en plus", o: "Préfecture d’Indre-et-Loire", u: "https://www.indre-et-loire.gouv.fr/contenu/telechargement/2269/10860/file/incendie.pdf", k: "officiel" },
+  pc_fnspf: { t: "Sauvez des vies : l’incendie domestique", o: "Fédération nationale des sapeurs-pompiers de France (pompiers.fr)", u: "https://www.pompiers.fr/sites/default/files/publications/file/sqv_incendiedom.pdf", k: "reference" },
+  pc_policebe: { t: "Bâtiment envahi de fumées : évacuer ou se confiner ?", o: "Police fédérale belge", u: "https://www.police.be/5337/node/20553", k: "secondaire" },
+  pc_tuasaude: { t: "Inhalation de fumée d’incendie : que faire et comment se protéger ?", o: "Tua Saúde (site d’information santé)", u: "https://www.tuasaude.com/fr/intoxication-fumee/", k: "secondaire" },
   pb_inrs6054: { t: "Les extincteurs d’incendie portatifs, mobiles et fixes, ED 6054 (octobre 2023)", o: "INRS", u: "https://www.inrs.fr/dms/inrs/CataloguePapier/ED/TI-ED-6054/ed6054.pdf", k: "reference" },
   pb_ct4227_29: { t: "Code du travail, article R4227-29 (extincteurs : nombre et entretien)", o: "Ministère du Travail (code.travail.gouv.fr)", u: "https://code.travail.gouv.fr/code-du-travail/r4227-29", k: "officiel" },
   pb_afnor_en37: { t: "NF EN 3-7+A1 : extincteurs d’incendie portatifs, caractéristiques, performances et méthodes d’essai (fiche du catalogue, norme payante)", o: "AFNOR", u: "https://www.boutique.afnor.org/fr-fr/norme/nf-en-37-a1/extincteurs-dincendie-portatifs-partie-7-caracteristiques/fa155699/30644", k: "reference" },
@@ -12927,6 +12934,39 @@ D.fiches.push(
   ],
   retenir: ["Le type d’extincteur se choisit selon la classe du feu.", "Pression auxiliaire = il faut percuter la cartouche.", "NF EN 3-7 : norme des portatifs ; marque NF : présomption de conformité.", "Tout extincteur utilisé, même un peu, est à recharger."],
   src: ["pb_inrs6054", "pb_afnor_en37", "pb_inserm", "pb_eps_moyens"],
+},
+{
+  id: "porte-chaude", r: "feu", titre: "Porte chaude : préconisations et gestes à tenir", niv: ["1", "2", "3", "APS"],
+  mc: "porte chaude portes chaudes porte brulante fumee sous la porte ne pas ouvrir la porte calfeutrer linge mouille tissu mouille mouiller la porte arroser la porte se confiner confinement rester chez soi signaler fenetre dos de la main toucher la porte preconisation consigne pompiers bspp",
+  clair: "Aucune loi ne dit quoi faire devant une porte chaude. Ce sont des préconisations des pompiers et des préfectures : ne pas ouvrir, boucher le bas de la porte avec des linges mouillés, mouiller la porte, appeler les secours et se montrer à la fenêtre.",
+  b: [
+    { t: "warn", x: "**Ce ne sont pas des textes de loi.** Ni le règlement de sécurité des établissements recevant du public, ni le Code du travail ne fixent ces gestes. Ce sont des **préconisations officielles** de la sécurité civile et des sapeurs-pompiers, données ici avec leur source." },
+    { t: "h", x: "Les préconisations et leurs sources" },
+    { t: "tab", h: ["Geste", "Pourquoi", "Sources"], r: [
+      ["**Ne pas ouvrir** une porte chaude, surtout si de la fumée passe autour", "Fermée, elle freine la fumée, la chaleur et le feu", "Préfecture de l’Oise ; Brigade de sapeurs-pompiers de Paris"],
+      ["**Boucher le bas et le tour de la porte** avec des tissus épais ou des linges mouillés", "Arrêter la fumée qui passe par les jours", "Préfecture de l’Oise ; Ville de Paris ; Préfecture d’Indre-et-Loire ; Police fédérale belge"],
+      ["**Mouiller abondamment la porte**", "Elle résiste plus longtemps", "Préfecture de l’Oise"],
+      ["**Ne pas fuir dans la fumée** : rester à l’abri derrière la porte fermée", "La fumée tue avant les flammes", "Brigade de sapeurs-pompiers de Paris ; Fédération des sapeurs-pompiers ; Préfecture de l’Oise"],
+      ["**Appeler le 18 ou le 112**", "Les pompiers sont équipés pour venir vous chercher", "Préfecture d’Indre-et-Loire ; Fédération des sapeurs-pompiers"],
+      ["**Se signaler à la fenêtre**, et donner sa position au téléphone", "Les secours vous voient dès leur arrivée", "Brigade de sapeurs-pompiers de Paris ; Préfecture d’Indre-et-Loire ; Fédération des sapeurs-pompiers"],
+      ["**Se baisser** et mettre un mouchoir mouillé devant le nez et la bouche s’il y a de la fumée", "L’air respirable reste en bas", "Brigade de sapeurs-pompiers de Paris ; Ville de Paris"],
+      ["**Jamais l’ascenseur**", "Il peut se bloquer entre deux étages", "Préfecture de l’Oise ; Brigade de sapeurs-pompiers de Paris"],
+    ] },
+    { t: "h", x: "Les gestes, dans l’ordre" },
+    { t: "ol", x: [
+      "Avant d’ouvrir une porte, regardez si de la fumée passe autour et si la porte est chaude.",
+      "Si elle est chaude ou si de la fumée passe : **ne l’ouvrez pas**.",
+      "Bouchez le bas et le tour de la porte avec des tissus épais ou des linges mouillés.",
+      "Mouillez abondamment la porte.",
+      "Appelez le 18 ou le 112, dites où vous êtes (adresse, étage, pièce).",
+      "Restez près du sol s’il y a de la fumée, et montrez-vous à la fenêtre en attendant les pompiers.",
+    ] },
+    { t: "info", x: "**Toucher la porte avec le dos de la main** pour sentir si elle est chaude : ce geste est souvent enseigné, mais aucune source officielle consultée ne le décrit (à vérifier : une seule source, un site d’information santé)." },
+    { t: "ok", x: "**Pour l’agent sur son site :** ces préconisations visent d’abord les occupants, chez eux. Sur un site, les **consignes de sécurité affichées** et la procédure de l’établissement passent en premier." },
+    { t: "links", x: ["fumees", "propagation", "triangle-du-feu", "l1-023-conduite-local-enfume"] },
+  ],
+  retenir: ["Pas une loi : des préconisations des pompiers et des préfectures.", "Porte chaude ou fumée autour : on n’ouvre pas.", "Linges mouillés en bas, porte mouillée.", "18 ou 112, puis se montrer à la fenêtre."],
+  src: ["pc_oise", "pc_bspp", "pc_paris", "pc_indre", "pc_fnspf", "pc_policebe", "pc_tuasaude"],
 },
 {
   id: "pb-extincteurs-nouveautes-2026", r: "extinction", titre: "Extincteurs : ce qui change (mousses PFAS, classe de feu L, NF EN 3-11)", niv: ["1", "2", "3", "APS"],
@@ -25966,7 +26006,7 @@ function VOIX(h) {
     unsupported: "La dictée n’est pas disponible dans ce navigateur. Touchez la zone de texte puis le micro du clavier.",
     "no-speech": "Je n’ai rien entendu. Touchez le micro et parlez normalement.",
     "nat-offline": "Sans internet, la dictée a besoin du français hors connexion sur le téléphone : dans les réglages du téléphone, cherchez « reconnaissance vocale hors connexion » (ou « saisie vocale ») et téléchargez le français. En attendant, utilisez le micro du clavier ou tapez le texte.",
-    prive: "Le micro ou la connexion est désactivé. Touchez l’icône de connexion en haut de l’écran pour l’autoriser, ou tapez le texte.",
+    prive: "Le micro ou la connexion est désactivé : autorisez-les dans la fenêtre « Confidentialité » (Menu, Confidentialité), ou tapez le texte.",
     start: "La dictée n’a pas pu démarrer. Réessayez, ou utilisez le micro du clavier.",
   };
   const sttMsg = (c) => STT_MSG[c] || STT_MSG.start;
@@ -26069,12 +26109,12 @@ function VOIX(h) {
   /* Bouton micro générique : dicte dans le champ visé (data-target) */
   let micBtn = null;
   function toggleMic(btn) {
-    const target = $(btn.dataset.target || "");
+    const target = (btn.dataset.target ? $(btn.dataset.target) : null);
     if (micBtn && micBtn === btn && mic) { stopMic(); return; }
     if (!target) return;
-    if (!sttOk) { const st = $(btn.dataset.status || ""); if (st) st.textContent = sttMsg("unsupported"); else toast(sttMsg("unsupported")); target.focus(); return; }
+    if (!sttOk) { const st = (btn.dataset.status ? $(btn.dataset.status) : null); if (st) st.textContent = sttMsg("unsupported"); else toast(sttMsg("unsupported")); target.focus(); return; }
     const base = target.value.trim();
-    const st = $(btn.dataset.status || "");
+    const st = (btn.dataset.status ? $(btn.dataset.status) : null);
     micBtn = btn;
     const setUI = (on) => {
       btn.setAttribute("aria-pressed", on ? "true" : "false");
@@ -32181,7 +32221,7 @@ function jChar(o = {}) {
       case "jx-mode": J.mode = b.dataset.v; rerender(); return true;
       case "jx-say": jSayNow(); return true;
       case "jx-listen": jListen(); return true;
-      case "jx-auto": jP.vocal = jP.vocal === false; jSave(); if (jP.vocal === false && VX) VX.stop(); J.said = null; rerender(); return true;
+      case "jx-auto": if (!jP) { if (VX) VX.stop(); toast("Choisissez d’abord votre pseudo : le réglage de lecture est gardé dans votre profil de joueur."); return true; } jP.vocal = jP.vocal === false; jSave(); if (jP.vocal === false && VX) VX.stop(); J.said = null; rerender(); return true;
       case "jx-me": { const w = $(".jx-w"); if (w && w._goMe) w._goMe(true); return true; }
       case "jx-snd": jP.snd = jP.snd === false; jSave(); rerender(); return true;
       case "jx-stage": jSfx("tap"); jStart(b.dataset.c || J.cat || (r && r.cat), r ? r.mode : J.mode, +b.dataset.k); jGo(); return true;
@@ -35866,7 +35906,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
       case "sig-stop": store.set("envoi-auto", false); rerender(); toast("Envoi automatique désactivé : l’appli vous demandera chaque fois."); break;
       case "priv": privOuvrir(); break;
       case "priv-close": $("#priv").hidden = true; break;
-      case "priv-oui": { if (b.dataset.t === "micro") { PRIV.set("micro", true); PRIV.set("reseau", true); toast("Micro autorisé. Touchez de nouveau le bouton de dictée."); } else PRIV.set("reseau", true); $("#priv").hidden = true; privApresAutorisation(); break; }
+      case "priv-oui": { if (PRIV.get().total) PRIV.total(false); if (b.dataset.t === "micro") { PRIV.set("micro", true); PRIV.set("reseau", true); toast("Micro autorisé. Touchez de nouveau le bouton de dictée."); } else PRIV.set("reseau", true); $("#priv").hidden = true; privApresAutorisation(); break; }
       case "priv-non": { PRIV.set(b.dataset.t === "micro" ? "micro" : "reseau", false); $("#priv").hidden = true; toast(b.dataset.t === "micro" ? "Micro refusé." : "Vous restez hors connexion."); break; }
       case "maj-go": majLancer(); break;
       case "maj-redem": majRedemarrer(); break;
@@ -36444,6 +36484,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
       <p class="signal-mini">Vous pouvez changer d’avis à tout moment avec l’icône en haut de l’écran.</p>
       <div class="signal-b"><button type="button" class="btn" data-act="priv-oui" data-t="reseau">Autoriser</button><button type="button" class="btn ghost" data-act="priv-non" data-t="reseau">Rester hors connexion</button></div>`);
     else privBoite(`<h2 id="priv-t">Autoriser le micro pour dicter ?</h2>
+      ${PRIV.get().total ? "<p><strong>Le mode hors connexion total est activé.</strong> « Autoriser » le coupe et autorise le micro et internet pour la dictée.</p>" : ""}
       <p>Le micro n’écoute que quand vous touchez le bouton de dictée. La dictée de votre téléphone utilise aussi internet : j’autorise les deux.</p>
       <p class="signal-mini">Rien n’est enregistré par l’appli. Changement possible à tout moment avec l’icône en haut.</p>
       <div class="signal-b"><button type="button" class="btn" data-act="priv-oui" data-t="micro">Autoriser</button><button type="button" class="btn ghost" data-act="priv-non" data-t="micro">Non merci</button></div>`);
@@ -36451,7 +36492,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
   function privDemarrer() {
     PRIV.sur(privBouton); privBouton();
     PRIV.sur(() => { if (!PRIV.microOk() && VX && VX.stopMic) VX.stopMic(); });
-    PRIV.hook = (t) => { const s = PRIV.get(); if (t === "micro") { if (s.total) { privOuvrir(); toast("Le mode hors connexion total est activé."); } else if (s.micro !== true || s.reseau !== true) privQuestion("micro"); } };
+    PRIV.hook = (t) => { const s = PRIV.get(); if (t === "micro") { if (s.total || s.micro !== true || s.reseau !== true) privQuestion("micro"); } };
     const debut = Date.now(); let rappele = false;
     setInterval(() => {
       const s = PRIV.get();

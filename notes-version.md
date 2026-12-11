@@ -1,3 +1,8 @@
+- Nouvelle fiche « Porte chaude » : toutes les préconisations des pompiers et des préfectures, avec leurs sources, et les gestes dans l'ordre (ce n'est pas une loi, c'est indiqué clairement)
+- Dictée réparée : le micro de la barre de recherche (accueil et recherche) ne réagissait plus depuis la dernière version
+- Dictée : si le mode hors connexion total est activé, un seul bouton « Autoriser » le coupe et active le micro
+- Jeu : le bouton de lecture automatique ne plante plus quand aucun joueur n'est encore créé
+- Vérification complète : 903 pages ouvertes, 3 600 boutons touchés au hasard (interface simple et technicien), sans aucune erreur
 - Les vidéos sortent en premier dans la recherche quand elles parlent de ce qui est cherché (ex. « portes chaudes » propose d’abord la vidéo du triangle du feu, qui montre la porte chaude ou froide) ; en touchant le résultat, l’appli descend directement sur la vidéo
 - Le robot montre la vidéo en premier quand elle répond à la question (ex. « comment ouvrir une porte chaude »)
 - Le robot ne répond plus à côté : pour une question sur les textes de loi, obligations ou préconisations, il cherche dans les textes officiels enregistrés et dit clairement s’il n’y a rien ; s’il n’est pas sûr, il le dit, propose de préciser la question ou de chercher sur internet (Légifrance)
