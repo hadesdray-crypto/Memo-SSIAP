@@ -1,3 +1,6 @@
+- Les vidéos sortent en premier dans la recherche quand elles parlent de ce qui est cherché (ex. « portes chaudes » propose d’abord la vidéo du triangle du feu, qui montre la porte chaude ou froide) ; en touchant le résultat, l’appli descend directement sur la vidéo
+- Le robot montre la vidéo en premier quand elle répond à la question (ex. « comment ouvrir une porte chaude »)
+- Le robot ne répond plus à côté : pour une question sur les textes de loi, obligations ou préconisations, il cherche dans les textes officiels enregistrés et dit clairement s’il n’y a rien ; s’il n’est pas sûr, il le dit, propose de préciser la question ou de chercher sur internet (Légifrance)
 - Nouvelle fiche « Extincteurs : ce qui change » : fin des mousses avec PFAS (règlement européen 2025/1988 : vente des portatifs arrêtée le 23 octobre 2026, mousses résistantes aux alcools le 23 avril 2027, utilisation finie le 31 décembre 2030)
 - Nouvelle classe de feu L (batteries lithium-ion, norme ISO 3941:2026) : ce qu'elle veut dire, et pourquoi aucun extincteur « classe L » n'existe
 - Nouvelle norme NF EN 3-11 : extincteurs portatifs testés sur les petites batteries lithium-ion

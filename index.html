@@ -1702,7 +1702,7 @@ const MEMO_PWA = true;
 const D = {
   meta: {
     nom: "Mémo SSIAP",
-    version: "2.8.2",
+    version: "2.8.3",
     verifie: "5 novembre 2026",
     verifieCourt: "05/11/2026",
     /* Statut de l’appli : "soutien" (outil de révision non officiel). Si une reconnaissance officielle est obtenue un jour,
@@ -24257,6 +24257,7 @@ const IC = {
   photo: '<path d="M4 8.6A1.6 1.6 0 0 1 5.6 7h2.3l1.6-2.3h5L16.1 7h2.3A1.6 1.6 0 0 1 20 8.6v8.8a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 17.4Z"/><circle cx="12" cy="12.6" r="3.4"/>',
   etincelle: '<path d="M11 3.5c.7 4.4 2.5 6.2 6.9 6.9-4.4.7-6.2 2.5-6.9 6.9-.7-4.4-2.5-6.2-6.9-6.9 4.4-.7 6.2-2.5 6.9-6.9Z"/><path d="M18.5 15.2c.3 1.7 1 2.4 2.7 2.7-1.7.3-2.4 1-2.7 2.7-.3-1.7-1-2.4-2.7-2.7 1.7-.3 2.4-1 2.7-2.7Z"/>',
 };
+IC.video = '<rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor"/>';
 function icon(name, cls = "") {
   return `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IC[name] || IC.info}</svg>`;
 }
@@ -29610,6 +29611,9 @@ const APP = (() => {
     TOOLS.forEach((t) => add({ kind: "Outil", w: 1.1, ic: t.ic, href: t.id, title: t.t, mc: t.mc, body: t.d }));
     LIEUX_T.forEach((l) => add({ kind: "Mon lieu de travail", w: 1.2, ic: "immeuble", href: "lieu-" + l.id, title: l.n, mc: l.al, body: "Type " + l.ty.join(" et ") + ". " + (l.cl || "") }));
     D.glossaire.forEach((g) => add({ kind: "Sigle ou matériel", w: 1.05, ic: "glossaire", href: "f-" + g.f, title: g.s + " : " + g.n, mc: g.s, body: plain(g.d) }));
+    /* Les vidéos sont des résultats à part entière : on les propose en premier quand elles parlent de ce qui est cherché */
+    const vus = new Set();
+    D.fiches.forEach((f) => f.b.forEach((b) => { if (b.t !== "video" || !b.src || vus.has(b.src)) return; vus.add(b.src); const cap = plain(b.cap || ""); const tit = cap.replace(/^Vidéo\s*(\([^)]*\))?\s*:\s*/i, "").split(/\.\s/)[0]; add({ kind: "Vidéo", w: 1, ic: "video", href: "f-" + f.id, vid: b.src, poster: b.poster || "", title: "Vidéo : " + tit, mc: "video film regarder " + (f.mc || ""), body: cap + " · Dans la fiche : " + f.titre }); }));
     D.numeros.forEach((n) => add({ kind: "Numéro d’urgence", w: 1.15, ic: "telephone", href: "tel:" + n.tel, title: n.n + " : " + n.l, mc: n.n.replace(/ /g, "") + " appeler telephone numero urgence", body: n.d }));
     return docs;
   }
@@ -29692,6 +29696,14 @@ const APP = (() => {
     if (!res.length) { const sans = actifs.filter((i) => toks[i].length > 1); if (sans.length && sans.length < actifs.length) { res = scored("and", sans); approx = true; } }
     if (!res.length && actifs.length > 1) { res = scored("or", actifs); approx = true; }
     if (!res.length && it) return search(q, { exact: true });
+    if (!approx) {
+      const paires = toks.slice(1).map((t, i) => " " + toks[i] + " " + t + " ").filter((x) => !/ \S /.test(x));
+      const vok = (d) => d.vid && toks.length > 1 && (paires.some((x) => tsn(d).includes(x)) || (phrS && (tsn(d).includes(phrS) || tnsn(d).includes(phrS))) || phr.some((p) => (" " + d.text + " ").includes(" " + p + " ")));
+      const vids = res.filter((r) => vok(r.d));
+      /* une vidéo qui montre l'expression cherchée (« porte chaude ») passe devant, même si la question contient d'autres mots */
+      INDEX.forEach((d) => { if (d.vid && !res.some((r) => r.d === d) && toks.length > 1 && paires.some((x) => tsn(d).includes(x))) vids.push({ d, sc: 0 }); });
+      if (vids.length) res = vids.concat(res.filter((r) => !vids.includes(r)));
+    }
     return { toks, res: res.slice(0, 40), approx, intent: it };
   }
 
@@ -29738,11 +29750,11 @@ const APP = (() => {
     const dymHTML = dym ? `<p class="small" aria-live="polite">Vous cherchiez peut-être : <button type="button" class="linklike" data-act="sugg" data-q="${esc(dym)}"><b>${tx(dym)}</b></button></p>` : "";
     const compris = intent ? `<p class="small" aria-live="polite">J’ai compris : <b>${tx(intent.parts.map((p) => p.aff).join(" + "))}</b>. <button type="button" class="linklike" data-act="q-exact" data-q="${esc(q)}">Chercher exactement «${NB}${tx(q)}${NB}»</button></p>` : "";
     if (!res.length) return `<p class="empty">Aucun résultat pour «${NB}${tx(q)}${NB}». Essayez un autre mot, un sigle (DAS, BAES, UP…) ou parcourez <a href="#rappel">Rappel</a> et <a href="#regles">Règles</a>.</p>${dymHTML}`;
-    const one = (d) => { const isTel = d.href.startsWith("tel:"); return `<a class="res" href="${isTel ? d.href : "#" + d.href}"${isTel ? "" : ' data-mark="1"'}><span class="k">${icon(d.ic)}${tx(d.kind)}</span><b>${hl(d.title, terms)}</b><span class="s">${hl(snippet(d, terms), terms)}</span></a>`; };
+    const one = (d) => { const isTel = d.href.startsWith("tel:"); return `<a class="res" href="${isTel ? d.href : "#" + d.href}"${isTel ? "" : ' data-mark="1"'}${d.vid ? ' data-vid="1"' : ""}><span class="k">${icon(d.ic)}${tx(d.kind)}</span><b>${hl(d.title, terms)}</b><span class="s">${hl(snippet(d, terms), terms)}</span></a>`; };
     return `${compris}${dymHTML}<p class="small muted" aria-live="polite">${res.length} résultat${res.length > 1 ? "s" : ""}${approx ? " approchants (tous les mots ne sont pas présents)" : ""}</p><div class="res-g">${res
       .map(({ d }) => {
         const isTel = d.href.startsWith("tel:");
-        return `<a class="res" href="${isTel ? d.href : "#" + d.href}"${isTel ? "" : ' data-mark="1"'}><span class="k">${icon(d.ic)}${tx(d.kind)}</span><b>${hl(d.title, terms)}</b><span class="s">${hl(snippet(d, terms), terms)}</span></a>`;
+        return `<a class="res" href="${isTel ? d.href : "#" + d.href}"${isTel ? "" : ' data-mark="1"'}${d.vid ? ' data-vid="1"' : ""}><span class="k">${icon(d.ic)}${tx(d.kind)}</span><b>${hl(d.title, terms)}</b><span class="s">${hl(snippet(d, terms), terms)}</span></a>`;
       })
       .join("")}</div>`;
   }
@@ -29798,7 +29810,7 @@ const APP = (() => {
   let RP = null, VX = null, IAX = null, PL = null, RD = null, PO = null;
   const PROC_RP = { "p-feu": "feu", "p-levee-doute": "alarme", "p-evacuer": "evacuation", "p-arret-cardiaque": "secours", "p-malaise": "secours", "p-etouffement": "secours", "p-hemorragie": "secours", "p-gaz": "gaz", "p-ascenseur": "ascenseur", "p-colis": "colis", "p-attaque": "autre", "p-coupure": "coupure", "p-conflit": "agression", "p-eau": "eau", "p-convulsions": "secours", "p-intrusion": "intrusion" };
   let myNums = store.get("mesnum", []);
-  let pendingMark = null, navForward = false, curTok = null, cur = null, deferredPrompt = null;
+  let pendingVid = false, pendingMark = null, navForward = false, curTok = null, cur = null, deferredPrompt = null;
   const scrolls = {}, stack = [];
   const main = () => $("#app");
 
@@ -34984,6 +34996,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
         else if (a === "avant") { const h = hist.pop(); if (h) montrer(h, false); }
         else if (a === "ouvrir") { const h = b.dataset.h; reduire(); if (h.startsWith("tel:")) location.href = h; else go(h); }
         else if (a === "dire") { const t = b.dataset.t || ""; $("#qp-q").value = t; demander(t); }
+        else if (a === "preciser") { const i = $("#qp-q"); if (i) { i.focus(); i.select(); } const st = $("#qp-st"); if (st) st.textContent = "Précise ta question : de quel matériel, de quelle situation ou de quel texte parles-tu ?"; dit("Précise ta question."); }
         else if (a === "b-app") appliquer();
         else if (a === "b-garder") garder();
         else if (a === "b-annuler") { PJ = null; afficher("", `<p>D’accord, rien n’a changé.</p>${puces()}`, ""); dit("D'accord, rien n'a changé."); }
@@ -35031,6 +35044,61 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
 
     /* ----- Comprendre la question et trouver la réponse ----- */
     const motsUtiles = (q) => norm(q).split(" ").filter((w) => w && !STOP.has(w) && !GEN.has(stem(w)));
+    /* ----- Questions sur la loi, les obligations, les préconisations : le robot cherche, juge et dit clairement ce qu'il a, et ce qu'il n'a pas ----- */
+    const LOI_W = new Set("texte loi article reglement reglementation regle obligation obligatoire oblige obliger preconisation preconise recommandation recommande etat officiel officielle decret arrete norme legal legale legislation droit code ministere prefecture juridique".split(" ").map(stem));
+    const SUJ_HORS = new Set("agent ssiap concernant concerne concerner existe exister ya quoi dit disent sujet parle parler avoir faut doit doivent quel quelle quels quelles prevu prevoit lien rapport".split(" ").map(stem));
+    const phrasesDe = (txt) => String(txt || "").replace(/\*\*|\[\[|\]\]/g, "").split(/(?<=[.!?;])\s+|\n+| · /).map((x) => x.trim()).filter((x) => x.length > 8);
+    const sNorm = (x) => " " + norm(x).split(" ").map(stem).filter((w) => w && !STOP.has(w)).join(" ") + " ";
+    const contient = (x, S) => { const t = sNorm(x); return S.ph && t.includes(S.ph) ? 2 : S.toks.every((w) => t.includes(" " + w)) ? 1 : 0; };
+    const webLien = (q, site) => site === "legifrance" ? "https://www.legifrance.gouv.fr/search/all?tab_selection=all&query=" + encodeURIComponent(q) : "https://www.google.com/search?q=" + encodeURIComponent(q);
+    const finIncertain = (sujet, legal) => `<div class="call call-info" role="note">${icon("info")}<div><p>${legal ? "Pour être sûr qu’aucun texte n’existe, il faut chercher dans les textes officiels à jour, sur Légifrance : une connexion internet est nécessaire." : "Pour aller plus loin, précise ta question, ou cherche sur internet (connexion nécessaire)."}</p>
+      <div class="chips"><button type="button" class="btn ghost" data-qp="preciser">${icon("texte")}Préciser ma question</button><a class="btn ghost" href="${esc(webLien(sujet + (legal ? "" : " sécurité incendie"), legal ? "legifrance" : "web"))}" target="_blank" rel="noopener noreferrer">${icon("externe")}${legal ? "Chercher sur Légifrance" : "Chercher sur internet"}</a></div></div></div>`;
+    function analyseLoi(q) {
+      const mots = norm(q).split(" ").filter((w) => w.length > 1 && !STOP.has(w));
+      if (!mots.some((w) => LOI_W.has(stem(w)))) return false;
+      const sujT = mots.filter((w) => !LOI_W.has(stem(w)) && !SUJ_HORS.has(stem(w)) && !GEN.has(stem(w)));
+      if (!sujT.length) return false;
+      const S = { toks: sujT.map(stem), ph: sujT.length > 1 ? " " + sujT.map(stem).join(" ") + " " : "" };
+      const sujet = sujT.join(" ");
+      /* 1. Les textes officiels recopiés dans l'appli */
+      const lois = [];
+      D.textes.forEach((x) => { let n = 0; phrasesDe(x.texte).forEach((p) => { if (n < 3 && contient(p, S)) { lois.push({ t: x.t, p }); n++; } }); });
+      /* 2. Ce que disent les fiches et conduites à tenir, avec leurs sources */
+      const app = [], notes = [];
+      const voir = (href, titre, textes, src) => { let best = null; textes.forEach((tt) => phrasesDe(tt).forEach((p) => { const c = contient(p, S); if (c && (!best || c > best.c)) best = { c, p }; })); if (best) app.push({ href, titre, p: best.p, c: best.c, src: src || [] }); };
+      D.procedures.forEach((p) => voir(p.id, p.titre, [p.clair, ...p.etapes, ...(p.jamais || []), ...(p.apres || [])], p.src));
+      D.fiches.forEach((f) => { voir("f-" + f.id, f.titre, [f.clair, ...f.b.map(blockText), ...(f.retenir || [])], f.src); (f.verif || []).forEach((v) => { if (contient(v, S)) notes.push({ href: "f-" + f.id, titre: f.titre, p: v }); }); });
+      app.sort((a, b) => b.c - a.c);
+      const offic = (src) => src.filter((k) => D.sources[k] && D.sources[k].k === "officiel").map((k) => D.sources[k].o);
+      const nomsTextes = D.textes.map((x) => x.t.split(" : ")[0].split(" (")[0]).join(" ; ");
+      let html = `<h3 class="qp-ti">Textes officiels et obligations : « ${tx(sujet)} »</h3>`;
+      let dits = "";
+      if (lois.length) {
+        html += `<p class="lbl">Dans les textes officiels enregistrés dans l’appli</p><ul class="list">${lois.slice(0, 6).map((l) => `<li><b>${tx(l.t)}</b> : « ${tx(l.p)} »</li>`).join("")}</ul>`;
+        dits = `J’ai trouvé ${lois.length} passage${lois.length > 1 ? "s" : ""} dans les textes officiels enregistrés.`;
+      } else {
+        html += `<p><b>Aucun des textes officiels enregistrés dans l’appli ne parle de « ${tx(sujet)} ».</b></p><p class="small muted">Textes lus : ${tx(nomsTextes)}, et les articles cités dans les fiches.</p>`;
+        dits = `Aucun des textes officiels enregistrés dans l’appli ne parle de ${sujet}.`;
+      }
+      if (notes.length) {
+        html += `<p class="lbl">Ce qu’a noté la vérification des sources</p><ul class="list">${notes.slice(0, 3).map((n) => `<li>« ${tx(n.p)} » <button type="button" class="linklike" data-qp="voir" data-h="${esc(n.href)}">${tx(n.titre)}</button></li>`).join("")}</ul>`;
+      }
+      if (app.length) {
+        html += `<p class="lbl">Ce que l’appli dit sur « ${tx(sujet)} » : consignes et préconisations, pas un texte de loi</p><div class="cards">${app.slice(0, 6).map((a) => { const o = offic(a.src); return `<button type="button" class="card" data-qp="voir" data-h="${esc(a.href)}"><span class="t"><b>${tx(a.titre)}</b><span>« ${tx(a.p.length > 180 ? a.p.slice(0, 177) + "…" : a.p)} »</span><span class="small muted">${o.length ? "Sources officielles de la page : " + tx([...new Set(o)].slice(0, 3).join(", ")) : "Sources de la page : références de formation, pas un texte officiel"}</span></span>${icon("chevron")}</button>`; }).join("")}</div>`;
+        dits += ` L’appli en parle dans ${app.length} page${app.length > 1 ? "s" : ""}, comme consigne de sécurité.`;
+      } else {
+        html += `<p>L’appli ne contient rien d’autre sur « ${tx(sujet)} ». Précise ta question si tu pensais à autre chose.</p>`;
+        dits += " L’appli n’en parle nulle part ailleurs.";
+      }
+      if (!INDEX) INDEX = buildIndex();
+      const vids = INDEX.filter((d) => d.vid && contient(d.body, S));
+      if (vids.length) html += `<p class="lbl">Vidéo de l’appli sur ce sujet</p><div class="cards">${vids.map((d) => `<button type="button" class="card" data-qp="voir" data-h="v:${esc(d.vid)}"><span class="t"><b>${tx(d.title)}</b><span>Vidéo</span></span>${icon("video")}</button>`).join("")}</div>`;
+      html += finIncertain(sujet, true);
+      if (!lois.length) dits += " Pour être sûr, il faut chercher sur Légifrance, avec une connexion internet.";
+      afficher("", html, dits);
+      dit(dits, () => CPN.humeur("calme"));
+      return true;
+    }
     function demander(q) {
       q = String(q || "").trim(); const st = $("#qp-st");
       if (!q) { st.textContent = "Écris ou dis ta question."; return; }
@@ -35042,6 +35110,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
         if (m) { fermer(); SIM_GO_EV = m.e[0]; navTo("o-ssi"); dit(m.ok ? "Je lance le scénario : " + m.e[1] + "." : "Ce scénario n’existe pas pour le bâtiment choisi."); return; }
       }
       CPN.humeur("reflechit");
+      try { if (analyseLoi(q)) { st.textContent = ""; hist = []; return; } } catch (e) { console.error(e); }
       if (surBat()) { let ok = false; try { ok = batRepondre(q); } catch (e) { ok = false; } if (ok) { st.textContent = ""; hist = []; return; } }
       const s = lire(), e = s ? enCours(s.t) : enCours(curTok || current());
       const utiles = motsUtiles(q);
@@ -35053,7 +35122,18 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
         else if (e.texte) hrefs = trouver(motsUtiles(e.texte).join(" "));
         note = hrefs.length ? "Sur ce que tu étais en train de faire :" : "";
         if (!hrefs.length) { afficher("", `<p class="empty">Dis-moi le nom du système ou du matériel (par exemple : DAS, BAES, SSI, extincteur).</p>`, ""); st.textContent = ""; CPN.humeur("curieux", 3000); dit("Dis-moi le nom du système ou du matériel."); return; }
-      } else hrefs = trouver(utiles.join(" "));
+      } else {
+        hrefs = trouver(utiles.join(" "));
+        const sr = search(utiles.join(" "));
+        if (hrefs.length && sr.approx) {
+          const top = sr.res.slice(0, 4).map((x) => x.d);
+          const manque = utiles.filter((w) => !INDEX.some((d) => hasWord(d, stem(w)) || (" " + d.text + " ").includes(" " + w)));
+          const sujet = utiles.join(" ");
+          afficher("", `<p><b>Je ne suis pas sûr de la réponse.</b> Aucune page de l’appli ne parle de tout ça à la fois${manque.length ? ` (je ne trouve rien sur : « ${tx(manque.join(", "))} »)` : ""}.</p>
+            <p class="lbl">Le plus proche dans l’appli</p><div class="cards">${top.map((d) => `<button type="button" class="card" data-qp="voir" data-h="${esc(d.href)}"><span class="t"><b>${tx(d.title)}</b><span>${tx(d.kind)}</span></span>${icon("chevron")}</button>`).join("")}</div>${finIncertain(sujet, false)}`, "");
+          st.textContent = ""; CPN.humeur("curieux", 3000); dit("Je ne suis pas sûr de la réponse. Aucune page ne parle de tout ça à la fois. Précise ta question, ou cherche sur internet."); return;
+        }
+      }
       if (!hrefs.length) {
         const dym = didYouMean(q);
         afficher("", `<p class="empty">Je n’ai rien trouvé dans l’appli pour «${NB}${tx(q)}${NB}».${dym ? ` Tu cherchais peut-être : <button type="button" class="linklike" data-qp="voir" data-h="?${esc(dym)}"><b>${tx(dym)}</b></button>` : " Essaie un autre mot ou un sigle."}</p>`, "");
@@ -35071,7 +35151,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
       const nq = " " + norm(q) + " ";
       const sig = r.find((d) => d.kind === "Sigle ou matériel" && nq.includes(" " + norm(d.mc) + " "));
       if (sig) out.push("g:" + sig.mc);
-      r.forEach((d) => { const h = d.href; if (!out.includes(h) && !(sig && h === "f-" + gloss(sig.mc).f)) out.push(h); });
+      r.forEach((d) => { const h = d.vid ? "v:" + d.vid : d.href; if (!out.includes(h) && !(sig && h === "f-" + gloss(sig.mc).f)) out.push(h); });
       return out.slice(0, 8);
     }
     const gloss = (s) => D.glossaire.find((g) => norm(g.s) === norm(s));
@@ -35089,6 +35169,13 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     /* Contenu d'une réponse : sigle, fiche (tout le détail et les sources), conduite à tenir, outil, numéro. */
     function contenu(h, court) {
       if (!h) return null;
+      if (h.startsWith("v:")) {
+        if (!INDEX) INDEX = buildIndex();
+        const d = INDEX.find((x) => x.vid === h.slice(2)); if (!d) return null;
+        if (court) return { titre: d.title, kind: "Vidéo" };
+        const cap = d.body.split(" · ")[0];
+        return { titre: d.title, kind: "Vidéo", html: `<h3 class="qp-ti">${tx(d.title)}</h3><figure class="vid" style="margin:8px 0"><video src="${esc(d.vid)}" poster="${esc(d.poster)}" controls playsinline preload="none" style="display:block;width:100%;max-height:50vh;border-radius:12px;background:#000"></video><figcaption style="font-size:.9em;opacity:.8;margin-top:6px">${tx(cap)}</figcaption></figure>`, dit: "J’ai une vidéo là-dessus. " + plain(cap.split(". ")[0]) + ". Touche lecture pour la regarder.", ouvrir: d.href };
+      }
       if (h.startsWith("g:")) {
         const g = gloss(h.slice(2)); if (!g) return null;
         if (court) return { titre: g.s + " : " + g.n, kind: "Sigle ou matériel" };
@@ -35493,6 +35580,8 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     window.scrollTo(0, y);
     if (pendingMark && (t.startsWith("f-") || t.startsWith("p-"))) applyMarks(pendingMark);
     pendingMark = null;
+    if (pendingVid) { const v = $("figure.vid", m); if (v) { const dt = v.closest("details"); if (dt) dt.open = true; setTimeout(() => v.scrollIntoView({ block: "center" }), 60); } }
+    pendingVid = false;
     if (navForward && !keepScroll) m.focus({ preventScroll: true });
     /* « Reprendre où j'en étais » : on retient la dernière fiche, conduite ou outil ouvert (affiché sur l'accueil). */
     if ((t.startsWith("f-") || t.startsWith("p-") || (t.startsWith("o-") && t !== "o-quiz")) && (page.title || PAGE_T[t])) store.set("reprise", { t, titre: page.title || PAGE_T[t], d: Date.now() });
@@ -35674,6 +35763,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
         /* lien vers un endroit de la page en cours (section SSI) : on y descend, sans changer de page */
         if (a.dataset.ancre != null) { const cible = document.getElementById(href.slice(1)), hd = $("header.top"), sb = $(".s-anc"); const off = (hd ? hd.getBoundingClientRect().bottom : 58) + (sb && sb.getClientRects().length ? sb.offsetHeight : 0) + 12; if (cible) window.scrollTo(0, Math.max(0, cible.getBoundingClientRect().top + window.scrollY - off)); return; }
         if (a.dataset.mark) pendingMark = effQ(state.q);
+        pendingVid = !!a.dataset.vid;
         if (a.dataset.act === "bat-go") prefill.bat = a.dataset.q;
         let t = href.slice(1);
         try { t = decodeURIComponent(t); } catch (er) { /* adresse brute */ }
