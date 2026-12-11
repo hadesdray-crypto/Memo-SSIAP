@@ -1702,7 +1702,7 @@ const MEMO_PWA = true;
 const D = {
   meta: {
     nom: "Mémo SSIAP",
-    version: "2.8.4",
+    version: "2.8.5",
     verifie: "5 novembre 2026",
     verifieCourt: "05/11/2026",
     /* Statut de l’appli : "soutien" (outil de révision non officiel). Si une reconnaissance officielle est obtenue un jour,
@@ -2146,6 +2146,7 @@ D.fiches.push(
   clair: "Le SSI est le « cerveau » de la sécurité incendie. D’un côté, il repère le feu grâce aux détecteurs et aux boîtiers rouges. De l’autre, il met le bâtiment en sécurité : il fait sonner l’alarme, ferme les portes coupe-feu, ouvre le désenfumage et arrête la ventilation.",
   b: [
     { t: "svg", id: "ssi-archi", cap: "Comment l’information circule dans un SSI" },
+    { t: "video", src: "videos/ssi-fonctionnement.mp4", poster: "videos/ssi-fonctionnement.jpg", cap: "Vidéo (4 min 12) : fonctionnement du SSI, comment il marche. Détection (SDI), mise en sécurité (SMSI, CMSI, UGA, DAC, DAS), alarme restreinte, levée de doute, temporisation, catégories A à E, déclencheur manuel, dérangement et alimentation de sécurité. Voix de synthèse « pierre » (licence libre CC BY-SA 4.0)." },
     { t: "kv", x: [
       ["SDI, système de détection incendie", "Détecteurs automatiques (DAI), déclencheurs manuels (DM) et l’ECS (équipement de contrôle et de signalisation), le tableau qui reçoit les signaux et les affiche par zone."],
       ["SMSI, système de mise en sécurité incendie", "Le CMSI, qui commande la mise en sécurité, les DAS (portes, clapets, volets, exutoires…) et l’alarme (UGA, unité de gestion d’alarme, et diffuseurs sonores)."],
@@ -12941,6 +12942,7 @@ D.fiches.push(
   clair: "Aucune loi ne dit quoi faire devant une porte chaude. Ce sont des préconisations des pompiers et des préfectures : ne pas ouvrir, boucher le bas de la porte avec des linges mouillés, mouiller la porte, appeler les secours et se montrer à la fenêtre.",
   b: [
     { t: "warn", x: "**Ce ne sont pas des textes de loi.** Ni le règlement de sécurité des établissements recevant du public, ni le Code du travail ne fixent ces gestes. Ce sont des **préconisations officielles** de la sécurité civile et des sapeurs-pompiers, données ici avec leur source." },
+    { t: "video", src: "videos/gestes-agent.mp4", poster: "videos/gestes-agent.jpg", cap: "Vidéo (2 min 44) : porte chaude et gestes de l’agent face au feu. Alarme au tableau et levée de doute, porte chaude ou froide (dos de la main, ne jamais ouvrir une porte chaude, arroser la porte au RIA), feu naissant et extincteur, évacuation et accueil des secours. Voix de synthèse « pierre » (licence libre CC BY-SA 4.0)." },
     { t: "h", x: "Les préconisations et leurs sources" },
     { t: "tab", h: ["Geste", "Pourquoi", "Sources"], r: [
       ["**Ne pas ouvrir** une porte chaude, surtout si de la fumée passe autour", "Fermée, elle freine la fumée, la chaleur et le feu", "Préfecture de l’Oise ; Brigade de sapeurs-pompiers de Paris"],
@@ -22342,6 +22344,7 @@ D.fiches.push(
   mc: "B0 H0 H0V symbole habilitation non electricien executant charge de chantier operation d ordre non electrique voisinage BS BE manoeuvre disjoncteur ampoule interdit autorise local electrique",
   clair: "B0, H0 et H0V sont les habilitations des personnes qui ne sont pas électriciennes. Elles permettent d’entrer dans un local électrique et de faire un travail qui n’a rien d’électrique (nettoyer, peindre…). Elles n’autorisent aucune opération sur un appareil électrique.",
   b: [
+    { t: "video", src: "videos/habilitation-ssiap-court.mp4", poster: "videos/habilitation-ssiap-court.jpg", cap: "Vidéo (1 min 32) : habilitation électrique pour les SSIAP 1, 2 et 3. Ce que dit l’arrêté du 2 mai 2005, B0 et H0V pour les rondes, BE Manœuvre si l’employeur le confie, titre signé par l’employeur, recyclage conseillé tous les 3 ans. Voix de synthèse « pierre » (licence libre CC BY-SA 4.0)." },
     { t: "h", x: "Lire un symbole" },
     { t: "tab", h: ["Caractère", "Sens"], r: [
       ["1re lettre", "**B** : basse tension. **H** : haute tension."],
@@ -29742,6 +29745,9 @@ const APP = (() => {
       const vids = res.filter((r) => vok(r.d));
       /* une vidéo qui montre l'expression cherchée (« porte chaude ») passe devant, même si la question contient d'autres mots */
       INDEX.forEach((d) => { if (d.vid && !res.some((r) => r.d === d) && toks.length > 1 && paires.some((x) => tsn(d).includes(x))) vids.push({ d, sc: 0 }); });
+      /* la vidéo dont le titre contient l'expression cherchée passe en tête */
+      const vt = (r) => { const f = INDEX.find((x) => !x.vid && x.href === r.d.href); return (paires.some((x) => tnsn(r.d).includes(x)) ? 0 : 2) + (f && paires.some((x) => tnsn(f).includes(x)) ? 0 : 1); };
+      vids.sort((a, b) => vt(a) - vt(b));
       if (vids.length) res = vids.concat(res.filter((r) => !vids.includes(r)));
     }
     return { toks, res: res.slice(0, 40), approx, intent: it };

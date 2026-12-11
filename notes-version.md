@@ -1,3 +1,5 @@
+- 3 nouvelles vidéos vérifiées : « porte chaude et gestes de l’agent face au feu » (fiche Porte chaude), « fonctionnement du SSI » (fiche SSI), « habilitation électrique pour les SSIAP 1, 2 et 3 » (fiche B0, H0, H0V)
+- Dans la recherche et le robot, la vidéo qui parle de ce qu’on cherche sort en premier (ex. « porte chaude » propose d’abord la vidéo des gestes de l’agent)
 - Nouvelle fiche « Porte chaude » : toutes les préconisations des pompiers et des préfectures, avec leurs sources, et les gestes dans l'ordre (ce n'est pas une loi, c'est indiqué clairement)
 - Dictée réparée : le micro de la barre de recherche (accueil et recherche) ne réagissait plus depuis la dernière version
 - Dictée : si le mode hors connexion total est activé, un seul bouton « Autoriser » le coupe et active le micro
