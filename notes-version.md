@@ -1,3 +1,7 @@
+- Nouvelle fiche « Extincteurs : ce qui change » : fin des mousses avec PFAS (règlement européen 2025/1988 : vente des portatifs arrêtée le 23 octobre 2026, mousses résistantes aux alcools le 23 avril 2027, utilisation finie le 31 décembre 2030)
+- Nouvelle classe de feu L (batteries lithium-ion, norme ISO 3941:2026) : ce qu'elle veut dire, et pourquoi aucun extincteur « classe L » n'existe
+- Nouvelle norme NF EN 3-11 : extincteurs portatifs testés sur les petites batteries lithium-ion
+- Chaque point vérifié sur au moins 3 sources ; lien depuis la fiche « Extincteurs : types, normes et marquage »
 - Recherche réparée : tous les résultats s’affichent de nouveau à la suite, du plus pertinent au moins pertinent (plus rien de caché sous « Voir les autres »)
 - « portes chaudes » au pluriel trouve maintenant les pages sur la porte chaude (avant, l’appli comprenait « points chauds ») ; les pages qui contiennent l’expression exacte passent en premier
 - En ouvrant un résultat, l’appli va directement au passage qui contient les mots cherchés, même s’il était replié
