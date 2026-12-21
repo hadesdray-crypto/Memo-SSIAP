@@ -1,17 +1,11 @@
 {
  "v": 1,
- "maj": "2026-12-14T22:54:03.480Z",
+ "maj": "2026-12-21T13:11:48.509Z",
  "sources": 74,
- "lues": 48,
+ "lues": 51,
  "premiere": false,
  "gemini": true,
  "injoignables": [
-  {
-   "t": "Arrêté du 2 mai 2005 modifié relatif aux missions, à l’emploi et à la qualification du personnel des services de sécurité incendie (version consolidée)",
-   "o": "Préfecture du Val-d’Oise",
-   "u": "https://www.val-doise.gouv.fr/contenu/telechargement/22755/143763/file/Arrete_du_2_mai_2005_consolide.pdf",
-   "code": "erreur 404"
-  },
   {
    "t": "Arrêté du 2 mai 2005 sur Légifrance (version consolidée officielle) : suivi des modifications",
    "o": "Légifrance",
@@ -55,16 +49,16 @@
    "code": "connexion impossible"
   },
   {
-   "t": "ERP : classement et périodicité des visites (tableau historique de 1997)",
-   "o": "Préfecture de l’Ardèche",
-   "u": "https://www.ardeche.gouv.fr/contenu/telechargement/6707/87433/file/ERP_-_Classement_et_visites_cle296894.pdf",
-   "code": "erreur 404"
-  },
-  {
    "t": "Code de la construction et de l’habitation",
    "o": "Légifrance",
    "u": "https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006074096/",
    "code": "erreur 403"
+  },
+  {
+   "t": "Organisation du PC sécurité d’un IGH universitaire",
+   "o": "Aix-Marseille Université",
+   "u": "https://drh.univ-amu.fr/sites/drh.univ-amu.fr/files/vii._modification_dorganisation_du_pc_securite_st_charles_-_trame.pdf",
+   "code": "connexion impossible"
   },
   {
    "t": "Tableau des entretiens et vérifications dans un ERP (2024)",
@@ -76,19 +70,13 @@
    "t": "Calendrier des contrats de vérification incendie",
    "o": "Académie de Lyon",
    "u": "https://caluire-lyon4.circo.ac-lyon.fr/spip/IMG/pdf/calendrier_des_contrats_de_verification_incendie.pdf",
-   "code": "erreur 503"
-  },
-  {
-   "t": "Relevé de vérification des moyens d’alarme et d’alerte (GE 9, GE 10, MS 73)",
-   "o": "Préfecture de l’Eure",
-   "u": "https://www.eure.gouv.fr/index.php/contenu/telechargement/957/6862/file/Relev%C3%A9%20v%C3%A9rif%20moyens%20d'alarme%20d'alerte.pdf",
-   "code": "erreur 404"
+   "code": "connexion impossible"
   },
   {
    "t": "Arrêté du 1er décembre 2025 modifiant le règlement de sécurité ERP (contrôles des ERP de 5e catégorie)",
    "o": "AP-HP, veille juridique",
    "u": "https://affairesjuridiques.aphp.fr/textes/arrete-du-1er-decembre-2025-modifiant-larrete-du-25-juin-1980-portant-approbation-des-dispositions-generales-du-reglement-de-securite-contre-les-risques-dincendie-et-de-panique-dans-les-etablissem/",
-   "code": "erreur 503"
+   "code": "erreur 403"
   },
   {
    "t": "Code de la sécurité intérieure (livre VI : activités privées de sécurité)",
@@ -158,6 +146,107 @@
   }
  ],
  "alertes": [
+  {
+   "id": "9d3b744848",
+   "date": "2026-12-21",
+   "type": "pdf",
+   "t": "Programme de formation SSIAP 1 (blocs de l’arrêté du 2 mai 2005)",
+   "o": "CCI Hauts-de-France",
+   "u": "https://document.hautsdefrance.cci.fr/formation/pdf/version/3/product/109214",
+   "fiches": [
+    "Le triangle du feu",
+    "Comment le feu se propage",
+    "Les fumées et les phénomènes dangereux",
+    "Les détecteurs automatiques d’incendie (DAI)",
+    "Les rondes de sécurité",
+    "Programme des formations SSIAP 1 et 2"
+   ],
+   "portee": "incertain",
+   "resume": "Le document officiel a été remplacé par une nouvelle version. À vérifier."
+  },
+  {
+   "id": "cbb813008b",
+   "date": "2026-12-21",
+   "type": "pdf",
+   "t": "Programme de formation SSIAP 2 (blocs de l’arrêté du 2 mai 2005)",
+   "o": "CCI Hauts-de-France",
+   "u": "https://document.hautsdefrance.cci.fr/formation/pdf/version/3/product/109218",
+   "fiches": [
+    "Lire le tableau du poste de sécurité",
+    "SSIAP 2 : chef d’équipe",
+    "Programme des formations SSIAP 1 et 2"
+   ],
+   "portee": "incertain",
+   "resume": "Le document officiel a été remplacé par une nouvelle version. À vérifier."
+  },
+  {
+   "id": "d3131c9361",
+   "date": "2026-12-21",
+   "type": "pdf",
+   "t": "Réponse ministérielle n° 111762 : agents de sécurité incendie et carte professionnelle",
+   "o": "Assemblée nationale",
+   "u": "https://www.assemblee-nationale.fr/dyn/13/questions/QANR5L13QE111762.pdf",
+   "fiches": [
+    "SSIAP et agent de sécurité (APS) : le cumul"
+   ],
+   "portee": "incertain",
+   "resume": "Le document officiel a été remplacé par une nouvelle version. À vérifier."
+  },
+  {
+   "id": "6895145078",
+   "date": "2026-12-21",
+   "type": "page",
+   "t": "Immeubles de moyenne hauteur (IMH) : décret n° 2019-461 et arrêté du 7 août 2019",
+   "o": "Mon Immeuble (synthèse)",
+   "u": "https://monimmeuble.com/actualite/risques-dincendie-renforcement-de-la-protection-des-immeubles-dhabitation",
+   "fiches": [
+    "Immeubles de grande hauteur (IGH) et IMH"
+   ],
+   "portee": "incertain",
+   "resume": "La page a changé depuis la dernière vérification (3 passages nouveaux ou modifiés, 2 supprimés). À vérifier."
+  },
+  {
+   "id": "9aa92b0442",
+   "date": "2026-12-21",
+   "type": "page",
+   "t": "ERP de 5e catégorie : nouvelles obligations au 1er janvier et au 1er juillet 2026 (PE 4, PE 10, PE 21)",
+   "o": "L’Officiel des métiers",
+   "u": "https://www.lofficieldesmetiers.fr/chauffagistes-erp-de-nouvelles-obligations-au-1er-janvier-2026-pour-la-securite-incendie/",
+   "fiches": [
+    "ERP de 5e catégorie : seuils et règles",
+    "Vérifications périodiques des installations",
+    "Ce qui a changé en 2025 et 2026"
+   ],
+   "portee": "incertain",
+   "resume": "La page a changé depuis la dernière vérification (3 passages nouveaux ou modifiés, 3 supprimés). À vérifier."
+  },
+  {
+   "id": "c21a581522",
+   "date": "2026-12-21",
+   "type": "page",
+   "t": "Traitement d’air et ventilation dans les ERP : arrêté du 29 juillet 2025",
+   "o": "CAPEB",
+   "u": "https://www.capeb.fr/actualites/chauffagiste-ndash-electricien-traitement-de-lair-et-ventilation-pour-les-erp",
+   "fiches": [
+    "Ce qui a changé en 2025 et 2026"
+   ],
+   "portee": "incertain",
+   "resume": "La page a changé depuis la dernière vérification (1 passage nouveau ou modifié, 1 supprimé). À vérifier."
+  },
+  {
+   "id": "de798b7466",
+   "date": "2026-12-21",
+   "type": "page",
+   "t": "Urgence sécurité gaz GRDF : 0 800 47 33 33",
+   "o": "Selectra (guide)",
+   "u": "https://selectra.info/energie/guides/demarches/grdf/coupure",
+   "fiches": [
+    "Odeur ou fuite de gaz",
+    "Numéros d’urgence"
+   ],
+   "portee": "incertain",
+   "resume": "La page a changé depuis la dernière vérification (4 passages nouveaux ou modifiés, 4 supprimés). À vérifier."
+  },
   {
    "id": "7a2ef9685a",
    "date": "2026-12-14",
@@ -932,28 +1021,14 @@
    ],
    "portee": "incertain",
    "resume": "Le document officiel a été remplacé par une nouvelle version. À vérifier."
-  },
-  {
-   "id": "058c7de45f",
-   "date": "2026-10-21",
-   "type": "pdf",
-   "t": "Programme de formation SSIAP 1 (blocs de l’arrêté du 2 mai 2005)",
-   "o": "CCI Hauts-de-France",
-   "u": "https://document.hautsdefrance.cci.fr/formation/pdf/version/3/product/109214",
-   "fiches": [
-    "Le triangle du feu",
-    "Comment le feu se propage",
-    "Les fumées et les phénomènes dangereux",
-    "Les détecteurs automatiques d’incendie (DAI)",
-    "Les rondes de sécurité",
-    "Programme des formations SSIAP 1 et 2"
-   ],
-   "portee": "incertain",
-   "resume": "Le document officiel a été remplacé par une nouvelle version. À vérifier."
   }
  ],
  "recherche": [],
  "erreurs": [
+  "Résumé de « Immeubles de moyenne hauteur (IMH) : décret n° 2019-461 et arrêté du 7 août 2019 » : The operation was aborted due to timeout",
+  "Résumé de « ERP de 5e catégorie : nouvelles obligations au 1er janvier et au 1er juillet 2026 (PE 4, PE 10, PE 21) » : The operation was aborted due to timeout",
+  "Résumé de « Traitement d’air et ventilation dans les ERP : arrêté du 29 juillet 2025 » : The operation was aborted due to timeout",
+  "Résumé de « Urgence sécurité gaz GRDF : 0 800 47 33 33 » : The operation was aborted due to timeout",
   "Recherche des nouveaux textes : Gemini : erreur 429"
  ]
 }
