@@ -1,3 +1,9 @@
+- Nouveau : « Défibrillateurs autour de moi » : carte et liste des défibrillateurs les plus proches (base nationale de l’État Géo’DAE, mise à jour chaque jour)
+- Pour chaque défibrillateur : flèche qui indique la direction, distance, temps à pied, photos, adresse, étage, précisions pour le trouver, accès libre, horaires, état, électrodes enfant, dates de péremption, maintenance, exploitant
+- Boutons « Itinéraire à pied », « Appeler le 15 » et « Voir dans Staying Alive »
+- Dans les conduites « arrêt cardiaque », « malaise », « étouffement » et « convulsions » : un bandeau qui clignote montre tout de suite le défibrillateur le plus proche (flèche, distance, photo, accès), et la voix l’annonce
+- Les défibrillateurs de votre zone restent enregistrés sur le téléphone : la liste et la flèche marchent sans connexion
+- Accessible depuis Urgence, Mon poste, Outils et la recherche (« défibrillateur », « DAE »)
 - 3 nouvelles vidéos vérifiées : « porte chaude et gestes de l’agent face au feu » (fiche Porte chaude), « fonctionnement du SSI » (fiche SSI), « habilitation électrique pour les SSIAP 1, 2 et 3 » (fiche B0, H0, H0V)
 - Dans la recherche et le robot, la vidéo qui parle de ce qu’on cherche sort en premier (ex. « porte chaude » propose d’abord la vidéo des gestes de l’agent)
 - Nouvelle fiche « Porte chaude » : toutes les préconisations des pompiers et des préfectures, avec leurs sources, et les gestes dans l'ordre (ce n'est pas une loi, c'est indiqué clairement)

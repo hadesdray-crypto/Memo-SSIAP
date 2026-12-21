@@ -1652,6 +1652,59 @@ html:not(.ui-simple) .t-simple, .ui-simple .t-tech { display: none !important; }
 .tiles.s-rub .tile { min-height: 0; padding: 10px 12px; gap: 6px; }
 .tiles.s-rub .tile .ico { width: 34px; height: 34px; }
 .tiles.s-rub .tile b { font-size: .9rem; }
+/* Défibrillateurs autour de moi */
+.dae-sos { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--red-tint); color: var(--ink); font-weight: 700; }
+.dae-sos .ic { color: var(--red); flex: none; }
+.dae-map { position: relative; height: 320px; margin: 14px 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); touch-action: none; user-select: none; -webkit-user-select: none;
+  background-color: var(--surface-2); background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 40px 40px; }
+.dae-t { position: absolute; width: 256px; height: 256px; pointer-events: none; max-width: none; }
+.dae-pin { position: absolute; width: 34px; height: 34px; margin: -34px 0 0 -17px; padding: 0; border: 2px solid #fff; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--green-bg); color: #fff; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.35); cursor: pointer; z-index: 2; }
+.dae-pin .ic { transform: rotate(45deg); width: 18px; height: 18px; }
+.dae-pin.hs { background: #8a8a8a; z-index: 1; }
+.dae-pin.on { background: var(--red-bg); width: 44px; height: 44px; margin: -44px 0 0 -22px; z-index: 3; }
+.dae-moi { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--blue-bg); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--blue-bg); z-index: 4; pointer-events: none; }
+.dae-prec { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(29,95,174,.15); border: 1px solid rgba(29,95,174,.5); pointer-events: none; }
+.dae-zm { position: absolute; right: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; z-index: 5; }
+.dae-zm button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font-size: 1.5rem; font-weight: 800; display: grid; place-items: center; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+.dae-src { position: absolute; left: 6px; bottom: 4px; margin: 0; font-size: .7rem; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.85); color: #333; z-index: 5; }
+.dae-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.dae-it { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.dae-it.on { border-color: var(--red); box-shadow: 0 0 0 2px var(--red-tint-2); }
+.dae-it.hs { opacity: .7; }
+.dae-it .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dae-it .t span:not(.pill) { font-size: .85rem; color: var(--ink-2); }
+.dae-d { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 56px; }
+.dae-fl { display: inline-grid; place-items: center; width: 30px; height: 30px; color: var(--red); transition: transform .25s linear; flex: none; }
+.dae-fl svg { width: 26px; height: 26px; }
+.dae-fiche { margin: 14px 0; }
+.dae-fh { display: flex; gap: 12px; align-items: flex-start; }
+.dae-fh h2 { margin: 0; font-size: 1.15rem; }
+.dae-loin { margin: 4px 0 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dae-alerte { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--red-tint); color: var(--red); }
+.dae-ph { display: flex; gap: 8px; overflow-x: auto; }
+.dae-ph img { height: 170px; width: auto; max-width: 85vw; border-radius: 12px; object-fit: cover; display: block; }
+.dae-tab { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.dae-r { display: grid; grid-template-columns: minmax(110px, 40%) 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
+.dae-r span { color: var(--ink-2); }
+.dae-r b { font-weight: 600; overflow-wrap: anywhere; }
+.dae-band-w { margin: 12px 0; }
+.dae-band, .dae-band.attente { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; border: 3px solid var(--green-bg); background: var(--green-tint); color: var(--ink); animation: dae-clign 1.2s ease-in-out infinite; }
+.dae-band.attente { flex-direction: row; align-items: center; gap: 12px; text-decoration: none; }
+.dae-band.attente .t { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.dae-band.attente .t span { font-size: .88rem; color: var(--ink-2); }
+.dae-band-h { display: flex; align-items: center; gap: 12px; }
+.dae-band-h .dae-fl { width: 54px; height: 54px; color: var(--green-bg); }
+.dae-band-h .dae-fl svg { width: 48px; height: 48px; }
+.dae-band-k { margin: 0; font-size: .8rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--green); }
+.dae-band-d { margin: 0; font-size: 1.1rem; }
+.dae-band-d b { font-size: 1.5rem; }
+.dae-band-b { display: flex; gap: 12px; align-items: flex-start; }
+.dae-band-b img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; flex: none; }
+.dae-band-b div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dae-band-b span { font-size: .88rem; color: var(--ink-2); }
+@keyframes dae-clign { 0%, 100% { border-color: var(--green-bg); box-shadow: 0 0 0 0 rgba(19,119,63,0); } 50% { border-color: #2bd46f; box-shadow: 0 0 0 6px rgba(43,212,111,.35); } }
+[data-theme="dark"] .dae-band, [data-theme="dark"] .dae-band.attente { background: #0f2a1a; }
+[data-theme="dark"] .dae-src { background: rgba(0,0,0,.7); color: #ddd; }
 </style>
 </head>
 <body>
@@ -1702,7 +1755,7 @@ const MEMO_PWA = true;
 const D = {
   meta: {
     nom: "Mémo SSIAP",
-    version: "2.8.5",
+    version: "2.8.6",
     verifie: "5 novembre 2026",
     verifieCourt: "05/11/2026",
     /* Statut de l’appli : "soutien" (outil de révision non officiel). Si une reconnaissance officielle est obtenue un jour,
@@ -29272,6 +29325,7 @@ const APP = (() => {
     { id: "o-ssi", t: "Section SSI : simulateur, cours et règles", d: "Tout le système de sécurité incendie : simulateur animé avec jeu, schémas, toutes les pièces (détecteurs, tableau, CMSI, DAS, alarme, AES), quel SSI pour quel bâtiment, entretien et quiz.", ic: "cloche", co: "red", mc: "ssi das compartimentage desenfumage alarme detection categorie a b c d e temporisation cmsi uga ecs mise en securite portes coupe feu clapet" },
     { id: "lieux", t: "Mon lieu de travail : tribunal, mairie, hôpital…", d: "Touchez votre lieu : son type d’établissement, le SSI et l’alarme exigés, avec ou sans temporisation, et toutes les règles pour votre poste.", ic: "immeuble", co: "blue", mc: "lieu de travail site tribunal palais de justice cour d appel prud hommes mairie prefecture banque bureaux ecole college lycee universite creche colonie internat hopital clinique ehpad maison de retraite hotel restaurant bar magasin supermarche centre commercial cinema theatre salle de spectacle salle des fetes discotheque bibliotheque mediatheque exposition salon eglise mosquee synagogue culte gymnase piscine patinoire musee stade chapiteau cirque parking gare igh tour type erp" },
     { id: "o-batiment", t: "Mon bâtiment", d: "Adresse, position ou « je cherche un bâtiment » : fiche du bâtiment, effectif, dégagements, extincteurs et volume 3D.", ic: "immeuble", co: "blue", mc: "batiment immeuble adresse gps position ma position localisation ou je suis ou suis je je cherche un batiment cherche batiment trouver batiment etablissement erp restaurant brasserie bar cafe magasin boutique commerce supermarche centre commercial bureau banque mairie musee eglise gymnase salle de sport theatre cinema salle des fetes salle de spectacle discotheque ecole college lycee hotel hopital clinique bibliotheque recherche autour rayon voisins batiments voisins 3d modele volume maquette plan dossier fiche du batiment hors connexion surface au sol surface de plancher hauteur niveaux etages annee de construction materiaux murs toit parcelle cadastre risques seisme radon argile inondation submersion monument historique ign bdnb cstb base adresse nationale open data calcul automatique effectif degagements unites de passage up categorie probable extincteurs a verifier avant validation" },
+    { id: "o-dae", t: "Défibrillateurs autour de moi", d: "Les défibrillateurs les plus proches sur une carte : distance, flèche, temps à pied, photo, accès, horaires, état. Base nationale de l’État, marche aussi sans connexion.", ic: "coeur", co: "green", mc: "defibrillateur defibrillateurs dae defib defibrilateur defibrillation arret cardiaque coeur cardiaque massage malaise personne mal plus proche carte autour de moi staying alive geodae" },
     { id: "o-categorie", t: "Catégorie d’un ERP", d: "Activité et effectif : 5e catégorie ou 1er groupe, puis catégorie 1 à 4.", ic: "immeuble", co: "blue", mc: "classement categorie erp effectif seuil 5e groupe" },
     { id: "o-effectif", t: "Calcul de l’effectif", d: "Surface, sièges ou places : nombre de personnes à prendre en compte.", ic: "personnes", co: "blue", mc: "effectif theorique densite surface m2 personnes calcul" },
     { id: "o-degagements", t: "Dégagements et unités de passage", d: "Nombre de sorties et largeurs minimales selon l’effectif. Largeur mesurée en UP.", ic: "sortie", co: "green", mc: "degagement sortie issue unite de passage UP largeur CO 38 PE 11" },
@@ -29986,6 +30040,7 @@ const APP = (() => {
         ${minTool("lieux", "Tribunal, mairie, hôpital… : ce qui est exigé")}
         ${minTool("o-batiment", "Fiche du bâtiment, effectif, volume 3D")}
         ${minTool("o-ssi", "Le système de sécurité incendie de ce bâtiment")}
+        ${minTool("o-dae", "Les défibrillateurs les plus proches")}
       </div></section>
       <section class="sec"><h2 class="lbl b">Calculs</h2><div class="cards">
         ${minTool("o-quel-extincteur", "Ce qui brûle : quel extincteur")}
@@ -30010,6 +30065,7 @@ const APP = (() => {
       <div class="page-h"><h1>Urgence</h1><p>Appelez, puis suivez la conduite à tenir.</p></div>
       <div class="sos-row s-sos">${["18", "112", "15", "17"].map((n) => `<a class="sos" href="tel:${n}" aria-label="Appeler le ${n}, ${NUM[n].l}"><b>${n}</b><span>${SHORT[n]}</span></a>`).join("")}</div>
       ${scEntree()}
+      <div class="cards">${minTool("o-dae", "Le plus proche : flèche, distance, photo, chemin")}</div>
       ${GROUPS.map(([g, c, ids]) => `<section class="sec"><h2 class="lbl ${c}">${g}</h2><div class="tiles s-mini">${ids.filter((id) => PR[id]).map(tileP).join("")}</div></section>`).join("")}
       <details class="card-d"><summary><b>Tous les numéros</b> <span class="small muted">${big.length + other.length} numéros, dont le 114 par SMS</span></summary>
         <div class="bignums">${big.map((n, i) => `<a class="bignum${i === big.length - 1 && big.length % 2 ? " wide" : ""}" href="tel:${n.tel}"><b>${esc(n.n)}</b><strong>${tx(n.l)}</strong><span>${tx(n.d)}</span></a>`).join("")}</div>
@@ -30305,6 +30361,7 @@ const APP = (() => {
       <nav class="crumb" aria-label="Fil d’Ariane"><a href="#urgence">Urgence</a></nav>
       <header class="proc-h ${p.co}"><div class="row"><span class="ico">${icon(p.ic)}</span><div><span class="kind-l">Conduite à tenir</span><h1>${tx(p.titre)}</h1></div></div><p>${md(p.clair)}</p></header>
       ${p.appel.length ? `<div class="callgrid">${p.appel.map(callBtn).join("")}</div>` : ""}
+      ${DAE_PROCS.has(p.id) ? daeBandeauHTML() : ""}
       <div class="say-row"><button type="button" class="btn" data-act="guide" data-id="${p.id}">${icon("lecture")}Pas à pas, à voix haute</button>${listenBtn("#app", "Tout écouter", "ghost")}</div>
       <section class="sec"><h2 class="lbl">Étapes</h2><ol class="bigsteps">${p.etapes.map((x) => `<li><span>${md(x)}</span></li>`).join("")}</ol></section>
       ${p.jamais && p.jamais.length ? `<section class="never"><p class="lbl">Jamais</p><ul>${p.jamais.map((x) => `<li>${icon("fermer")}<span>${md(x)}</span></li>`).join("")}</ul></section>` : ""}
@@ -30313,7 +30370,7 @@ const APP = (() => {
       ${sujetsHTML(p.titre + " " + plain(p.clair) + " " + p.etapes.join(" "), p.id, "")}
       <section class="sec" data-tts="skip"><h2 class="lbl g">Sources</h2>${p.src.length ? `<div class="srcs">${p.src.map(srcItem).join("")}</div>` : `<p class="practice">Bonne pratique professionnelle, à adapter aux consignes de votre site.</p>`}${verifNote()}${signalBtn(tx0(p.titre))}</section>
       <div class="chips">${PROC_RP[p.id] ? `<button type="button" class="btn" data-act="rp-dict" data-type="${PROC_RP[p.id]}">${icon("micro")}Raconter le rapport</button><button type="button" class="btn ghost" data-act="rp-new" data-type="${PROC_RP[p.id]}">${icon("registre")}Rédiger le rapport</button>` : ""}${favBtn(p.id)}</div>`;
-    return { html, title: p.titre, tab: "urgence", back: "urgence" };
+    return { html, title: p.titre, tab: "urgence", back: "urgence", after: DAE_PROCS.has(p.id) ? daeProcAfter : undefined };
   }
 
   const GROUPS = [
@@ -30335,7 +30392,7 @@ const APP = (() => {
     const big = D.numeros.filter((n) => n.main), other = D.numeros.filter((n) => !n.main);
     const html = `
       <div class="page-h"><h1>Urgence</h1><p>Appuyez sur un numéro pour appeler, puis suivez la conduite à tenir.</p></div>
-      <div class="cards">${scEntree()}</div>
+      <div class="cards">${scEntree()}${toolCard(TL["o-dae"])}</div>
       <section class="sec"><h2 class="lbl">Numéros d’urgence</h2>
         <div class="bignums">${big.map((n, i) => `<a class="bignum${i === big.length - 1 && big.length % 2 ? " wide" : ""}" href="tel:${n.tel}"><b>${esc(n.n)}</b><strong>${tx(n.l)}</strong><span>${tx(n.d)}</span></a>`).join("")}</div>
         <div class="numlist">${other.map((n) => `<div class="numrow"><div class="t"><b>${tx(n.l)}</b><span class="n">${esc(n.n).replace(/ /g, NB)}</span><span>${tx(n.d)}</span></div><a class="round" href="tel:${n.tel}" aria-label="Appeler le ${esc(n.n)}">${icon("telephone")}</a></div>`).join("")}</div>
@@ -31104,6 +31161,342 @@ const APP = (() => {
       $("#out").innerHTML = res(cls, `${pill}<div class="big">${fmtD(fin)}<small>Fin de validité : ${rel(r)}</small></div><p>${msg}</p><p class="small">${tx(`Période pour suivre le MAC : du ${fmtD(mac)} au ${fmtD(dem2)}, pour joindre l’attestation à la demande. Demande de renouvellement : du ${fmtD(dem1)} au ${fmtD(dem2)}.`)}</p>`);
     };
     return { html, title: TL["o-carte"].t, tab: "outils", back: "outils", update };
+  }
+
+  /* ---------- Outil : défibrillateurs autour de moi ----------
+     Données : base nationale des défibrillateurs Géo'DAE (ministère chargé de la santé), publiée sur data.gouv.fr
+     sous Licence Ouverte 2.0 (réutilisation libre, y compris commerciale, en citant la source).
+     Interrogation par zone (API tabulaire de data.gouv.fr), copie gardée sur le téléphone pour l'utiliser sans connexion.
+     Carte : Plan IGN (Géoplateforme, Licence Ouverte). La position ne sert qu'à demander la zone ; elle n'est pas enregistrée ailleurs. */
+  const DAE_API = "https://tabular-api.data.gouv.fr/api/resources/edb6a9e1-2f16-4bbf-99e7-c3eb6b90794c/data/";
+  const DAE_PHOTO = "https://carto.atlasante.fr/IHM/cartes/ressources/dae/";
+  const DAE_SA = { android: "https://play.google.com/store/apps/details?id=com.mobilehealth.cardiac", ios: "https://apps.apple.com/fr/app/id403117516" };
+  const DAE_TUILE = (z, x, y) => `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}&FORMAT=image/png`;
+  const DAE = { page: null, dit: null, pos: null, prec: null, cap: null, sel: null, busy: false, msg: "", gate: false, wid: null, ori: null, tick: null, z: 16, c: null, zoneT: 0, off: false, last: null };
+  {
+    const k = store.get("dae-cache", null);
+    DAE.liste = k && Array.isArray(k.l) ? k.l : [];
+    DAE.zoneT = (k && k.t) || 0;
+    if (k && k.p) DAE.last = k.p;
+  }
+  const daeB = (v) => v === true || v === "t" || v === "true" || v === 1 || v === "1" || v === "oui";
+  const daeDist = (a, b) => { const R = 6371000, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r; const h = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.min(1, Math.sqrt(h))); };
+  const daeCap = (a, b) => { const r = Math.PI / 180, y = Math.sin((b[1] - a[1]) * r) * Math.cos(b[0] * r), x = Math.cos(a[0] * r) * Math.sin(b[0] * r) - Math.sin(a[0] * r) * Math.cos(b[0] * r) * Math.cos((b[1] - a[1]) * r); return (Math.atan2(y, x) / r + 360) % 360; };
+  const daeM = (m) => (m < 1000 ? `${Math.round(m / 5) * 5}${NB}m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0).replace(".", ",")}${NB}km`);
+  const daePied = (m) => { const mn = Math.max(1, Math.round(m / 80)); return mn < 60 ? `${mn}${NB}min à pied` : `${Math.floor(mn / 60)}${NB}h${NB}${String(mn % 60).padStart(2, "0")} à pied`; };
+  const daeHS = (d) => /hors service|absent|non fonctionnel/i.test(d.fonct || "") || /inactif|supprim/i.test(d.etat || "");
+  const daeDate = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); return m ? `${m[3]}/${m[2]}/${m[1]}` : ""; };
+  const daePasse = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); return m ? new Date(+m[1], +m[2] - 1, +m[3]) < today() : false; };
+  /* Horaires au format « opening_hours » (Mo-Fr 08:00-18:00…) lus en français. */
+  function daeHoraires(h) {
+    const s = String(h || "").trim();
+    if (!s) return "";
+    if (/^Mo-Su off$/i.test(s)) return "";
+    if (/^24\/7$/.test(s)) return "24 h sur 24, 7 jours sur 7";
+    const J = { Mo: "lun.", Tu: "mar.", We: "mer.", Th: "jeu.", Fr: "ven.", Sa: "sam.", Su: "dim.", PH: "jours fériés", SH: "vacances scolaires" };
+    return s.split(/\s*;\s*/).map((p) => p
+      .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|SH)\b/g, (m) => J[m])
+      .replace(/(\.|s)-(lun|mar|mer|jeu|ven|sam|dim)/g, "$1 à $2")
+      .replace(/(\d{2}):(\d{2})-(\d{2}):(\d{2})/g, (m, a, b, c, d) => `${+a}${NB}h${NB}${b}–${+c}${NB}h${NB}${d}`)
+      .replace(/00:00–24 h 00|0 h 00–24 h 00/g, "24 h sur 24")
+      .replace(/\boff\b/g, "fermé")
+      .replace(/\bopen\b/g, "ouvert")
+      .replace(/,/g, ", ")).join(" ; ");
+  }
+  function daeRow(x) {
+    const g = (k) => { const v = x["c_" + k] !== undefined ? x["c_" + k] : x[k]; return v == null || v === "" || v === "null" ? null : v; };
+    const la = parseFloat(g("lat_coor1")), lo = parseFloat(g("long_coor1"));
+    if (!isFinite(la) || !isFinite(lo) || daeB(g("doublon"))) return null;
+    const ph = (k) => { const c = x["cc_" + k]; if (c) return String(c); const v = g(k); return v ? (/^https?:/.test(v) ? v : DAE_PHOTO + v) : null; };
+    const o = {
+      id: String(g("gid") || x.gid || `${la},${lo}`), n: g("nom") || "Défibrillateur", la, lo,
+      adr: [g("adr_num"), g("adr_voie")].filter(Boolean).join(" "), cp: g("com_cp"), com: g("com_nom"),
+      acc: g("acc"), lib: g("acc_lib"), pcs: g("acc_pcsec"), acu: g("acc_acc"), etg: g("acc_etg"), cpl: g("acc_complt"),
+      p1: ph("photo1"), p2: ph("photo2"), h: g("dispo_horaires") || g("disp_h"), j: g("disp_j"), hc: g("disp_complt"),
+      fonct: g("etat_fonct"), etat: g("etat"), ped: g("lc_ped"), dped: g("dtpr_lcped"), dad: g("dtpr_lcad"), dbat: g("dtpr_bat"),
+      fmn: g("freq_mnt"), dmn: g("dermnt"), surv: g("dispsurv"), mob: g("dae_mobile"), inst: g("date_instal"), maj: g("maj_don"),
+      expl: g("expt_rais"), tel: g("tel1"), val: g("etat_valid"),
+    };
+    Object.keys(o).forEach((k) => o[k] == null && delete o[k]);
+    return o;
+  }
+  async function daeGet(url) {
+    if (!PRIV.reseauOk()) throw new Error("hors connexion");
+    try {
+      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 15000);
+      const r = await fetch(url, { signal: ac.signal }).finally(() => clearTimeout(t));
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    } catch (e) {
+      /* Deuxième méthode (appli Android) : la requête passe par le téléphone lui-même. */
+      const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+      if (H && H.get && PRIV.reseauOk()) { const r = await H.get({ url, connectTimeout: 15000, readTimeout: 15000 }); if (r && r.status === 200) return typeof r.data === "string" ? JSON.parse(r.data) : r.data; }
+      throw e;
+    }
+  }
+  async function daeZone(la, lo, km, maxP) {
+    const dla = km / 111.32, dlo = km / (111.32 * Math.cos(la * Math.PI / 180));
+    let url = `${DAE_API}?c_lat_coor1__greater=${(la - dla).toFixed(5)}&c_lat_coor1__less=${(la + dla).toFixed(5)}&c_long_coor1__greater=${(lo - dlo).toFixed(5)}&c_long_coor1__less=${(lo + dlo).toFixed(5)}&page_size=50`;
+    const rows = []; let total = 0;
+    for (let p = 0; p < maxP && url; p++) {
+      const j = await daeGet(url);
+      if (p === 0) total = (j.meta && j.meta.total) || 0;
+      (j.data || []).forEach((x) => { const o = daeRow(x); if (o) rows.push(o); });
+      url = j.links && j.links.next ? j.links.next : null;
+    }
+    return { rows, total };
+  }
+  async function daeCharger() {
+    if (!DAE.pos || DAE.busy) return;
+    if (!PRIV.reseauOk() && DAE.page !== "o-dae") { daeDraw(); return; }
+    if (!PRIV.reseauOk()) { DAE.gate = !PRIV.get().total; DAE.msg = PRIV.get().total ? "Le mode « hors connexion total » est actif (Confidentialité) : seuls les défibrillateurs déjà enregistrés sur le téléphone s’affichent." : ""; daeDraw(); return; }
+    DAE.gate = false; DAE.busy = true; DAE.msg = "Recherche des défibrillateurs autour de vous…"; daeDraw();
+    const [la, lo] = DAE.pos;
+    try {
+      let res = null;
+      for (const km of [0.6, 1.8, 5, 14]) {
+        const r0 = await daeZone(la, lo, km, 1);
+        if (r0.total >= 15 || km === 14) { res = r0.total > 50 ? await daeZone(la, lo, km, 10) : r0; break; }
+      }
+      const vu = new Map();
+      res.rows.forEach((d) => vu.set(d.id, d));
+      DAE.liste.forEach((d) => { if (!vu.has(d.id) && daeDist(DAE.pos, [d.la, d.lo]) < 30000) vu.set(d.id, d); });
+      DAE.liste = [...vu.values()].sort((a, b) => daeDist(DAE.pos, [a.la, a.lo]) - daeDist(DAE.pos, [b.la, b.lo])).slice(0, 1200);
+      DAE.zoneT = Date.now(); DAE.last = DAE.pos.slice(); DAE.off = false;
+      store.set("dae-cache", { t: DAE.zoneT, p: DAE.last, l: DAE.liste });
+      DAE.msg = res.rows.length ? "" : "Aucun défibrillateur déclaré dans la base nationale à moins de 14 km.";
+    } catch (e) {
+      DAE.off = true;
+      DAE.msg = DAE.liste.length ? "Pas de connexion : affichage des défibrillateurs enregistrés sur le téléphone le " + new Date(DAE.zoneT).toLocaleDateString("fr-FR") + "." : "Pas de connexion et aucun défibrillateur enregistré pour cette zone. Réessayez dès que le réseau revient.";
+    }
+    DAE.busy = false; daeDraw();
+  }
+  function daeLocaliser(page) {
+    DAE.page = page || "o-dae";
+    if (!navigator.geolocation) { DAE.msg = "La position n’est pas disponible sur cet appareil."; daeDraw(); return; }
+    if (DAE.wid != null) { daeDraw(); return; }
+    if (DAE.pos) daeDraw();
+    if (!DAE.pos) { DAE.msg = "Recherche de votre position…"; daeDraw(); }
+    let premier = !DAE.pos;
+    try {
+      DAE.wid = navigator.geolocation.watchPosition((p) => {
+        const np = [p.coords.latitude, p.coords.longitude];
+        DAE.prec = Math.round(p.coords.accuracy || 0);
+        const bouge = !DAE.pos || daeDist(DAE.pos, np) > 3;
+        DAE.pos = np;
+        if (premier) { premier = false; DAE.c = np.slice(); const loin = !DAE.last || daeDist(DAE.last, np) > 500 || Date.now() - DAE.zoneT > 7 * 864e5; if (loin || !DAE.liste.length) daeCharger(); else { DAE.msg = ""; daeDraw(); } return; }
+        if (DAE.last && daeDist(DAE.last, np) > 800 && !DAE.busy) daeCharger();
+        if (bouge) daeDraw(true);
+      }, (er) => {
+        DAE.wid = null;
+        DAE.msg = er && er.code === 1 ? "Position refusée. Autorisez la position pour l’appli dans les réglages du téléphone (Applications, Mémo SSIAP, Autorisations)." : "Position introuvable. Activez la localisation du téléphone, puis touchez « Ma position ».";
+        daeDraw();
+      }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 15000 });
+    } catch (e) { DAE.wid = null; }
+    if (DAE.pos && !DAE.busy && (!DAE.liste.length || !DAE.last || daeDist(DAE.last, DAE.pos) > 500 || Date.now() - DAE.zoneT > 7 * 864e5)) daeCharger();
+    if (!DAE.ori) {
+      const ev = "ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation";
+      const f = (e) => {
+        let c = null;
+        if (e.webkitCompassHeading != null) c = e.webkitCompassHeading;
+        else if (e.alpha != null && (e.absolute || ev === "deviceorientationabsolute")) c = (360 - e.alpha) % 360;
+        if (c == null) return;
+        c = (c + ((screen.orientation && screen.orientation.angle) || 0)) % 360;
+        DAE.cap = c; daeFleches();
+      };
+      window.addEventListener(ev, f); DAE.ori = () => window.removeEventListener(ev, f);
+    }
+    if (!DAE.tick) DAE.tick = setInterval(() => { if (current() !== DAE.page) daeStop(); }, 1000);
+  }
+  function daeStop() {
+    try { if (DAE.wid != null) navigator.geolocation.clearWatch(DAE.wid); } catch (e) { /* rien */ }
+    DAE.wid = null; if (DAE.ori) { DAE.ori(); DAE.ori = null; } if (DAE.tick) { clearInterval(DAE.tick); DAE.tick = null; }
+  }
+  /* Flèche : direction du défibrillateur par rapport au haut du téléphone (boussole), sinon par rapport au nord. */
+  function daeFleches() {
+    if (!DAE.pos) return;
+    $$("#app [data-dae-brg]").forEach((el) => { const b = +el.dataset.daeBrg; el.style.transform = `rotate(${(b - (DAE.cap ?? 0) + 360) % 360}deg)`; });
+    const n = $("#dae-nord"); if (n) n.textContent = DAE.cap == null ? "Flèches orientées vers le haut = nord (pas de boussole)" : "Flèches orientées selon votre téléphone";
+  }
+  const daeFleche = (d) => DAE.pos ? `<span class="dae-fl" data-dae-brg="${Math.round(daeCap(DAE.pos, [d.la, d.lo]))}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 L19 20 L12 16 L5 20 Z" fill="currentColor"/></svg></span>` : "";
+  const daeTries = () => {
+    const ref = DAE.pos || DAE.last;
+    const L = DAE.liste.map((d) => ({ d, m: ref ? daeDist(ref, [d.la, d.lo]) : 0 }));
+    return L.sort((a, b) => (daeHS(a.d) - daeHS(b.d)) || a.m - b.m);
+  };
+  const daeAccesCourt = (d) => [d.acc, d.etg ? (/^rdc$/i.test(d.etg) ? "rez-de-chaussée" : "étage : " + d.etg) : "", daeB(d.lib) ? "accès libre" : d.lib != null ? "accès non libre" : "", daeHoraires(d.h)].filter(Boolean).join(" · ");
+  function daeListeHTML() {
+    const L = daeTries().slice(0, 40);
+    if (!L.length) return "";
+    return `<p class="small muted" id="dae-nord" style="margin:0"></p><ol class="dae-list">${L.map(({ d, m }) => `<li><button type="button" class="dae-it${DAE.sel === d.id ? " on" : ""}${daeHS(d) ? " hs" : ""}" data-dae="${esc(d.id)}">
+      <span class="ico ${daeHS(d) ? "" : "green"}">${icon("coeur")}</span>
+      <span class="t"><b>${esc(d.n)}</b><span>${tx(daeAccesCourt(d) || [d.adr, d.com].filter(Boolean).join(", "))}</span>${daeHS(d) ? `<span class="pill red">${esc(d.fonct || d.etat)}</span>` : ""}</span>
+      <span class="dae-d">${DAE.pos || DAE.last ? `${daeFleche(d)}<b>${daeM(m)}</b>` : ""}</span></button></li>`).join("")}</ol>`;
+  }
+  function daeFicheHTML(d) {
+    if (!d) return "";
+    const ref = DAE.pos || DAE.last, m = ref ? daeDist(ref, [d.la, d.lo]) : null;
+    const ligne = (l, v) => (v == null || v === "" ? "" : `<div class="dae-r"><span>${l}</span><b>${v}</b></div>`);
+    const on = (v) => (v == null ? null : daeB(v) ? "Oui" : "Non");
+    const per = (v) => (v ? daeDate(v) + (daePasse(v) ? ` <span class="pill amber">dépassée</span>` : "") : null);
+    const hor = daeHoraires(d.h), net = PRIV.reseauOk() && !DAE.off;
+    const photos = [d.p1, d.p2].filter(Boolean);
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    return `<article class="result dae-fiche" id="dae-fiche">
+      <div class="dae-fh"><span class="ico ${daeHS(d) ? "" : "green"}">${icon("coeur")}</span><div><h2>${esc(d.n)}</h2>${m != null ? `<p class="dae-loin">${daeFleche(d)}<b>${daeM(m)}</b> <span class="muted">· environ ${daePied(m)}</span></p>` : ""}</div></div>
+      ${daeHS(d) ? `<p class="dae-alerte"><strong>${esc(d.fonct || d.etat)}</strong> : cherchez un autre défibrillateur.</p>` : ""}
+      ${photos.length ? (net ? `<div class="dae-ph">${photos.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Photo ${i + 1} du défibrillateur dans son environnement" loading="lazy" onerror="this.parentNode.remove()"></a>`).join("")}</div>` : `<p class="small muted">${photos.length} photo${photos.length > 1 ? "s" : ""} disponible${photos.length > 1 ? "s" : ""} avec une connexion.</p>`) : ""}
+      <div class="chips dae-bt">
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${d.la},${d.lo}&travelmode=walking" target="_blank" rel="noopener">${icon("sortie")}Itinéraire à pied</a>
+        <a class="btn ghost" href="tel:15">${icon("telephone")}Appeler le 15</a>
+        <a class="btn ghost" href="${ios ? DAE_SA.ios : DAE_SA.android}" target="_blank" rel="noopener">${icon("externe")}Voir dans Staying Alive</a>
+      </div>
+      <div class="dae-tab">
+        ${ligne("Adresse", esc([d.adr, [d.cp, d.com].filter(Boolean).join(" ")].filter(Boolean).join(", ")))}
+        ${ligne("Emplacement", d.acc ? esc(d.acc) : null)}
+        ${ligne("Étage", d.etg ? esc(/^rdc$/i.test(d.etg) ? "Rez-de-chaussée" : d.etg) : null)}
+        ${ligne("Précisions pour le trouver", d.cpl ? esc(d.cpl) : null)}
+        ${ligne("Accès libre", on(d.lib))}
+        ${ligne("Poste de sécurité sur place", on(d.pcs))}
+        ${ligne("Accueil du public", on(d.acu))}
+        ${ligne("Disponible", hor ? esc(hor) : d.h ? "Horaires non renseignés dans la base nationale" : null)}
+        ${ligne("Jours", d.j ? esc(String(d.j).replace(/[{}"]/g, "").replace(/,/g, ", ")) : null)}
+        ${ligne("Précisions sur les horaires", d.hc ? esc(daeHoraires(d.hc) || d.hc) : null)}
+        ${ligne("État", d.fonct ? esc(d.fonct) : null)}
+        ${ligne("Électrodes pour enfant", on(d.ped))}
+        ${ligne("Péremption des électrodes enfant", per(d.dped))}
+        ${ligne("Péremption des électrodes adulte", per(d.dad))}
+        ${ligne("Péremption de la batterie", per(d.dbat))}
+        ${ligne("Maintenance", d.fmn ? esc(d.fmn) : null)}
+        ${ligne("Dernière maintenance", d.dmn ? daeDate(d.dmn) : null)}
+        ${ligne("Surveillance à distance", on(d.surv))}
+        ${ligne("Défibrillateur mobile", daeB(d.mob) ? "Oui : il peut être déplacé" : null)}
+        ${ligne("Téléphone du site", d.tel ? `<a href="tel:${esc(String(d.tel).replace(/[^\d+]/g, ""))}">${esc(d.tel)}</a>` : null)}
+        ${ligne("Exploitant", d.expl ? esc(d.expl) : null)}
+        ${ligne("Installé le", d.inst ? daeDate(d.inst) : null)}
+        ${ligne("Données mises à jour le", d.maj ? daeDate(d.maj) : null)}
+        ${ligne("Fiche", d.val ? esc(d.val) : null)}
+        ${ligne("Position", `${d.la.toFixed(5).replace(".", ",")} ; ${d.lo.toFixed(5).replace(".", ",")}`)}
+      </div>
+      <p class="small muted" style="margin:0">Informations déclarées par l’exploitant dans la base nationale Géo’DAE. À vérifier sur place.</p>
+      <div class="chips">${listenBtn("#dae-fiche", "Écouter la fiche", "ghost")}<button type="button" class="btn ghost" data-dae-fermer>${icon("fermer")}Fermer la fiche</button></div>
+    </article>`;
+  }
+  /* Carte : tuiles du Plan IGN placées à la main (aucune bibliothèque). Glisser pour déplacer, boutons + et − pour zoomer. */
+  const daePx = (la, lo, z) => { const n = 256 * 2 ** z, s = Math.sin(la * Math.PI / 180); return [(lo + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; };
+  const daeLL = (x, y, z) => { const n = 256 * 2 ** z; return [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180]; };
+  function daeCarte() {
+    const box = $("#dae-map"); if (!box) return;
+    const ref = DAE.c || DAE.pos || DAE.last; if (!ref) { box.hidden = true; return; }
+    box.hidden = false;
+    const W = box.clientWidth || 320, Hh = box.clientHeight || 300, z = DAE.z, [cx, cy] = daePx(ref[0], ref[1], z);
+    const x0 = cx - W / 2, y0 = cy - Hh / 2, net = PRIV.reseauOk();
+    let h = "";
+    if (net) {
+      const n = 2 ** z;
+      for (let tx2 = Math.floor(x0 / 256); tx2 <= Math.floor((x0 + W) / 256); tx2++) for (let ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + Hh) / 256); ty++) {
+        if (ty < 0 || ty >= n) continue;
+        h += `<img class="dae-t" alt="" draggable="false" src="${DAE_TUILE(z, ((tx2 % n) + n) % n, ty)}" style="left:${Math.round(tx2 * 256 - x0)}px;top:${Math.round(ty * 256 - y0)}px" onerror="this.remove()">`;
+      }
+    }
+    const L = daeTries().slice(0, 150);
+    L.forEach(({ d }) => { const [px, py] = daePx(d.la, d.lo, z); const X = px - x0, Y = py - y0; if (X < -20 || Y < -30 || X > W + 20 || Y > Hh + 30) return;
+      h += `<button type="button" class="dae-pin${daeHS(d) ? " hs" : ""}${DAE.sel === d.id ? " on" : ""}" data-dae="${esc(d.id)}" style="left:${Math.round(X)}px;top:${Math.round(Y)}px" aria-label="${esc(d.n)}">${icon("coeur")}</button>`; });
+    if (DAE.pos) { const [px, py] = daePx(DAE.pos[0], DAE.pos[1], z); const r = DAE.prec ? Math.min(200, DAE.prec / (156543.03 * Math.cos(DAE.pos[0] * Math.PI / 180) / 2 ** z)) : 0;
+      h += `${r > 8 ? `<span class="dae-prec" style="left:${Math.round(px - x0)}px;top:${Math.round(py - y0)}px;width:${Math.round(r * 2)}px;height:${Math.round(r * 2)}px"></span>` : ""}<span class="dae-moi" style="left:${Math.round(px - x0)}px;top:${Math.round(py - y0)}px" title="Vous êtes ici"></span>`; }
+    h += `<div class="dae-zm"><button type="button" data-dae-z="1" aria-label="Zoomer">+</button><button type="button" data-dae-z="-1" aria-label="Dézoomer">−</button>${DAE.pos ? `<button type="button" data-dae-moi aria-label="Revenir sur ma position">${icon("ronde")}</button>` : ""}</div>`;
+    h += `<p class="dae-src">${net ? "Plan IGN · " : "Carte sans fond (pas de connexion) · "}Géo’DAE</p>`;
+    box.innerHTML = h;
+  }
+  function daeCarteEvts() {
+    const box = $("#dae-map"); if (!box || box.dataset.ev) return; box.dataset.ev = "1";
+    const P = new Map(); let d0 = 0, moved = false;
+    box.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; P.set(e.pointerId, [e.clientX, e.clientY]); moved = false; if (P.size === 2) { const [a, b] = [...P.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } try { box.setPointerCapture(e.pointerId); } catch (x) { /* rien */ } });
+    box.addEventListener("pointermove", (e) => {
+      if (!P.has(e.pointerId)) return;
+      const old = P.get(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]);
+      if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d0 && Math.abs(Math.log2(d / d0)) >= 0.8) { daeZoom(d > d0 ? 1 : -1); d0 = d; } return; }
+      const dx = e.clientX - old[0], dy = e.clientY - old[1]; if (Math.abs(dx) + Math.abs(dy) < 1) return; moved = true;
+      const ref = DAE.c || DAE.pos || DAE.last; const [cx, cy] = daePx(ref[0], ref[1], DAE.z); DAE.c = daeLL(cx - dx, cy - dy, DAE.z); daeCarte();
+    });
+    const up = (e) => { P.delete(e.pointerId); if (P.size < 2) d0 = 0; };
+    box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+    box.addEventListener("click", (e) => { if (moved) { e.stopPropagation(); moved = false; } }, true);
+  }
+  function daeZoom(s) { DAE.z = Math.max(6, Math.min(18, DAE.z + s)); daeCarte(); }
+  function daeDraw(leger) {
+    if (DAE.page && DAE.page !== "o-dae") { daeBandeau(); return; }
+    if (current() !== "o-dae") return;
+    const set = (id, h) => { const el = $("#" + id); if (el) el.innerHTML = h; };
+    set("dae-msg", (DAE.msg ? `<p class="small" aria-live="polite"><strong>${tx(DAE.msg)}</strong></p>` : "")
+      + (DAE.gate ? `<div class="result"><p>${tx("Pour trouver les défibrillateurs, l’appli envoie votre position à data.gouv.fr (base nationale de l’État) et affiche le Plan IGN. Autoriser la connexion ?")}</p><div class="chips"><button type="button" class="btn" data-dae-net>Autoriser la connexion</button></div></div>` : "")
+      + (DAE.pos && DAE.prec > 60 ? `<p class="small muted">Précision de la position : ${DAE.prec}${NB}m.</p>` : ""));
+    daeCarte();
+    set("dae-liste", daeListeHTML());
+    const d = DAE.liste.find((x) => x.id === DAE.sel);
+    const f = $("#dae-f");
+    if (f && (!leger || !f.firstElementChild || f.dataset.id !== (d ? d.id : ""))) { f.innerHTML = daeFicheHTML(d); f.dataset.id = d ? d.id : ""; }
+    else if (f && d && leger) { const lo = $("#dae-fiche .dae-loin"); const ref = DAE.pos; if (lo && ref) { const m = daeDist(ref, [d.la, d.lo]); lo.innerHTML = `${daeFleche(d)}<b>${daeM(m)}</b> <span class="muted">· environ ${daePied(m)}</span>`; } }
+    daeFleches();
+  }
+  /* Bandeau dans les conduites « personne qui va mal » : le défibrillateur le plus proche, qui clignote, avec la flèche,
+     la distance, le temps à pied, la photo et l'accès. Il utilise d'abord ce qui est enregistré sur le téléphone. */
+  const DAE_PROCS = new Set(["p-arret-cardiaque", "p-malaise", "p-etouffement", "p-convulsions"]);
+  const daeBandeauHTML = () => `<div id="dae-bandeau" class="dae-band-w"></div>`;
+  function daeBandeau() {
+    const el = $("#dae-bandeau"); if (!el || current() !== DAE.page) return;
+    const ref = DAE.pos || DAE.last;
+    const L = daeTries().filter((x) => !daeHS(x.d));
+    if (!L.length || !ref) {
+      el.innerHTML = `<a class="dae-band attente" href="#o-dae"><span class="ico green">${icon("coeur")}</span><span class="t"><b>Défibrillateur le plus proche</b><span>${tx(DAE.busy ? "Recherche en cours…" : DAE.msg || (DAE.pos ? "Aucun défibrillateur enregistré autour de vous. Touchez pour chercher." : "Recherche de votre position…"))}</span></span>${icon("chevron")}</a>`;
+      return;
+    }
+    const { d, m } = L[0], d2 = L[1];
+    const net = PRIV.reseauOk() && !DAE.off;
+    el.innerHTML = `<div class="dae-band" id="dae-band-c">
+      <div class="dae-band-h">${DAE.pos ? daeFleche(d) : `<span class="ico green">${icon("coeur")}</span>`}<div><p class="dae-band-k">Défibrillateur le plus proche</p><p class="dae-band-d"><b>${daeM(m)}</b> · ${daePied(m)}${DAE.pos ? ", par là" : ""}</p></div></div>
+      <div class="dae-band-b">${d.p1 && net ? `<img src="${esc(d.p1)}" alt="Photo du défibrillateur" loading="lazy" onerror="this.remove()">` : ""}<div><b>${esc(d.n)}</b><span>${tx([d.adr, d.com].filter(Boolean).join(", "))}</span><span>${tx([daeAccesCourt(d), d.cpl].filter(Boolean).join(" · "))}</span></div></div>
+      <div class="chips"><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${d.la},${d.lo}&travelmode=walking" target="_blank" rel="noopener">${icon("sortie")}Itinéraire à pied</a><a class="btn ghost" href="#o-dae" data-dae-voir="${esc(d.id)}">${icon("coeur")}Fiche et carte${d2 ? ` (${L.length > 40 ? "40+" : L.length})` : ""}</a></div>
+      ${DAE.cap == null && DAE.pos ? `<p class="small muted" style="margin:0">Flèche : le haut du téléphone = nord.</p>` : ""}
+    </div>`;
+    daeFleches();
+    if (DAE.dit !== DAE.page + d.id) { DAE.dit = DAE.page + d.id; scDire(`Défibrillateur le plus proche à ${daeM(m).replace(NB, " ")}, ${daePied(m).replace(/\u00a0/g, " ")}.`); }
+  }
+  function daeProcAfter() {
+    const el = $("#dae-bandeau"); if (!el) return;
+    el.addEventListener("click", (e) => { const a = e.target.closest("[data-dae-voir]"); if (a) DAE.sel = a.dataset.daeVoir; });
+    DAE.page = current();
+    daeBandeau();
+    daeLocaliser(current());
+  }
+  function toolDAE() {
+    const html = `<nav class="crumb"><a href="#urgence">Urgence</a></nav><div class="fiche-top"><div class="page-h"><h1>${tx(TL["o-dae"].t)}</h1><p>${tx("Les défibrillateurs les plus proches, du plus près au plus loin. Touchez-en un pour voir où il se trouve exactement.")}</p></div>${favBtn("o-dae")}</div>
+      <p class="dae-sos">${icon("alerte")}<span>${tx("Arrêt cardiaque : d’abord appeler le 15 (ou 18, 112) et masser. Envoyez quelqu’un chercher le défibrillateur.")}</span></p>
+      <div class="chips"><a class="btn" href="tel:15">${icon("telephone")}15</a><a class="btn" href="tel:112">${icon("telephone")}112</a><a class="btn ghost" href="#p-arret-cardiaque">${icon("coeur")}Gestes à faire</a><button type="button" class="btn ghost" data-dae-loc>${icon("ronde")}Ma position</button></div>
+      <div id="dae-msg"></div>
+      <div class="dae-map" id="dae-map" hidden></div>
+      <div id="dae-f"></div>
+      <section class="sec"><h2 class="lbl g">Les plus proches</h2><div id="dae-liste"><p class="small muted">${tx("La liste apparaît dès que votre position est trouvée.")}</p></div></section>
+      <section class="sec" data-tts="skip"><h2 class="lbl g">Source</h2><p class="small">${tx("Base nationale des défibrillateurs Géo’DAE (ministère chargé de la santé), données publiques déclarées par les exploitants (loi du 28 juin 2018, arrêté du 29 octobre 2019), Licence Ouverte 2.0, via data.gouv.fr, mise à jour chaque jour. Fond de carte : Plan IGN (Géoplateforme). Les défibrillateurs de la zone restent enregistrés sur le téléphone pour fonctionner sans connexion.")}</p>
+      <p class="small">${tx("Aussi gratuite : l’appli Staying Alive (bouton dans chaque fiche) recense aussi des défibrillateurs ajoutés par ses utilisateurs.")}</p>${signalBtn("Défibrillateurs autour de moi")}</section>`;
+    const after = () => {
+      const app = $("#app");
+      if (!DAE.evt) { DAE.evt = 1; app.addEventListener("click", (e) => {
+        const t = e.target.closest("[data-dae],[data-dae-z],[data-dae-moi],[data-dae-loc],[data-dae-net],[data-dae-fermer]"); if (!t || current() !== "o-dae") return;
+        if (t.dataset.dae) { DAE.sel = t.dataset.dae; const d = DAE.liste.find((x) => x.id === DAE.sel); if (d) DAE.c = [d.la, d.lo]; daeDraw(); const f = $("#dae-map"); if (f) f.scrollIntoView({ block: "start", behavior: "smooth" }); }
+        else if (t.dataset.daeZ) daeZoom(+t.dataset.daeZ);
+        else if (t.hasAttribute("data-dae-moi")) { DAE.c = DAE.pos ? DAE.pos.slice() : DAE.c; daeCarte(); }
+        else if (t.hasAttribute("data-dae-loc")) { DAE.c = DAE.pos ? DAE.pos.slice() : null; if (DAE.wid == null) daeLocaliser(); else daeCharger(); daeDraw(); }
+        else if (t.hasAttribute("data-dae-net")) { if (PRIV.get().total) PRIV.total(false); PRIV.set("reseau", true); DAE.gate = false; daeCharger(); }
+        else if (t.hasAttribute("data-dae-fermer")) { DAE.sel = null; daeDraw(); }
+      }); }
+      daeCarteEvts();
+      if (DAE.pos) DAE.c = DAE.c || DAE.pos.slice();
+      DAE.page = "o-dae";
+      daeDraw();
+      daeLocaliser("o-dae");
+    };
+    return { html, title: TL["o-dae"].t, tab: "urgence", back: "urgence", after };
   }
 
   /* ---------- Outil : quel extincteur ---------- */
@@ -34889,7 +35282,7 @@ o += T(39, 24, "Exutoire", "sts", "middle") + T(96, 66, "Ventil.", "sts", "middl
     return { html, title: l.n, tab: "outils", back: "lieux", update, lieu: true };
   }
 
-  const TOOL_PAGES = { "o-batiment": toolBatiment, "o-ssi": toolSSI, "o-categorie": toolCategorie, "o-effectif": toolEffectif, "o-degagements": toolDegagements, "o-extincteurs": toolExtincteurs, "o-commission": toolCommission, "o-recyclage": toolRecyclage, "o-carte": toolCarte, "o-quel-extincteur": toolQuelExt, "o-quiz": toolQuiz };
+  const TOOL_PAGES = { "o-dae": toolDAE, "o-batiment": toolBatiment, "o-ssi": toolSSI, "o-categorie": toolCategorie, "o-effectif": toolEffectif, "o-degagements": toolDegagements, "o-extincteurs": toolExtincteurs, "o-commission": toolCommission, "o-recyclage": toolRecyclage, "o-carte": toolCarte, "o-quel-extincteur": toolQuelExt, "o-quiz": toolQuiz };
 
   function notFound() {
     return { html: `<div class="page-h"><h1>Page introuvable</h1><p>Ce lien ne correspond à aucune page du mémo.</p></div><p><a class="btn" href="#accueil">${icon("accueil")}Retour à l’accueil</a></p>`, title: "Page introuvable", tab: "" };
